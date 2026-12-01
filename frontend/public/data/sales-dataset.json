@@ -55,16 +55,24 @@
     }
   ],
   "latest": {
-    "file": "terraforms-sales-through-2026-10-31.csv.gz",
-    "sha256": "29ad2545f72821d9211b3aec75ed79fbc0bfcc76caf0d1f3d00f9dcd37443751",
-    "bytes": 1805399,
-    "rows": 30007,
-    "through": "2026-10-31",
+    "file": "terraforms-sales-through-2026-11-30.csv.gz",
+    "sha256": "48e22c941eae4001259c8ef3d162801e4a03ff941cace3e462e2491eba82219b",
+    "bytes": 1811614,
+    "rows": 30112,
+    "through": "2026-11-30",
     "firstSale": "2021-12-17T18:15:52Z",
-    "lastSale": "2026-10-31T17:50:47Z",
-    "generatedAt": "2026-11-01T03:20:20.027Z"
+    "lastSale": "2026-11-30T16:56:11Z",
+    "generatedAt": "2026-12-01T03:20:16.295Z"
   },
   "history": [
+    {
+      "file": "terraforms-sales-through-2026-10-31.csv.gz",
+      "sha256": "29ad2545f72821d9211b3aec75ed79fbc0bfcc76caf0d1f3d00f9dcd37443751",
+      "bytes": 1805399,
+      "rows": 30007,
+      "through": "2026-10-31",
+      "generatedAt": "2026-11-01T03:20:20.027Z"
+    },
     {
       "file": "terraforms-sales-through-2026-10-28.csv.gz",
       "sha256": "c38eb7aab15b3a6e1ec36cddb364d64f957f5c415fdd7c7d2c7bbbb6b5f51e19",
