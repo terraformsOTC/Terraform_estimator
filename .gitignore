@@ -51,6 +51,8 @@ sales database/*
 # the sales DB to reproduce a fit rather than the DB plus a rebuild step.
 !sales database/fit_hedonic.py
 !sales database/backtest_hedonic.py
+# Which anchor sales track (index, top bid, listing floor), rerun monthly until the bid has enough history.
+!sales database/backtest_bid_anchor.py
 !sales database/own-price.js
 !sales database/excluded-sales.json
 !sales database/build_dream_history.js
