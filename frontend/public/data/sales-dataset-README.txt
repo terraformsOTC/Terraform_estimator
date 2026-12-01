@@ -20,7 +20,16 @@ Columns:
   tx_hash          the Ethereum transaction
   floor_index_eth  the estimator's daily floor index for that day (12th percentile of clean single-parcel sales over a trailing 14+ day window) — derived, not raw; empty where the index has no value
 
-Check the download before you use it — the file must match its SHA-256:
+The floor and the bid over time (terraforms-floor-bid-through-<date>.csv.gz, from the December 2026 release):
+every sample the estimator took of the listing floor, hourly since late September 2026 (before that,
+irregular: days apart in places), and from 2026-09-23 the top collection-wide WETH bid beside it.
+Columns:
+  sample_time_utc    when the sample was taken, ISO 8601 UTC
+  unix               the same, as a Unix timestamp (seconds)
+  floor_listing_eth  the cheapest listing on OpenSea (Alchemy's OpenSea floor), in ETH
+  top_bid_weth       the best collection-wide WETH offer per parcel: ACTIVE, not trait- or token-scoped, the offer total divided by the parcels it asks for. Empty before 2026-09-23 (not yet recorded) or when the lookup failed
+
+Check a download before you use it — each file must match its SHA-256:
   macOS:   shasum -a 256 -c <file>.sha256
   Linux:   sha256sum -c <file>.sha256
   Windows: Get-FileHash <file> -Algorithm SHA256   (compare with the hash in <file>.sha256)

@@ -212,8 +212,13 @@ function OpenData({ initial }) {
     try {
       const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
       const hex = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
-      const release = [manifest.latest, ...(manifest.history || [])].find(r => r.sha256 === hex);
-      setCheck({ state: release ? 'match' : 'mismatch', name: file.name, hex, release });
+      // a sales file, or a release's floor-and-bid file (from the December 2026 release on)
+      let release = null, what = 'sales';
+      for (const r of [manifest.latest, ...(manifest.history || [])]) {
+        if (r.sha256 === hex) { release = r; break; }
+        if (r.market?.sha256 === hex) { release = r; what = 'floor and bid'; break; }
+      }
+      setCheck({ state: release ? 'match' : 'mismatch', name: file.name, hex, release, what });
     } catch {
       setCheck({ state: 'error', name: file.name });
     }
@@ -234,12 +239,14 @@ function OpenData({ initial }) {
               ['from', day(latest.firstSale)],
               ['to', day(latest.lastSale)],
               ['file', <a key="dl" href={`/data/${latest.file}`} download className="opacity-80">[download csv · {(latest.bytes / 1048576).toFixed(1)} MB]</a>],
+              ...(latest.market ? [['floor & bid', <a key="dlm" href={`/data/${latest.market.file}`} download className="opacity-80">[download csv · {num(latest.market.rows)} samples · {Math.max(1, Math.round(latest.market.bytes / 1024))} KB]</a>]] : []),
               ['licence', 'CC0 1.0 (public domain)'],
             ]}
           />
           <p className="text-xs opacity-45 mt-3 leading-relaxed">
             Every sale since mint, one row per parcel, gzipped: run your own models against the same raw data ours is
-            fitted on. Updated monthly. <a href="/data/sales-dataset-README.txt" className="opacity-80">[columns]</a>
+            fitted on.{latest.market ? ' Beside it, every sample we took of the listing floor, and since September 2026 the top collection-wide WETH bid.' : ''} Updated
+            monthly. <a href="/data/sales-dataset-README.txt" className="opacity-80">[columns]</a>
           </p>
           <p className="text-xs opacity-45 mt-2 leading-relaxed">
             CC0: use it for anything, no permission or credit needed{' '}
@@ -248,10 +255,17 @@ function OpenData({ initial }) {
           </p>
 
           <h3 className="text-xs opacity-50 uppercase tracking-widest mt-8 mb-4">Check your download</h3>
-          <p className="text-xs opacity-45 mb-1">SHA-256</p>
+          <p className="text-xs opacity-45 mb-1">SHA-256{latest.market ? ', sales' : ''}</p>
           <p className="text-xs opacity-75 break-all select-all mb-3" style={{ fontFamily: 'monospace' }}>{latest.sha256}</p>
+          {latest.market && (
+            <>
+              <p className="text-xs opacity-45 mb-1">SHA-256, floor &amp; bid</p>
+              <p className="text-xs opacity-75 break-all select-all mb-3" style={{ fontFamily: 'monospace' }}>{latest.market.sha256}</p>
+            </>
+          )}
           <p className="text-xs opacity-45 leading-relaxed mb-2">
-            Save the <a href={`/data/${latest.file}.sha256`} download className="opacity-80">[checksum file]</a> beside
+            Save the <a href={`/data/${latest.file}.sha256`} download className="opacity-80">[checksum file]</a>
+            {latest.market && <> (<a href={`/data/${latest.market.file}.sha256`} download className="opacity-80">[floor &amp; bid]</a>)</>} beside
             the download, then:
           </p>
           <pre className="text-xs opacity-55 mb-3 overflow-x-auto" style={{ whiteSpace: 'pre' }}>
@@ -268,7 +282,7 @@ Windows  Get-FileHash ${latest.file} -Algorithm SHA256`}
           {check?.state === 'hashing' && <p className="text-xs opacity-60">[checking {check.name}...]</p>}
           {check?.state === 'match' && (
             <p className="text-xs opacity-75">
-              ✓ {check.name} matches the release through {check.release.through}
+              ✓ {check.name} matches the {check.what} file of the release through {check.release.through}
               {check.release !== latest ? ' (an earlier release; the current one is above)' : ''}.
             </p>
           )}

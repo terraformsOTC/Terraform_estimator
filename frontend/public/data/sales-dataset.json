@@ -1,5 +1,5 @@
 {
-  "description": "Terraforms (0x4E1f41613c9084FdB9E34E11fAE9412427480e56) secondary-market sales, from the Terraform Estimator. Updated monthly.",
+  "description": "Terraforms (0x4E1f41613c9084FdB9E34E11fAE9412427480e56) secondary-market sales, and the listing floor and top collection bid sampled over time, from the Terraform Estimator. Updated monthly.",
   "repository": "https://github.com/terraformsOTC/Terraform_estimator",
   "license": {
     "id": "CC0-1.0",
@@ -54,6 +54,24 @@
       "meaning": "the estimator's daily floor index for that day (12th percentile of clean single-parcel sales over a trailing 14+ day window) — derived, not raw; empty where the index has no value"
     }
   ],
+  "marketColumns": [
+    {
+      "name": "sample_time_utc",
+      "meaning": "when the sample was taken, ISO 8601 UTC"
+    },
+    {
+      "name": "unix",
+      "meaning": "the same, as a Unix timestamp (seconds)"
+    },
+    {
+      "name": "floor_listing_eth",
+      "meaning": "the cheapest listing on OpenSea (Alchemy's OpenSea floor), in ETH"
+    },
+    {
+      "name": "top_bid_weth",
+      "meaning": "the best collection-wide WETH offer per parcel: ACTIVE, not trait- or token-scoped, the offer total divided by the parcels it asks for. Empty before 2026-09-23 (not yet recorded) or when the lookup failed"
+    }
+  ],
   "latest": {
     "file": "terraforms-sales-through-2026-11-30.csv.gz",
     "sha256": "48e22c941eae4001259c8ef3d162801e4a03ff941cace3e462e2491eba82219b",
@@ -62,7 +80,16 @@
     "through": "2026-11-30",
     "firstSale": "2021-12-17T18:15:52Z",
     "lastSale": "2026-11-30T16:56:11Z",
-    "generatedAt": "2026-12-01T03:20:16.295Z"
+    "generatedAt": "2026-12-01T03:20:16.295Z",
+    "market": {
+      "file": "terraforms-floor-bid-through-2026-11-30.csv.gz",
+      "sha256": "fddefff11a0b78bd7bdb8c3aeb0cc7901e75a876329130845266dca1a8a4b42f",
+      "bytes": 21324,
+      "rows": 1737,
+      "firstSample": "2026-05-05T13:07:44Z",
+      "lastSample": "2026-11-30T23:09:55Z",
+      "firstBid": "2026-09-23T19:56:31Z"
+    }
   },
   "history": [
     {
