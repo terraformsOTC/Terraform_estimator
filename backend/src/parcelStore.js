@@ -22,6 +22,7 @@
 
 const zlib = require('zlib');
 const { ethers } = require('ethers');
+const { parseTokenUriJson } = require('./tokenUriJson');
 
 const TOTAL_SUPPLY = 9911;
 
@@ -29,7 +30,8 @@ function decodeTokenURI(uri) {
   if (typeof uri !== 'string' || !uri.startsWith('data:application/json;base64,')) {
     throw new Error('Unexpected tokenURI format');
   }
-  const json = JSON.parse(Buffer.from(uri.slice(29), 'base64').toString());
+  // tolerant: v2 parcels' JSON breaks from 2026-12-17 19:04:09 UTC (see tokenUriJson.js)
+  const json = parseTokenUriJson(Buffer.from(uri.slice(29), 'base64').toString());
   const image = json.image || '';
   let svg = null;
   if (image.startsWith('data:image/svg+xml;base64,')) svg = Buffer.from(image.slice(26), 'base64');

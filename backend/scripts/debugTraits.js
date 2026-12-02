@@ -2,6 +2,7 @@
 // Usage: node --env-file=../.env scripts/debugTraits.js 128
 
 const { ethers } = require('ethers');
+const { parseTokenUriJson } = require('../src/tokenUriJson');
 
 const TERRAFORMS_ADDRESS = '0x4E1f41613c9084FdB9E34E11fAE9412427480e56';
 const ABI = ['function tokenURI(uint256 tokenId) view returns (string)'];
@@ -22,7 +23,7 @@ async function main() {
     return;
   }
 
-  const json = JSON.parse(Buffer.from(uri.slice(29), 'base64').toString());
+  const json = parseTokenUriJson(Buffer.from(uri.slice(29), 'base64').toString());
   console.log('\nAll attributes for token', tokenId, ':\n');
   (json.attributes || []).forEach(a => {
     console.log(`  trait_type: ${JSON.stringify(a.trait_type)}  →  value: ${JSON.stringify(a.value)}`);
