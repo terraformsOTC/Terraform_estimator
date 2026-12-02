@@ -4,6 +4,7 @@
 // shape by the same rules.
 
 const { ethers } = require('ethers');
+const { parseTokenUriJson } = require('../src/tokenUriJson');
 
 const TERRAFORMS_ADDRESS = '0x4E1f41613c9084FdB9E34E11fAE9412427480e56';
 const ANTENNA_ADDRESS    = '0x331512A28A4cF80221aF949B5d43041fF0FC7f01';
@@ -27,7 +28,8 @@ function makeContracts(rpcUrl) {
 
 function extractAttrs(uri) {
   if (!uri.startsWith('data:application/json;base64,')) return null;
-  const json = JSON.parse(Buffer.from(uri.slice(29), 'base64').toString());
+  // tolerant: v2 parcels' JSON breaks from 2026-12-17 19:04:09 UTC (see src/tokenUriJson.js)
+  const json = parseTokenUriJson(Buffer.from(uri.slice(29), 'base64').toString());
   return json.attributes || [];
 }
 
