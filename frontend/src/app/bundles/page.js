@@ -642,9 +642,9 @@ export default function BundlesPage() {
           </>
         )}
       </main>
-      {state === 'open' && (
+      {state === 'open' && data?.disclaimer?.length > 0 && (
         <footer className="px-6 mt-16 mb-6 text-xs opacity-60 max-w-2xl">
-          This page is private. Please don&apos;t share it or anything on it. Quotes are indicative only and not binding.
+          {data.disclaimer.join(' ')}
         </footer>
       )}
       {zoom && data && (
