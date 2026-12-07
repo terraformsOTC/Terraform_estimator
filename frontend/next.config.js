@@ -11,6 +11,8 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${API_ORIGIN}`,
   "font-src 'self' data:",
+  // /bundles decrypts its audio clip in the browser and plays it from a blob: URL.
+  "media-src 'self' blob:",
   `connect-src 'self' https://api.coinbase.com https://vitals.vercel-insights.com https://va.vercel-scripts.com ${API_ORIGIN}`,
   "frame-src https://tokens.mathcastles.xyz",
   "frame-ancestors 'none'",

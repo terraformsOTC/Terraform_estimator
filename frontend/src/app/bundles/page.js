@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Header from '@/components/Header';
 import ParcelArt from '@/components/ParcelArt';
-import { EthIcon, Footer, connectAndRedirect, parcelImage } from '@/components/shared';
+import { EthIcon, connectAndRedirect, parcelImage } from '@/components/shared';
 import sealed from './sealed.json';
 
 // Password-locked page. The repo is public, so all this page ships is
@@ -121,7 +121,7 @@ function Unlock({ onOpen }) {
   );
 }
 
-function Tile({ id, p, others, width, onZoom }) {
+function Tile({ id, p, width, onZoom }) {
   return (
     <div style={{ width, minWidth: 0, flexShrink: 0 }}>
       <button
@@ -138,16 +138,48 @@ function Tile({ id, p, others, width, onZoom }) {
       </div>
       <p className="text-xs opacity-75 mt-0.5 mb-0" style={{ overflowWrap: 'anywhere' }}>{traitLine(p)}</p>
       {p.notes.length > 0 && <p className="text-xs mt-0.5 mb-0">{p.notes.join(' · ')}</p>}
-      {others.length > 0 && <p className="text-xs opacity-45 mt-0.5 mb-0">also in {others.join(', ')}</p>}
     </div>
   );
 }
 
-function BundleView({ bundle, data, memberOf, onZoom }) {
+const saleText = (sale) => `The last ${sale.type}, #${sale.token}, sold for ${sale.price} ETH on ${sale.date}.`;
+
+// Whether the pointer can hover: on a touch screen the gallery animates on tap.
+function useCanHover() {
+  const [can, setCan] = useState(true);
+  useEffect(() => {
+    const mq = window.matchMedia('(hover: hover)');
+    const on = () => setCan(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, []);
+  return can;
+}
+
+function ParcelRefs({ ids, onOpen }) {
+  return ids.map((id, i) => (
+    <span key={id}>
+      {i > 0 && (i === ids.length - 1 ? ' and ' : ', ')}
+      <button
+        type="button"
+        onClick={() => onOpen(id)}
+        className="bg-transparent border-none p-0 cursor-pointer font-inherit text-sm underline underline-offset-2"
+        style={{ color: 'inherit' }}
+      >
+        #{id}
+      </button>
+    </span>
+  ));
+}
+
+function BundleView({ bundle, data, onZoom }) {
   const gallery = useRef(null);
   const width = useTileWidth(gallery);
+  const canHover = useCanHover();
   const ids = useMemo(() => [...bundle.tokens].sort(byEstimate(data.parcels)), [bundle, data]);
-  const total = ids.reduce((s, id) => s + data.parcels[id].est, 0);
+  const open = (id) => onZoom(id, ids);
+  const { lead, points, rest } = bundle.blurb;
 
   return (
     <section>
@@ -158,24 +190,44 @@ function BundleView({ bundle, data, memberOf, onZoom }) {
           {eth(bundle.quote, bundle.quote % 1 ? 1 : 0)}
         </div>
       </div>
-      <p className="text-sm opacity-60 mt-1 mb-0">
-        {ids.length} parcels · estimates total {eth(total, 2)}
-      </p>
-      <div className="max-w-2xl mt-5 text-sm leading-relaxed space-y-3">
-        {bundle.blurb.map((para, i) => (
-          <p key={i} className={`m-0 ${i === 0 ? '' : 'opacity-75'}`}>{para}</p>
-        ))}
+      <p className="text-sm opacity-60 mt-1 mb-0">{ids.length} parcels</p>
+      <div className="max-w-2xl mt-5 text-sm leading-relaxed">
+        <p className="m-0">{lead}</p>
+        {points.length > 0 && (
+          <ul className="list-none p-0 m-0 mt-4 space-y-3">
+            {points.map((pt) => (
+              <li key={pt.ids.join('-')} className="pl-4 relative">
+                <span className="absolute left-0 opacity-50">·</span>
+                <ParcelRefs ids={pt.ids} onOpen={open} /> {pt.text}
+                <span className="block opacity-60">{saleText(pt.sale)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {rest && (
+          <>
+            <p className="m-0 mt-5 opacity-75">{rest.intro}</p>
+            <ul className="list-none p-0 m-0 mt-3 space-y-2 text-xs">
+              {rest.rows.map(({ id, sale }) => (
+                <li key={id} className="pl-4 relative">
+                  <span className="absolute left-0 opacity-50">·</span>
+                  <ParcelRefs ids={[id]} onOpen={open} />{' '}
+                  <span className="opacity-75">{traitLine(data.parcels[id])}</span>
+                  <span className="opacity-60">: last {sale.type}, #{sale.token}, {sale.price} ETH on {sale.date}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
-      <div ref={gallery} className="flex flex-wrap mt-8" style={{ columnGap: GAP_X, rowGap: 24 }}>
+      <p className="text-xs opacity-60 mt-8 mb-0">
+        {canHover
+          ? 'Hover over a parcel to see it animate, or click it to open it large.'
+          : 'Tap a parcel to open it large and see it animate.'}
+      </p>
+      <div ref={gallery} className="flex flex-wrap mt-3" style={{ columnGap: GAP_X, rowGap: 24 }}>
         {ids.map((id) => (
-          <Tile
-            key={id}
-            id={id}
-            p={data.parcels[id]}
-            others={memberOf[id].filter((l) => l !== bundle.label)}
-            width={width}
-            onZoom={(tid) => onZoom(tid, ids)}
-          />
+          <Tile key={id} id={id} p={data.parcels[id]} width={width} onZoom={open} />
         ))}
       </div>
     </section>
@@ -262,80 +314,6 @@ function Compare({ data, memberOf, onZoom }) {
   );
 }
 
-// The Hypercastle's levels are square grids; side length per level, 1 to 20.
-// Fixed at deploy (they sum to the 11,104 parcels), so a constant, not data.
-const LEVEL_SIDES = [4, 8, 8, 16, 16, 24, 24, 24, 16, 32, 32, 16, 48, 48, 24, 24, 16, 8, 8, 4];
-const WIDEST = Math.max(...LEVEL_SIDES);
-
-// The castle from the side: each level a row of squares, one per x column,
-// centred like the stacked plates of the real structure. A square lights up
-// where a parcel in the bundles stands in that column.
-function Castle({ data, caption, onZoom }) {
-  const [hover, setHover] = useState(null);
-  const ids = useMemo(() => Object.keys(data.parcels).map(Number).sort((a, b) => (
-    data.parcels[b].level - data.parcels[a].level || data.parcels[a].x - data.parcels[b].x || a - b
-  )), [data]);
-  const cells = useMemo(() => {
-    const m = new Map();
-    for (const id of ids) {
-      const { level, x } = data.parcels[id];
-      const k = `${level}:${x}`;
-      if (!m.has(k)) m.set(k, []);
-      m.get(k).push(id);
-    }
-    return m;
-  }, [ids, data]);
-
-  const CELL = 10;
-  const STEP = 12;
-  const ROW = 15;
-  const LABEL = 34;
-  const width = LABEL + WIDEST * STEP;
-  const height = LEVEL_SIDES.length * ROW;
-  const shown = hover && cells.get(hover);
-
-  return (
-    <figure className="m-0">
-      <svg viewBox={`0 0 ${width} ${height}`} width="100%" style={{ maxWidth: width, display: 'block' }} role="img" aria-label="The Hypercastle from the side">
-        {LEVEL_SIDES.map((side, i) => {
-          const level = i + 1;
-          const y = (LEVEL_SIDES.length - level) * ROW;
-          const left = LABEL + ((WIDEST - side) / 2) * STEP;
-          return (
-            <g key={level}>
-              <text x={0} y={y + CELL - 1} fontSize={9} fill="currentColor" opacity={0.4} fontFamily="inherit">L{level}</text>
-              {Array.from({ length: side }, (_, x) => {
-                const k = `${level}:${x}`;
-                const here = cells.get(k);
-                return (
-                  <rect
-                    key={x}
-                    x={left + x * STEP}
-                    y={y}
-                    width={CELL}
-                    height={CELL}
-                    fill={here ? '#e8e8e8' : 'rgba(232,232,232,0.1)'}
-                    opacity={here && hover && hover !== k ? 0.55 : 1}
-                    style={here ? { cursor: 'pointer' } : undefined}
-                    onMouseEnter={here ? () => setHover(k) : undefined}
-                    onMouseLeave={here ? () => setHover(null) : undefined}
-                    onClick={here ? () => onZoom(here[0], ids) : undefined}
-                  />
-                );
-              })}
-            </g>
-          );
-        })}
-      </svg>
-      <figcaption className="text-xs mt-3 opacity-60 min-h-[2.5em]">
-        {shown
-          ? shown.map((id) => `${id} ${traitLine(data.parcels[id])}`).join(' · ')
-          : caption}
-      </figcaption>
-    </figure>
-  );
-}
-
 // A parcel running live at a fixed spot on the page. tokenHTML has no
 // responsive layout of its own (see ParcelArt), so it renders at its native
 // 277x400 and is scaled to the box, rather than stretched by the frame.
@@ -368,18 +346,118 @@ function LiveParcel({ tokenId }) {
   );
 }
 
-function Welcome({ data, onEnter, onZoom }) {
+const clock = (t) => (Number.isFinite(t) ? `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, '0')}` : '0:00');
+
+// The artist's voice: an audio clip with its credit and transcript. The clip
+// ships encrypted beside the page (public/bundles/voice.bin) under a key that
+// only the sealed payload holds; it is fetched and decrypted after the unlock
+// and played from a blob: URL.
+function Voice({ v }) {
+  const audio = useRef(null);
+  const [src, setSrc] = useState(null);
+  const [failed, setFailed] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const [t, setT] = useState(0);
+  const [dur, setDur] = useState(0);
+  const [showText, setShowText] = useState(false);
+
+  useEffect(() => {
+    let url = null;
+    let live = true;
+    (async () => {
+      try {
+        const res = await fetch(v.src);
+        if (!res.ok) throw new Error(String(res.status));
+        const key = await crypto.subtle.importKey('raw', fromB64(v.key), 'AES-GCM', false, ['decrypt']);
+        const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(v.iv) }, key, await res.arrayBuffer());
+        url = URL.createObjectURL(new Blob([plain], { type: v.type }));
+        if (live) setSrc(url);
+      } catch {
+        if (live) setFailed(true);
+      }
+    })();
+    return () => { live = false; if (url) URL.revokeObjectURL(url); };
+  }, [v]);
+
+  const toggle = () => {
+    const a = audio.current;
+    if (!a) return;
+    if (a.paused) a.play(); else a.pause();
+  };
+  const btn = 'bg-transparent border-none p-0 cursor-pointer font-inherit text-sm';
+
+  return (
+    <section className="mt-12 pt-6" style={{ borderTop: '1px solid rgba(232,232,232,0.12)' }}>
+      <h2 className="text-base font-normal m-0">{v.title}</h2>
+      <p className="text-xs opacity-75 mt-2 mb-0">{v.speaker}</p>
+      <p className="text-xs opacity-60 mt-1 mb-0">
+        {v.context}{' '}
+        <a href={v.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">[talk ↗]</a>
+      </p>
+      {src && (
+        <audio
+          ref={audio}
+          src={src}
+          preload="metadata"
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onEnded={() => setPlaying(false)}
+          onTimeUpdate={(e) => setT(e.currentTarget.currentTime)}
+          onLoadedMetadata={(e) => setDur(e.currentTarget.duration)}
+        />
+      )}
+      <div className="flex items-center gap-4 mt-4 text-sm">
+        <button type="button" className={btn} style={{ color: 'inherit' }} onClick={toggle} disabled={!src} aria-label={playing ? 'Pause' : 'Play'}>
+          {failed ? '[audio unavailable]' : !src ? '[loading…]' : playing ? '[pause]' : '[play]'}
+        </button>
+        <input
+          type="range"
+          min={0}
+          max={dur || 0}
+          step={0.1}
+          value={t}
+          disabled={!src}
+          onChange={(e) => { if (audio.current) audio.current.currentTime = Number(e.target.value); }}
+          aria-label="Position"
+          className="flex-1 min-w-0"
+          style={{ accentColor: '#e8e8e8', maxWidth: 360 }}
+        />
+        <span className="text-xs opacity-60 whitespace-nowrap">{clock(t)} / {clock(dur)}</span>
+      </div>
+      <button type="button" className={`${btn} text-xs opacity-75 mt-4 underline underline-offset-2`} style={{ color: 'inherit' }} onClick={() => setShowText((x) => !x)} aria-expanded={showText}>
+        {showText ? 'Hide transcript' : 'Read transcript'}
+      </button>
+      {showText && (
+        <div className="text-sm leading-relaxed space-y-3 mt-3 opacity-90">
+          {v.transcript.map((para, i) => <p key={i} className="m-0">{para}</p>)}
+          <p className="text-xs opacity-60 m-0">{v.note}</p>
+        </div>
+      )}
+    </section>
+  );
+}
+
+// Each name in `links` becomes a link wherever it appears as a whole word.
+function linked(text, links) {
+  const names = Object.keys(links || {});
+  if (!names.length) return text;
+  const esc = names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const re = new RegExp(`(?<![\\w,.])(${esc.join('|')})(?!\\w|[,.]\\d)`, 'g');
+  return text.split(re).map((part, i) => (i % 2
+    ? <a key={i} href={links[part]} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2">{part}</a>
+    : part));
+}
+
+function Welcome({ data, onEnter }) {
   const w = data.welcome;
   return (
     <section className="flex flex-col md:flex-row gap-10 md:gap-14 items-start">
       <div className="min-w-0 flex-1 max-w-2xl">
         <h1 className="text-xl md:text-2xl font-normal mt-0 mb-6">{w.title}</h1>
         <div className="text-sm leading-relaxed space-y-4">
-          {w.paragraphs.map((para, i) => <p key={i} className="m-0">{para}</p>)}
+          {w.paragraphs.map((para, i) => <p key={i} className="m-0">{linked(para, w.links)}</p>)}
         </div>
-        <div className="mt-10">
-          <Castle data={data} caption={w.castleCaption} onZoom={onZoom} />
-        </div>
+        {w.voice && <Voice v={w.voice} />}
         <button type="button" onClick={onEnter} className="btn-primary px-4 py-2 text-sm mt-10">
           [see the bundles]
         </button>
@@ -394,7 +472,7 @@ function Welcome({ data, onEnter, onZoom }) {
 
 // The live animation, large, over the page. The same frame ParcelResult and the
 // wallet zoom use; arrows step through whichever list it was opened from.
-function Zoom({ ids, index, data, memberOf, onMove, onClose }) {
+function Zoom({ ids, index, data, onMove, onClose }) {
   const id = ids[index];
   const p = data.parcels[id];
 
@@ -445,11 +523,7 @@ function Zoom({ ids, index, data, memberOf, onMove, onClose }) {
           <span className="opacity-75">{traitLine(p)}</span>
           {eth(p.est, 3)}
         </div>
-        {(p.notes.length > 0 || memberOf[id].length > 0) && (
-          <div className="text-xs opacity-60">
-            {[...p.notes, `in ${memberOf[id].join(', ')}`].join(' · ')}
-          </div>
-        )}
+        {p.notes.length > 0 && <div className="text-xs opacity-60">{p.notes.join(' · ')}</div>}
         <div className="flex items-center gap-4 mt-1">
           <button type="button" className={link} onClick={() => onMove(-1)} aria-label="Previous parcel">[‹]</button>
           <span className="text-xs opacity-50">{index + 1} / {ids.length}</span>
@@ -537,7 +611,7 @@ export default function BundlesPage() {
         {state === 'locked' && <Unlock onOpen={open} />}
 
         {state === 'open' && data && tab === WELCOME && (
-          <Welcome data={data} onEnter={() => pick(data.bundles[0].label)} onZoom={onZoom} />
+          <Welcome data={data} onEnter={() => pick(data.bundles[0].label)} />
         )}
 
         {state === 'open' && data && tab !== WELCOME && (
@@ -556,11 +630,11 @@ export default function BundlesPage() {
               ))}
             </nav>
 
-            {bundle && <BundleView bundle={bundle} data={data} memberOf={memberOf} onZoom={onZoom} />}
+            {bundle && <BundleView bundle={bundle} data={data} onZoom={onZoom} />}
             {tab === COMPARE && <Compare data={data} memberOf={memberOf} onZoom={onZoom} />}
 
             <p className="text-xs opacity-45 mt-14 max-w-2xl">
-              Quotes are indicative and for each bundle as a whole. Estimates are this site&apos;s, as of {asOf}, with the floor at {data.floor} ETH.{' '}
+              Quotes are for each bundle as a whole. Estimates are this site&apos;s, as of {asOf}, with the floor at {data.floor} ETH{Object.entries(data.pinned || {}).map(([id, v]) => `, except #${id}, valued at ${v} ETH in these quotes`).join('')}. Last sales are marketplace sales in ETH or WETH up to the same date.{' '}
               <button type="button" onClick={lock} className="bg-transparent border-none p-0 cursor-pointer font-inherit text-xs underline" style={{ color: 'inherit' }}>
                 lock
               </button>
@@ -568,9 +642,13 @@ export default function BundlesPage() {
           </>
         )}
       </main>
-      <Footer />
+      {state === 'open' && (
+        <footer className="px-6 mt-16 mb-6 text-xs opacity-60 max-w-2xl">
+          This page is private. Please don&apos;t share it or anything on it. Quotes are indicative only and not binding.
+        </footer>
+      )}
       {zoom && data && (
-        <Zoom ids={zoom.ids} index={zoom.index} data={data} memberOf={memberOf} onMove={onMove} onClose={onClose} />
+        <Zoom ids={zoom.ids} index={zoom.index} data={data} onMove={onMove} onClose={onClose} />
       )}
     </div>
   );
