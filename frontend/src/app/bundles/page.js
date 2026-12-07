@@ -134,7 +134,7 @@ function Tile({ id, p, width, onZoom }) {
       </button>
       <div className="flex justify-between items-center mt-1 text-sm">
         <a href={`/?token=${id}`} target="_blank" rel="noopener noreferrer">{id}</a>
-        {eth(p.est, 3)}
+        {eth(p.est, 2)}
       </div>
       <p className="text-xs opacity-75 mt-0.5 mb-0" style={{ overflowWrap: 'anywhere' }}>{traitLine(p)}</p>
       {p.notes.length > 0 && <p className="text-xs mt-0.5 mb-0">{p.notes.join(' · ')}</p>}
@@ -281,7 +281,7 @@ function Compare({ data, memberOf, onZoom }) {
                   </td>
                   <td className={`${cell} opacity-75 whitespace-nowrap`}>{traitLine(p)}</td>
                   <td className={`${cell} text-xs`}>{p.notes.join(' · ')}</td>
-                  <td className={`${cell} text-right`}>{p.est.toFixed(3)}</td>
+                  <td className={`${cell} text-right`}>{p.est.toFixed(2)}</td>
                   {data.bundles.map((b) => (
                     <td key={b.label} className={`${cell} text-center`}>
                       {memberOf[id].includes(b.label) ? '●' : <span className="opacity-20">·</span>}
@@ -514,7 +514,7 @@ function Zoom({ ids, index, data, onMove, onClose }) {
         <div className="flex items-center gap-3">
           <span>{id}</span>
           <span className="opacity-75">{traitLine(p)}</span>
-          {eth(p.est, 3)}
+          {eth(p.est, 2)}
         </div>
         {p.notes.length > 0 && <div className="text-xs opacity-60">{p.notes.join(' · ')}</div>}
         <div className="flex items-center gap-4 mt-1">
@@ -629,7 +629,7 @@ export default function BundlesPage() {
             {tab === COMPARE && <Compare data={data} memberOf={memberOf} onZoom={onZoom} />}
 
             <p className="text-xs opacity-45 mt-14 max-w-2xl">
-              Quotes are for each bundle as a whole. Estimates are this site&apos;s, as of {asOf}, with the floor at {data.floor} ETH{Object.entries(data.pinned || {}).map(([id, v]) => `, except #${id}, valued at ${v} ETH in these quotes`).join('')}. Last sales are marketplace sales in ETH or WETH up to the same date.{' '}
+              Quotes are for each bundle as a whole. Estimates are this site&apos;s, as of {asOf}, with the floor at {data.floor} ETH. Last sales are marketplace sales in ETH or WETH up to the same date.{' '}
               <button type="button" onClick={lock} className="bg-transparent border-none p-0 cursor-pointer font-inherit text-xs underline" style={{ color: 'inherit' }}>
                 lock
               </button>
