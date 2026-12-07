@@ -161,9 +161,9 @@ function BundleView({ bundle, data, memberOf, onZoom }) {
       <p className="text-sm opacity-60 mt-1 mb-0">
         {ids.length} parcels · estimates total {eth(total, 2)}
       </p>
-      <div className="max-w-2xl mt-5 text-sm leading-relaxed">
+      <div className="max-w-2xl mt-5 text-sm leading-relaxed space-y-3">
         {bundle.blurb.map((para, i) => (
-          <p key={i} className={i === 0 ? 'mt-0' : 'opacity-75'}>{para}</p>
+          <p key={i} className={`m-0 ${i === 0 ? '' : 'opacity-75'}`}>{para}</p>
         ))}
       </div>
       <div ref={gallery} className="flex flex-wrap mt-8" style={{ columnGap: GAP_X, rowGap: 24 }}>
@@ -262,6 +262,136 @@ function Compare({ data, memberOf, onZoom }) {
   );
 }
 
+// The Hypercastle's levels are square grids; side length per level, 1 to 20.
+// Fixed at deploy (they sum to the 11,104 parcels), so a constant, not data.
+const LEVEL_SIDES = [4, 8, 8, 16, 16, 24, 24, 24, 16, 32, 32, 16, 48, 48, 24, 24, 16, 8, 8, 4];
+const WIDEST = Math.max(...LEVEL_SIDES);
+
+// The castle from the side: each level a row of squares, one per x column,
+// centred like the stacked plates of the real structure. A square lights up
+// where a parcel in the bundles stands in that column.
+function Castle({ data, caption, onZoom }) {
+  const [hover, setHover] = useState(null);
+  const ids = useMemo(() => Object.keys(data.parcels).map(Number).sort((a, b) => (
+    data.parcels[b].level - data.parcels[a].level || data.parcels[a].x - data.parcels[b].x || a - b
+  )), [data]);
+  const cells = useMemo(() => {
+    const m = new Map();
+    for (const id of ids) {
+      const { level, x } = data.parcels[id];
+      const k = `${level}:${x}`;
+      if (!m.has(k)) m.set(k, []);
+      m.get(k).push(id);
+    }
+    return m;
+  }, [ids, data]);
+
+  const CELL = 10;
+  const STEP = 12;
+  const ROW = 15;
+  const LABEL = 34;
+  const width = LABEL + WIDEST * STEP;
+  const height = LEVEL_SIDES.length * ROW;
+  const shown = hover && cells.get(hover);
+
+  return (
+    <figure className="m-0">
+      <svg viewBox={`0 0 ${width} ${height}`} width="100%" style={{ maxWidth: width, display: 'block' }} role="img" aria-label="The Hypercastle from the side">
+        {LEVEL_SIDES.map((side, i) => {
+          const level = i + 1;
+          const y = (LEVEL_SIDES.length - level) * ROW;
+          const left = LABEL + ((WIDEST - side) / 2) * STEP;
+          return (
+            <g key={level}>
+              <text x={0} y={y + CELL - 1} fontSize={9} fill="currentColor" opacity={0.4} fontFamily="inherit">L{level}</text>
+              {Array.from({ length: side }, (_, x) => {
+                const k = `${level}:${x}`;
+                const here = cells.get(k);
+                return (
+                  <rect
+                    key={x}
+                    x={left + x * STEP}
+                    y={y}
+                    width={CELL}
+                    height={CELL}
+                    fill={here ? '#e8e8e8' : 'rgba(232,232,232,0.1)'}
+                    opacity={here && hover && hover !== k ? 0.55 : 1}
+                    style={here ? { cursor: 'pointer' } : undefined}
+                    onMouseEnter={here ? () => setHover(k) : undefined}
+                    onMouseLeave={here ? () => setHover(null) : undefined}
+                    onClick={here ? () => onZoom(here[0], ids) : undefined}
+                  />
+                );
+              })}
+            </g>
+          );
+        })}
+      </svg>
+      <figcaption className="text-xs mt-3 opacity-60 min-h-[2.5em]">
+        {shown
+          ? shown.map((id) => `${id} ${traitLine(data.parcels[id])}`).join(' · ')
+          : caption}
+      </figcaption>
+    </figure>
+  );
+}
+
+// A parcel running live at a fixed spot on the page. tokenHTML has no
+// responsive layout of its own (see ParcelArt), so it renders at its native
+// 277x400 and is scaled to the box, rather than stretched by the frame.
+function LiveParcel({ tokenId }) {
+  const box = useRef(null);
+  const [scale, setScale] = useState(1);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return undefined;
+    const fit = () => setScale(el.getBoundingClientRect().width / 277);
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div ref={box} className="relative w-full overflow-hidden" style={{ aspectRatio: '277 / 400' }}>
+      <span className="absolute inset-0 bg-placeholder animate-pulse" />
+      <iframe
+        src={`https://tokens.mathcastles.xyz/terraforms/token-html/${tokenId}`}
+        title={`Parcel ${tokenId}`}
+        scrolling="no"
+        sandbox="allow-scripts"
+        style={{
+          position: 'absolute', top: 0, left: 0, width: 277, height: 400, border: 'none', display: 'block',
+          transform: `scale(${scale})`, transformOrigin: 'top left',
+        }}
+      />
+    </div>
+  );
+}
+
+function Welcome({ data, onEnter, onZoom }) {
+  const w = data.welcome;
+  return (
+    <section className="flex flex-col md:flex-row gap-10 md:gap-14 items-start">
+      <div className="min-w-0 flex-1 max-w-2xl">
+        <h1 className="text-xl md:text-2xl font-normal mt-0 mb-6">{w.title}</h1>
+        <div className="text-sm leading-relaxed space-y-4">
+          {w.paragraphs.map((para, i) => <p key={i} className="m-0">{para}</p>)}
+        </div>
+        <div className="mt-10">
+          <Castle data={data} caption={w.castleCaption} onZoom={onZoom} />
+        </div>
+        <button type="button" onClick={onEnter} className="btn-primary px-4 py-2 text-sm mt-10">
+          [see the bundles]
+        </button>
+      </div>
+      <figure className="m-0 order-first md:order-none w-[220px] md:w-[300px] shrink-0">
+        <LiveParcel tokenId={w.hero} />
+        <figcaption className="text-xs mt-2 opacity-60">{w.heroCaption}</figcaption>
+      </figure>
+    </section>
+  );
+}
+
 // The live animation, large, over the page. The same frame ParcelResult and the
 // wallet zoom use; arrows step through whichever list it was opened from.
 function Zoom({ ids, index, data, memberOf, onMove, onClose }) {
@@ -333,6 +463,7 @@ function Zoom({ ids, index, data, memberOf, onMove, onClose }) {
 }
 
 const COMPARE = 'compare';
+const WELCOME = 'welcome';
 
 export default function BundlesPage() {
   const [state, setState] = useState('checking');
@@ -342,8 +473,9 @@ export default function BundlesPage() {
 
   const open = useCallback((d) => {
     setData(d);
+    // Everyone lands on the welcome unless the link names a bundle.
     const want = decodeURIComponent(window.location.hash.slice(1));
-    setTab(d.bundles.some((b) => b.label === want) || want === COMPARE ? want : d.bundles[0].label);
+    setTab(d.bundles.some((b) => b.label === want) || want === COMPARE ? want : WELCOME);
     setState('open');
   }, []);
 
@@ -371,6 +503,7 @@ export default function BundlesPage() {
   const pick = (label) => {
     setTab(label);
     window.history.replaceState(null, '', `#${label}`);
+    if (label === WELCOME || tab === WELCOME) window.scrollTo(0, 0);
   };
 
   const lock = () => {
@@ -403,10 +536,14 @@ export default function BundlesPage() {
 
         {state === 'locked' && <Unlock onOpen={open} />}
 
-        {state === 'open' && data && (
+        {state === 'open' && data && tab === WELCOME && (
+          <Welcome data={data} onEnter={() => pick(data.bundles[0].label)} onZoom={onZoom} />
+        )}
+
+        {state === 'open' && data && tab !== WELCOME && (
           <>
             <nav className="flex flex-wrap gap-x-5 gap-y-2 text-sm mb-10">
-              {[...data.bundles.map((b) => ({ key: b.label, text: `${b.label} ${b.tab}` })), { key: COMPARE, text: COMPARE }].map((t) => (
+              {[{ key: WELCOME, text: WELCOME }, ...data.bundles.map((b) => ({ key: b.label, text: `${b.label} ${b.tab}` })), { key: COMPARE, text: COMPARE }].map((t) => (
                 <button
                   key={t.key}
                   type="button"
@@ -423,7 +560,7 @@ export default function BundlesPage() {
             {tab === COMPARE && <Compare data={data} memberOf={memberOf} onZoom={onZoom} />}
 
             <p className="text-xs opacity-45 mt-14 max-w-2xl">
-              Quotes are for each bundle as a whole. Estimates are this site&apos;s, as of {asOf}, with the floor at {data.floor} ETH.{' '}
+              Quotes are indicative and for each bundle as a whole. Estimates are this site&apos;s, as of {asOf}, with the floor at {data.floor} ETH.{' '}
               <button type="button" onClick={lock} className="bg-transparent border-none p-0 cursor-pointer font-inherit text-xs underline" style={{ color: 'inherit' }}>
                 lock
               </button>
