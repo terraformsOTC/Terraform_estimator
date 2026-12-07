@@ -165,6 +165,22 @@ const parcelStore = new ParcelStore({
   fetchTokenURI: id => withTimeout(getProvider().contract.tokenURI(id)),
 });
 
+// ─── PARCEL STORE HANDOFF ─────────────────────────────────────────────────────
+// A new instance takes the store from the one it replaces before it opens its
+// port (parcelHandoff.js): Render keeps all traffic on the old instance until
+// then, so a deploy no longer starts cold (it was ~51 min of on-demand RPC reads
+// after every nightly refit). The endpoint answers only the shared token.
+const { handoffToken, handoffHandler, receiveHandoff } = require('./parcelHandoff');
+const HANDOFF_TOKEN = handoffToken();
+let parcelPoller = null;
+let parcelHandoff = { ok: false, reason: 'not tried' };
+app.get('/internal/parcel-handoff', handoffHandler({
+  store: parcelStore,
+  token: HANDOFF_TOKEN,
+  asOfBlock: () => parcelPoller?.lastBlock() ?? null,
+  instance: process.env.RENDER_INSTANCE_ID || null,
+}));
+
 // Seed and x/y coordinates are fixed at mint, so they are baked once
 // (scripts/bake-parcel-constants.js) instead of costing a tokenHTML read (~50KB)
 // and a tokenSupplementalData call per /estimate. { "<id>": [seed, x, y] }.
@@ -2142,7 +2158,7 @@ app.get('/health', async (_req, res) => {
       listings: listingsResource.stats(),
       sales: salesResource.stats(),
     },
-    parcels: parcelStore.stats(),
+    parcels: { ...parcelStore.stats(), handoff: parcelHandoff },
     data: {
       mintedTraitsSnapshot: MINTED_TRAITS_SNAPSHOT ? MINTED_TRAITS_SNAPSHOT.size : 0,
       parcelConstants: Object.keys(PARCEL_CONSTANTS).length,
@@ -2695,6 +2711,14 @@ app.use((err, req, res, next) => {
 });
 
 const PORT = process.env.PORT || 3001;
+(async () => {
+// Before listening: the warm store from the instance being replaced, if one answers
+// (RENDER_EXTERNAL_URL is Render's own variable; HANDOFF_URL overrides it for tests).
+parcelHandoff = await receiveHandoff({
+  store: parcelStore,
+  url: process.env.HANDOFF_URL || process.env.RENDER_EXTERNAL_URL,
+  token: HANDOFF_TOKEN,
+});
 app.listen(PORT, async () => {
   console.log(`Terraform Estimator API on port ${PORT}`);
   // Warm the collection-bid cache so the first estimate served is already floored
@@ -2719,19 +2743,28 @@ app.listen(PORT, async () => {
       }
     }
   })();
-  // Fill the parcel store (~10 RPC reads/s, ~17 min for the collection; requests
-  // for parcels not yet held are read on demand meanwhile), then keep it current:
-  // re-read a parcel within a minute of an event that changes it, drop a
-  // parcel's cached owner when it transfers, and re-read everything daily.
+  // Fill the parcel store with whatever the handoff didn't bring (all of it after a
+  // cold start: ~51 min at this pace, measured 2026-12-07; requests for parcels not
+  // yet held are read on demand meanwhile), then keep it current: re-read a parcel
+  // within a minute of an event that changes it, drop a parcel's cached owner when
+  // it transfers, and re-read everything daily.
   parcelStore.warm({ concurrency: 4, delayMs: 400 });
+  // A handed-over store is as fresh as the old instance kept it, and its poller
+  // resumes from the old one's block. The daily re-read used to come from the boot
+  // warm-up (the 24 h timer rarely outlives the nightly deploy), so start it here,
+  // gently, once the boot traffic has settled; requests are served from memory meanwhile.
+  if (parcelHandoff.count > 0) {
+    setTimeout(() => parcelStore.warm({ concurrency: 2, delayMs: 400, force: true }), 10 * 60 * 1000).unref();
+  }
   // Who holds what, for the collection helper: one Alchemy call now and every 30
   // minutes; transfers in between come from the event poller below.
   refreshOwnerIndex();
   setInterval(refreshOwnerIndex, 30 * 60 * 1000).unref();
   setInterval(() => parcelStore.warm({ concurrency: 2, delayMs: 400, force: true }), 24 * 60 * 60 * 1000).unref();
-  startParcelEventPoller({
+  parcelPoller = startParcelEventPoller({
     provider: getProvider().provider,
     addresses: [TERRAFORMS_ADDRESS, ANTENNA_ADDRESS],
+    startBlock: parcelHandoff.ok ? parcelHandoff.asOfBlock : null,
     onLogs: ({ changed, antenna, transferred, transfers }) => {
       if (changed.size) {
         console.log(`[parcels] on-chain change: ${[...changed].map(id => `#${id}`).join(' ')} — re-reading`);
@@ -2759,3 +2792,4 @@ app.listen(PORT, async () => {
     console.warn(`[startup] Could not verify chain ID: ${err.message}`);
   }
 });
+})();
