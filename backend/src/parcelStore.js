@@ -191,12 +191,13 @@ function parcelIdsFromLogs(logs) {
 /**
  * Poll the Terraforms and Antenna contracts' logs every `intervalMs` and report
  * the parcels they touched. Starts from the current head (the boot warm-up
- * covers everything before it). publicnode only serves recent log ranges, so
+ * covers everything before it), or after `startBlock` when the store came from
+ * the previous instance (parcelHandoff.js), whose poller had applied up to it. publicnode only serves recent log ranges, so
  * a stall longer than `maxSpan` blocks skips ahead and calls onGap — the caller
  * re-warms the store, which is the complete answer to a gap anyway.
  */
-function startParcelEventPoller({ provider, addresses, intervalMs = 60_000, maxSpan = 100, onLogs, onGap, log = console }) {
-  let last = null;
+function startParcelEventPoller({ provider, addresses, intervalMs = 60_000, maxSpan = 100, startBlock = null, onLogs, onGap, log = console }) {
+  let last = Number.isInteger(startBlock) && startBlock > 0 ? startBlock : null;
   let running = false;
   const tick = async () => {
     if (running) return;
@@ -224,7 +225,8 @@ function startParcelEventPoller({ provider, addresses, intervalMs = 60_000, maxS
   const timer = setInterval(tick, intervalMs);
   timer.unref?.();
   tick();
-  return { stop: () => clearInterval(timer), tick };
+  // the last block whose logs have been applied (a handoff passes it on)
+  return { stop: () => clearInterval(timer), tick, lastBlock: () => last };
 }
 
 module.exports = { ParcelStore, decodeTokenURI, parcelIdsFromLogs, startParcelEventPoller, TOPIC, TOTAL_SUPPLY };
