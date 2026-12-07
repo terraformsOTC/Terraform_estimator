@@ -4,7 +4,7 @@ import { useMemo, useState, useEffect } from 'react';
 import { EthIcon, CATEGORY_COLORS, SPECIAL_TYPE_BADGES, SpecialBadge, AutoBadgeStack, MysteryBadge, parcelImage, getLevelCategory, WalletLink } from './shared';
 import { getWalletGridTemplate } from '@/lib/walletGrid.mjs';
 import { SET_COLORS } from '@/lib/setsGlossary';
-import { WISHLIST_COLOR, fillText } from '@/lib/wishlist';
+import { WISHLIST_COLOR, fillText, fillStar, fillOutline } from '@/lib/wishlist';
 import WishlistLine from './WishlistLine';
 import {
   EMPTY_FILTERS,
@@ -582,7 +582,7 @@ function ParcelCard({ parcel, onZoom, fills }) {
     <div className="relative">
       <div
         className="relative w-full overflow-hidden"
-        style={{ aspectRatio: '277 / 400', ...(fills ? { outline: `2px solid ${WISHLIST_COLOR}`, outlineOffset: '2px' } : {}) }}
+        style={{ aspectRatio: '277 / 400', ...(fills ? fillOutline(fills) : {}) }}
       >
         <span className="absolute inset-0 bg-placeholder animate-pulse" />
         <img
@@ -605,7 +605,7 @@ function ParcelCard({ parcel, onZoom, fills }) {
         </div>
         {fills && (
           <p className="text-xs mt-0.5 truncate" style={{ color: WISHLIST_COLOR }} title={`fills ${fills.map(fillText).join(' · ')}`}>
-            ★ {fills.map(f => f.label).join(', ')}
+            {fillStar(fills)} {fills.map(f => f.label).join(', ')}
           </p>
         )}
         <p className="hidden lg:block text-xs opacity-75 mt-0.5">{zone}/B{biome}/{chroma || 'Flow'}/L{level}/{(mode || 'Terrain').replace('Origin ', '')}</p>

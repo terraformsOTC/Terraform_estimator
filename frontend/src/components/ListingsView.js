@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react';
 import { EthIcon, SPECIAL_TYPE_BADGES, SpecialBadge, headlineBadges, AutoBadgeStack, MysteryBadge, CATEGORY_COLORS, parcelImage, getLevelCategory, PropertyStack, WalletLink, vsModelColor } from './shared';
 import { matchesFilters, hasActiveFilters } from './ParcelFilters';
-import { WISHLIST_COLOR, WISHLIST_TINT, fillText } from '@/lib/wishlist';
+import { WISHLIST_COLOR, WISHLIST_TINT, fillText, fillStar, fillOutline, weakFill } from '@/lib/wishlist';
 import WishlistLine from './WishlistLine';
 
 const OPENSEA_BASE = 'https://opensea.io/assets/ethereum/0x4E1f41613c9084FdB9E34E11fAE9412427480e56';
@@ -195,7 +195,7 @@ function ListingRow({ parcel, fills }) {
   const vsModelPct = (Math.abs(discount) * 100).toFixed(1);
 
   return (
-    <tr className="border-b" style={{ borderColor: 'rgba(232,232,232,0.08)', background: fills ? WISHLIST_TINT : undefined }}>
+    <tr className="border-b" style={{ borderColor: 'rgba(232,232,232,0.08)', background: fills && !weakFill(fills) ? WISHLIST_TINT : undefined }}>
       <td className="py-3 pr-4">
         <a href={`/?token=${tokenId}`} className="no-underline opacity-90">
           #{tokenId}
@@ -230,7 +230,7 @@ function ListingRow({ parcel, fills }) {
         <PropertyStack traits={traits} pricing={pricing} showMystery />
         {fills && (
           <p className="text-xs mt-1" style={{ color: WISHLIST_COLOR }}>
-            ★ fills {fills.map(fillText).join(' · ')}
+            {fillStar(fills)} fills {fills.map(fillText).join(' · ')}
           </p>
         )}
       </td>
@@ -296,7 +296,7 @@ function ListingCard({ parcel, fills }) {
       <a
         href={`/?token=${tokenId}`}
         className="block relative w-full overflow-hidden"
-        style={{ aspectRatio: '277 / 400', ...(fills ? { outline: `2px solid ${WISHLIST_COLOR}`, outlineOffset: '2px' } : {}) }}
+        style={{ aspectRatio: '277 / 400', ...(fills ? fillOutline(fills) : {}) }}
       >
         <span className="absolute inset-0 bg-placeholder animate-pulse" />
         <img
@@ -324,7 +324,7 @@ function ListingCard({ parcel, fills }) {
         </div>
         {fills && (
           <p className="text-xs mt-0.5 truncate" style={{ color: WISHLIST_COLOR }} title={`fills ${fills.map(fillText).join(' · ')}`}>
-            ★ {fills.map(f => f.label).join(', ')}
+            {fillStar(fills)} {fills.map(f => f.label).join(', ')}
           </p>
         )}
         <p className="hidden lg:block text-xs opacity-75 mt-0.5">{zone}/B{biome}/{chroma || 'Flow'}/L{level}/{(mode || 'Terrain').replace('Origin ', '')}</p>

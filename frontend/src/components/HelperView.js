@@ -397,14 +397,15 @@ function GoalsPanel({ state, catalog, update }) {
   const toggle = id => update({ goals: state.goals.includes(id) ? state.goals.filter(g => g !== id) : [...state.goals, id] });
   const countOf = useMemo(() => supplyCounter(catalog.supply, state.modes), [catalog, state.modes]);
   const sets = catalog.presets.filter(p => p.category === 'sets');
-  const traits = catalog.presets.filter(p => p.category !== 'sets');
+  const traits = catalog.presets.filter(p => p.category !== 'sets' && p.category !== 'neighbours');
+  const neighbours = catalog.presets.filter(p => p.category === 'neighbours');
   const zones = useMemo(() => [...catalog.fields.zone].sort((a, b) => a.localeCompare(b)), [catalog]);
   const menuValues = { zone: zones, biome: catalog.fields.biome, chroma: catalog.fields.chroma || [], level: catalog.fields.level };
   const Check = ({ p }) => (
     <label className="flex items-baseline gap-2 cursor-pointer text-sm" title={p.description}>
       <input type="checkbox" checked={state.goals.includes(p.id)} onChange={() => toggle(p.id)} style={{ accentColor: '#e8e8e8' }} />
       <span>{p.label}</span>
-      <span className="text-xs opacity-45">{p.targets}{p.attainability ? ` · ${p.attainability.toLowerCase()}` : ''}</span>
+      {p.category !== 'neighbours' && <span className="text-xs opacity-45">{p.targets}{p.attainability ? ` · ${p.attainability.toLowerCase()}` : ''}</span>}
     </label>
   );
   // The presets that can also be picked value by value.
@@ -444,6 +445,12 @@ function GoalsPanel({ state, catalog, update }) {
           {traits.map(p => (pickers[p.id]
             ? <MultiPicker key={p.id} preset={p} {...pickers[p.id]} state={state} update={update} />
             : <Check key={p.id} p={p} />))}
+          {neighbours.length > 0 && (
+            <>
+              <span className={`${LABEL} mb-1 mt-3`} title="Parcels touching yours on the same level">neighbours</span>
+              {neighbours.map(p => <Check key={p.id} p={p} />)}
+            </>
+          )}
         </div>
       </div>
     </section>
@@ -913,7 +920,7 @@ function GoalGroup({ group, scoped }) {
                   <a href={`/?token=${c.tokenId}`}>#{c.tokenId}</a>
                   <span>{fmtEth(c.price)} ETH</span>
                   {vm && <span className="text-xs" style={{ color: vm.color }}>{vm.text}</span>}
-                  <span className="text-xs opacity-45">{t.listed} listed of {t.supply}</span>
+                  {t.parcel == null && <span className="text-xs opacity-45">{t.listed} listed of {t.supply}</span>}
                 </span>
               );
             })}
@@ -929,7 +936,9 @@ function GoalGroup({ group, scoped }) {
             {unlisted.map((t, i) => (
               <span key={t.id}>
                 {i > 0 && ', '}
-                {t.label} <span className="opacity-45 text-xs">({t.supply})</span>
+                {t.parcel != null
+                  ? <><a href={`/?token=${t.parcel}`}>#{t.parcel}</a> <span className="opacity-45 text-xs">{t.label}</span></>
+                  : <>{t.label} <span className="opacity-45 text-xs">({t.supply})</span></>}
               </span>
             ))}
           </span>
@@ -957,9 +966,14 @@ function GoalGroup({ group, scoped }) {
           )}
         </div>
       )}
+      {group.category === 'neighbours' && group.total === 0 && group.nonexistent === 0 && (
+        <p className="text-xs opacity-40">No parcels held yet, so nothing neighbours them.</p>
+      )}
       {group.nonexistent > 0 && (
         <p className="text-xs opacity-40 mt-1">
-          {group.nonexistent} left out: no parcel{scoped ? ' in the chosen modes' : ''} has {group.nonexistent === 1 ? 'it' : 'them'}.
+          {group.category === 'neighbours'
+            ? `${group.nonexistent} ${group.nonexistent === 1 ? 'neighbour' : 'neighbours'} left out: not in the chosen modes.`
+            : `${group.nonexistent} left out: no parcel${scoped ? ' in the chosen modes' : ''} has ${group.nonexistent === 1 ? 'it' : 'them'}.`}
         </p>
       )}
     </section>
