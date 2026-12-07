@@ -164,8 +164,8 @@ function ParcelRefs({ ids, onOpen }) {
       <button
         type="button"
         onClick={() => onOpen(id)}
-        className="bg-transparent border-none p-0 cursor-pointer font-inherit text-sm underline underline-offset-2"
-        style={{ color: 'inherit' }}
+        className="bg-transparent border-none p-0 cursor-pointer font-inherit underline underline-offset-2"
+        style={{ color: 'inherit', fontSize: 'inherit' }}
       >
         #{id}
       </button>
@@ -191,34 +191,9 @@ function BundleView({ bundle, data, onZoom }) {
         </div>
       </div>
       <p className="text-sm opacity-60 mt-1 mb-0">{ids.length} parcels</p>
-      <div className="max-w-2xl mt-5 text-sm leading-relaxed">
+      <div className="max-w-2xl mt-5 text-sm leading-relaxed space-y-3">
         <p className="m-0">{lead}</p>
-        {points.length > 0 && (
-          <ul className="list-none p-0 m-0 mt-4 space-y-3">
-            {points.map((pt) => (
-              <li key={pt.ids.join('-')} className="pl-4 relative">
-                <span className="absolute left-0 opacity-50">·</span>
-                <ParcelRefs ids={pt.ids} onOpen={open} /> {pt.text}
-                <span className="block opacity-60">{saleText(pt.sale)}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {rest && (
-          <>
-            <p className="m-0 mt-5 opacity-75">{rest.intro}</p>
-            <ul className="list-none p-0 m-0 mt-3 space-y-2 text-xs">
-              {rest.rows.map(({ id, sale }) => (
-                <li key={id} className="pl-4 relative">
-                  <span className="absolute left-0 opacity-50">·</span>
-                  <ParcelRefs ids={[id]} onOpen={open} />{' '}
-                  <span className="opacity-75">{traitLine(data.parcels[id])}</span>
-                  <span className="opacity-60">: last {sale.type}, #{sale.token}, {sale.price} ETH on {sale.date}</span>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
+        {rest && <p className="m-0 opacity-75">{rest.intro}</p>}
       </div>
       <p className="text-xs opacity-60 mt-8 mb-0">
         {canHover
@@ -230,6 +205,24 @@ function BundleView({ bundle, data, onZoom }) {
           <Tile key={id} id={id} p={data.parcels[id]} width={width} onZoom={open} />
         ))}
       </div>
+      <h2 className="text-base font-normal mt-12 mb-0">Parcel Notes</h2>
+      <ul className="list-none p-0 m-0 mt-3 space-y-1.5 text-xs leading-relaxed">
+        {points.map((pt) => (
+          <li key={pt.ids.join('-')} className="pl-4 relative">
+            <span className="absolute left-0 opacity-50">·</span>
+            <ParcelRefs ids={pt.ids} onOpen={open} /> {pt.text}{' '}
+            <span className="opacity-60">{saleText(pt.sale)}</span>
+          </li>
+        ))}
+        {rest?.rows.map(({ id, sale }) => (
+          <li key={id} className="pl-4 relative">
+            <span className="absolute left-0 opacity-50">·</span>
+            <ParcelRefs ids={[id]} onOpen={open} />{' '}
+            <span className="opacity-75">{traitLine(data.parcels[id])}</span>
+            <span className="opacity-60">: last {sale.type}, #{sale.token}, {sale.price} ETH on {sale.date}</span>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }
