@@ -61,6 +61,13 @@ export async function authorizedAccounts() {
   }
 }
 
+// A diagonal neighbour touches one of the collector's parcels only at a corner,
+// "less neighbourly" (James, 2026-12-07): a parcel whose every fill is one gets a
+// hollow star and a dashed outline instead of the full mark.
+export const weakFill = fills => !!fills && fills.length > 0 && fills.every(f => f.weak);
+export const fillStar = fills => (weakFill(fills) ? '☆' : '★');
+export const fillOutline = fills => ({ outline: `2px ${weakFill(fills) ? 'dashed' : 'solid'} ${WISHLIST_COLOR}`, outlineOffset: '2px' });
+
 /** One fill as a reader sees it: "Biome 12 (Full biome)". */
 export function fillText(f) {
   const groups = f.groups.filter(g => g !== f.label);

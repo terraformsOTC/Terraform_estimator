@@ -14,6 +14,7 @@
 
 const { SETS, ZONE_MULTIPLES, BIOME_MULTIPLES } = require('./pricingModel');
 const { TRAIT_TYPES, matchesTrait } = require('./traitTypes');
+const { neighbourhood } = require('./neighbours');
 
 const CHROMAS = ['Flow', 'Pulse', 'Hyper', 'Plague'];
 const MODES = ['Terrain', 'Daydream', 'Terraform', 'Origin Daydream', 'Origin Terraform'];
@@ -73,7 +74,28 @@ const target = {
   trait: id => ({ id: `trait:${id}`, label: SPECIAL_LABEL[id], kind: 'trait', match: t => hasTrait(t, id) }),
   blade: i => ({ id: `blade:${i}`, label: `Blade ${i + 1}`, kind: 'blade', match: t => bladeOf(t) === i }),
   glyph: i => ({ id: `glyph:${i}`, label: `Glyph set ${i}`, kind: 'glyph', match: t => glyphSetOf(t) === i }),
+  // One parcel touching the group's own: `of` is which of theirs it touches.
+  neighbour: (kind, id, of) => ({
+    id: `${kind}:${id}`, parcel: id, kind,
+    label: `${kind === 'beside' ? 'beside' : 'diagonal to'} ${of.map(h => `#${h}`).join(', ')}`,
+    match: t => t.tokenId === id,
+  }),
 };
+
+// Neighbours of the group's parcels (James, 2026-12-07): each parcel touching one
+// of theirs on the same level is a goal of its own, met when they hold it. A
+// diagonal neighbour touches only at a corner — "less neighbourly" — so it is a
+// separate goal group, and its listings carry a weaker mark (`weak` on the fill).
+// The targets depend on what the group holds, so evaluate builds them.
+const NEIGHBOUR_GROUPS = {
+  neighbours: { kind: 'beside', label: 'Neighbours', description: 'Every parcel beside one of yours: same level, sharing an edge' },
+  diagonals: { kind: 'diagonal', label: 'Diagonal neighbours', description: 'Every parcel touching one of yours only at a corner, on the same level' },
+};
+function neighbourTargets(owned, kind) {
+  const touching = neighbourhood(owned.map(o => o.tokenId))[kind];
+  return [...touching.keys()].sort((a, b) => a - b)
+    .map(id => target.neighbour(kind, id, [...new Set(touching.get(id))].sort((a, b) => a - b)));
+}
 
 function setGroup(name, def) {
   let targets = [];
@@ -108,6 +130,9 @@ const PRESETS = [
   { id: 'specials', build: () => ({ id: 'specials', label: 'Special traits', category: 'traits', description: 'One parcel with each special and visual trait', targets: SPECIAL_TRAITS.map(s => target.trait(s.id)) }) },
   { id: 'blades', build: () => ({ id: 'blades', label: 'Blades', category: 'traits', description: 'One parcel with each blade (any non-origin parcel; latent on Terrain until dreamed)', targets: BLADES.map(target.blade) }) },
   { id: 'glyphs', build: () => ({ id: 'glyphs', label: 'Origin glyph sets', category: 'traits', description: 'One origin parcel animating each glyph set', targets: GLYPH_SETS.map(target.glyph) }) },
+  ...Object.entries(NEIGHBOUR_GROUPS).map(([id, g]) => ({
+    id, build: () => ({ id, label: g.label, category: 'neighbours', description: g.description, neighbours: g.kind, targets: [] }),
+  })),
 ];
 const PRESET_BY_ID = new Map(PRESETS.map(p => [p.id, p]));
 class RubricError extends Error {}
@@ -267,6 +292,10 @@ function evaluate({ groups, owned, universe, listings, ownWallets, held = [], mo
     listings = listings.filter(inScope);
     held = held.filter(inScope);
   }
+  // Neighbour goals are the parcels touching what the group holds (in scope).
+  groups = groups.map(g => (g.neighbours ? { ...g, targets: neighbourTargets(owned, g.neighbours) } : g));
+  let universeIds = null; // a neighbour goal's supply is its one parcel, if in scope
+
   const ownedIds = new Set(owned.map(o => o.tokenId));
   const market = listings
     .filter(l => l.traits && !ownedIds.has(l.tokenId) && !ownWallets.has(String(l.seller || '').toLowerCase()))
@@ -276,7 +305,10 @@ function evaluate({ groups, owned, universe, listings, ownWallets, held = [], mo
   const evalTarget = (t) => {
     if (byId.has(t.id)) return byId.get(t.id);
     let supply = supplyCache.get(t.id);
-    if (supply == null) {
+    if (supply == null && t.parcel != null) {
+      universeIds ||= new Set(universe.filter(u => u.traits).map(u => u.tokenId));
+      supply = universeIds.has(t.parcel) ? 1 : 0;
+    } else if (supply == null) {
       supply = 0;
       for (const u of universe) if (t.match(u.traits)) supply++;
       supplyCache.set(t.id, supply);
@@ -285,6 +317,7 @@ function evaluate({ groups, owned, universe, listings, ownWallets, held = [], mo
     const listed = market.filter(l => t.match(l.traits));
     const e = {
       id: t.id, label: t.label, kind: t.kind, match: t.match,
+      ...(t.parcel != null ? { parcel: t.parcel } : {}),
       met: mine.length > 0,
       exists: supply > 0 || !scoped,
       supply,
@@ -330,7 +363,7 @@ function evaluate({ groups, owned, universe, listings, ownWallets, held = [], mo
     }
   }
   const fillsOf = traits => unmet.filter(t => t.match(traits))
-    .map(t => ({ id: t.id, label: t.label, groups: groupsOf.get(t.id) || [] }));
+    .map(t => ({ id: t.id, label: t.label, groups: groupsOf.get(t.id) || [], ...(t.kind === 'diagonal' ? { weak: true } : {}) }));
   // Every listing that fills at least one unmet goal, at a price the collector
   // accepts (any, unless they set one against the model) — the listings page
   // marks these for a collector who saved the goals as a wishlist.

@@ -265,3 +265,68 @@ test('catalog supply counts each value by mode', () => {
   assert.deepEqual(supply.glyph[5], [0, 0, 0, 1, 0]);
   assert.equal(supply.blade.length + supply.glyph.length, 27 + 28);
 });
+
+// Neighbours (James, 2026-12-07): real positions from parcel-constants.json and
+// minted-traits.json. #7800 (level 13) has 912, 1509, 4362 and 9387 beside it and
+// 240, 2510, 2661 and 5720 at its corners; 2661 and 5720 are also beside 912.
+test('neighbours: beside and diagonal are separate goals, and beside wins', () => {
+  const { neighboursOf } = require('../src/neighbours');
+  assert.deepEqual(neighboursOf(7800), { beside: [912, 1509, 4362, 9387], diagonal: [240, 2510, 2661, 5720] });
+
+  const p = id => parcel({ tokenId: id, level: 13 });
+  const withId = x => ({ ...x, traits: { ...x.traits, tokenId: x.tokenId } }); // as the API's traits carry it
+  const ids = [912, 1509, 4362, 9387, 240, 2510, 2661, 5720, 7800, 8214, 5092, 5267];
+  const universe = ids.map(p).map(withId);
+  const groups = buildRubric({ presets: ['neighbours', 'diagonals'] });
+  const res = evaluate({
+    groups,
+    owned: [withId(p(7800)), withId(p(912))],
+    universe,
+    listings: [
+      withId(listing(0.3, { tokenId: 1509, level: 13 })), // beside #7800
+      withId(listing(0.2, { tokenId: 240, level: 13 })),  // a corner of #7800 only
+      withId(listing(0.25, { tokenId: 2661, level: 13 })), // a corner of #7800 but beside #912
+      withId(listing(0.1, { tokenId: 1, level: 5 })),     // nowhere near
+    ],
+    ownWallets: new Set(),
+  });
+  const [beside, diagonal] = res.groups;
+  assert.equal(beside.label, 'Neighbours');
+  // 7800 and 912 sit beside each other, so each is a held neighbour of the other.
+  assert.deepEqual(beside.targets.map(t => t.parcel), [912, 1509, 2661, 4362, 5720, 7800, 8214, 9387]);
+  assert.equal(beside.met, 2);
+  assert.equal(beside.targets.find(t => t.parcel === 2661).label, 'beside #912');
+  assert.deepEqual(diagonal.targets.map(t => t.parcel), [240, 2510, 5092, 5267]);
+
+  const marks = new Map(res.wishlist.map(w => [w.tokenId, w.fills]));
+  assert.deepEqual([...marks.keys()].sort((a, b) => a - b), [240, 1509, 2661]);
+  assert.deepEqual(marks.get(1509).map(f => [f.label, f.groups, !!f.weak]), [['beside #7800', ['Neighbours'], false]]);
+  assert.deepEqual(marks.get(240).map(f => [f.label, f.groups, !!f.weak]), [['diagonal to #7800', ['Diagonal neighbours'], true]]);
+  assert.equal(marks.get(2661)[0].weak, undefined);
+  // The shopping list buys them like any goal.
+  assert.deepEqual(res.shoppingList.picks.map(x => x.tokenId).sort((a, b) => a - b), [240, 1509, 2661]);
+});
+
+test('neighbours: nothing held, nothing to aim at; a mode scope narrows the neighbours too', () => {
+  const groups = buildRubric({ presets: ['neighbours'] });
+  const empty = evaluate({ groups, owned: [], universe: [], listings: [], ownWallets: new Set() });
+  assert.equal(empty.groups[0].total, 0);
+
+  const p = (id, mode) => { const x = parcel({ tokenId: id, level: 13, mode }); return { ...x, traits: { ...x.traits, tokenId: id } }; };
+  const res = evaluate({
+    groups,
+    owned: [p(7800, 'Terrain')],
+    universe: [p(912, 'Terrain'), p(1509, 'Daydream'), p(4362, 'Terrain'), p(9387, 'Terrain'), p(7800, 'Terrain')],
+    listings: [],
+    ownWallets: new Set(),
+    modes: ['Terrain'],
+  });
+  assert.equal(res.groups[0].total, 3);
+  assert.equal(res.groups[0].nonexistent, 1); // #1509 is a Daydream
+});
+
+test('the catalog offers both neighbour goals', () => {
+  const c = catalog();
+  const n = c.presets.filter(p => p.category === 'neighbours').map(p => [p.id, p.label]);
+  assert.deepEqual(n, [['neighbours', 'Neighbours'], ['diagonals', 'Diagonal neighbours']]);
+});
