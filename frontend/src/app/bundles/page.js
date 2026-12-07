@@ -604,7 +604,9 @@ export default function BundlesPage() {
           <span className="text-[1.35rem] md:text-[1.6875rem]">
             <a href="/" className="no-underline opacity-60 hover:opacity-100">Estimate</a>
             <span> / </span>
-            <span>[bundles]</span>
+            {/* The name after the unlock comes from the sealed data, so the
+                locked page says nothing about what it holds. */}
+            <span>[{(state === 'open' && data?.crumb) || 'bundles'}]</span>
           </span>
         </div>
 
