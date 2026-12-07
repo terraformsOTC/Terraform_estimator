@@ -46,6 +46,13 @@ const eth = (n, digits) => (
   </span>
 );
 
+// Up to two decimals, none that are only trailing zeros: 10.6, 13.25, 16.
+const quoteDigits = (q) => {
+  const s = q.toFixed(2);
+  if (s.endsWith('00')) return 0;
+  return s.endsWith('0') ? 1 : 2;
+};
+
 const traitLine = (p) => `${p.zone}/B${p.biome}/${p.chroma}/L${p.level}`;
 
 const byEstimate = (parcels) => (a, b) => parcels[b].est - parcels[a].est || a - b;
@@ -185,11 +192,11 @@ function BundleView({ bundle, data, onZoom }) {
         <h1 className="text-xl md:text-2xl font-normal m-0">{bundle.label} · {bundle.name}</h1>
         <div className="text-xl md:text-2xl">
           <span className="text-sm opacity-50 mr-3">quote</span>
-          {eth(bundle.quote, bundle.quote % 1 ? 1 : 0)}
+          {eth(bundle.quote, quoteDigits(bundle.quote))}
         </div>
       </div>
       <p className="text-sm opacity-60 mt-1 mb-0">{ids.length} parcels</p>
-      <div className="max-w-2xl mt-5 text-sm leading-relaxed space-y-3">
+      <div className="mt-5 text-sm leading-relaxed space-y-3">
         <p className="m-0">{lead}</p>
         {rest?.intro && <p className="m-0 opacity-75">{rest.intro}</p>}
       </div>
@@ -437,30 +444,26 @@ function linked(text, links) {
 function Welcome({ data, onEnter }) {
   const w = data.welcome;
   const canHover = useCanHover();
+  // Two columns that fill the page: the text, the voice and the button on
+  // the left take what the parcel leaves, the parcel grows with the window,
+  // and the two columns, of about the same height, are centred on each other.
   return (
-    <section>
-      {/* The text and the live parcel, centred on each other. */}
-      <div className="flex flex-col md:flex-row gap-10 md:gap-14 md:items-center">
-        <div className="min-w-0 flex-1 max-w-2xl">
-          <h1 className="text-xl md:text-2xl font-normal mt-0 mb-6">{w.title}</h1>
-          <div className="text-sm leading-relaxed space-y-4">
-            {w.paragraphs.map((para, i) => <p key={i} className="m-0">{linked(para, w.links)}</p>)}
-          </div>
+    <section className="flex flex-col gap-10 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:gap-x-12 md:items-center">
+      <div className="min-w-0">
+        <h1 className="text-xl md:text-2xl font-normal mt-0 mb-6">{w.title}</h1>
+        <div className="text-sm leading-relaxed space-y-4">
+          {w.paragraphs.map((para, i) => <p key={i} className="m-0">{linked(para, w.links)}</p>)}
         </div>
-        <div className="order-first md:order-none md:flex-1 flex md:justify-center">
-          <figure className="m-0 w-[220px] md:w-[300px] shrink-0">
-            <LiveParcel tokenId={w.hero} />
-            <figcaption className="text-xs mt-2 opacity-60">{w.heroCaption}</figcaption>
-          </figure>
-        </div>
-      </div>
-      <div className="max-w-2xl">
         {w.voice && <Voice v={w.voice} />}
         {w.hint && <p className="text-xs opacity-60 mt-10 mb-0">{canHover ? w.hint : w.hintTouch}</p>}
         <button type="button" onClick={onEnter} className={`btn-primary px-4 py-2 text-sm ${w.hint ? 'mt-3' : 'mt-10'}`}>
           [see the bundles]
         </button>
       </div>
+      <figure className="m-0 order-first md:order-none w-[220px] md:w-[clamp(280px,30vw,440px)] shrink-0">
+        <LiveParcel tokenId={w.hero} />
+        <figcaption className="text-xs mt-2 opacity-60">{w.heroCaption}</figcaption>
+      </figure>
     </section>
   );
 }
@@ -630,18 +633,20 @@ export default function BundlesPage() {
             {bundle && <BundleView bundle={bundle} data={data} onZoom={onZoom} />}
             {tab === COMPARE && <Compare data={data} memberOf={memberOf} onZoom={onZoom} />}
 
-            <p className="text-xs opacity-45 mt-14 max-w-2xl">
+          </>
+        )}
+      </main>
+      {state === 'open' && data && (
+        <footer className="px-6 mt-16 mb-6 text-xs opacity-60 space-y-1">
+          {tab !== WELCOME && (
+            <p className="m-0">
               Quotes are for each bundle as a whole. Estimates are this site&apos;s, as of {asOf}, with the floor at {data.floor} ETH. Last sales are marketplace sales in ETH or WETH up to the same date.{' '}
               <button type="button" onClick={lock} className="bg-transparent border-none p-0 cursor-pointer font-inherit text-xs underline" style={{ color: 'inherit' }}>
                 lock
               </button>
             </p>
-          </>
-        )}
-      </main>
-      {state === 'open' && data?.disclaimer?.length > 0 && (
-        <footer className="px-6 mt-16 mb-6 text-xs opacity-60 max-w-2xl">
-          {data.disclaimer.join(' ')}
+          )}
+          {data.disclaimer?.length > 0 && <p className="m-0">{data.disclaimer.join(' ')}</p>}
         </footer>
       )}
       {zoom && data && (
