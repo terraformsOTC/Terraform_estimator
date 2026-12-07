@@ -137,7 +137,6 @@ function Tile({ id, p, width, onZoom }) {
         {eth(p.est, 2)}
       </div>
       <p className="text-xs opacity-75 mt-0.5 mb-0" style={{ overflowWrap: 'anywhere' }}>{traitLine(p)}</p>
-      {p.notes.length > 0 && <p className="text-xs mt-0.5 mb-0">{p.notes.join(' · ')}</p>}
     </div>
   );
 }
@@ -176,7 +175,6 @@ function ParcelRefs({ ids, onOpen }) {
 function BundleView({ bundle, data, onZoom }) {
   const gallery = useRef(null);
   const width = useTileWidth(gallery);
-  const canHover = useCanHover();
   const ids = useMemo(() => [...bundle.tokens].sort(byEstimate(data.parcels)), [bundle, data]);
   const open = (id) => onZoom(id, ids);
   const { lead, points, rest } = bundle.blurb;
@@ -193,14 +191,9 @@ function BundleView({ bundle, data, onZoom }) {
       <p className="text-sm opacity-60 mt-1 mb-0">{ids.length} parcels</p>
       <div className="max-w-2xl mt-5 text-sm leading-relaxed space-y-3">
         <p className="m-0">{lead}</p>
-        {rest && <p className="m-0 opacity-75">{rest.intro}</p>}
+        {rest?.intro && <p className="m-0 opacity-75">{rest.intro}</p>}
       </div>
-      <p className="text-xs opacity-60 mt-8 mb-0">
-        {canHover
-          ? 'Hover over a parcel to see it animate, or click it to open it large.'
-          : 'Tap a parcel to open it large and see it animate.'}
-      </p>
-      <div ref={gallery} className="flex flex-wrap mt-3" style={{ columnGap: GAP_X, rowGap: 24 }}>
+      <div ref={gallery} className="flex flex-wrap mt-8" style={{ columnGap: GAP_X, rowGap: 24 }}>
         {ids.map((id) => (
           <Tile key={id} id={id} p={data.parcels[id]} width={width} onZoom={open} />
         ))}
@@ -443,22 +436,31 @@ function linked(text, links) {
 
 function Welcome({ data, onEnter }) {
   const w = data.welcome;
+  const canHover = useCanHover();
   return (
-    <section className="flex flex-col md:flex-row gap-10 md:gap-14 items-start">
-      <div className="min-w-0 flex-1 max-w-2xl">
-        <h1 className="text-xl md:text-2xl font-normal mt-0 mb-6">{w.title}</h1>
-        <div className="text-sm leading-relaxed space-y-4">
-          {w.paragraphs.map((para, i) => <p key={i} className="m-0">{linked(para, w.links)}</p>)}
+    <section>
+      {/* The text and the live parcel, centred on each other. */}
+      <div className="flex flex-col md:flex-row gap-10 md:gap-14 md:items-center">
+        <div className="min-w-0 flex-1 max-w-2xl">
+          <h1 className="text-xl md:text-2xl font-normal mt-0 mb-6">{w.title}</h1>
+          <div className="text-sm leading-relaxed space-y-4">
+            {w.paragraphs.map((para, i) => <p key={i} className="m-0">{linked(para, w.links)}</p>)}
+          </div>
         </div>
+        <div className="order-first md:order-none md:flex-1 flex md:justify-center">
+          <figure className="m-0 w-[220px] md:w-[300px] shrink-0">
+            <LiveParcel tokenId={w.hero} />
+            <figcaption className="text-xs mt-2 opacity-60">{w.heroCaption}</figcaption>
+          </figure>
+        </div>
+      </div>
+      <div className="max-w-2xl">
         {w.voice && <Voice v={w.voice} />}
-        <button type="button" onClick={onEnter} className="btn-primary px-4 py-2 text-sm mt-10">
+        {w.hint && <p className="text-xs opacity-60 mt-10 mb-0">{canHover ? w.hint : w.hintTouch}</p>}
+        <button type="button" onClick={onEnter} className={`btn-primary px-4 py-2 text-sm ${w.hint ? 'mt-3' : 'mt-10'}`}>
           [see the bundles]
         </button>
       </div>
-      <figure className="m-0 order-first md:order-none w-[220px] md:w-[300px] shrink-0">
-        <LiveParcel tokenId={w.hero} />
-        <figcaption className="text-xs mt-2 opacity-60">{w.heroCaption}</figcaption>
-      </figure>
     </section>
   );
 }
