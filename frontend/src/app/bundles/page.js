@@ -247,7 +247,7 @@ function Compare({ data, memberOf, onZoom }) {
             <tr className="opacity-50 text-xs" style={{ borderBottom: '1px solid var(--border-color)' }}>
               <th className={cell}>parcel</th>
               <th className={cell}>traits</th>
-              <th className={cell} />
+              <th className={cell}>special attribute</th>
               <th className={`${cell} text-right`}>estimate</th>
               {data.bundles.map((b) => <th key={b.label} className={`${cell} text-center`}>{b.label}</th>)}
             </tr>
