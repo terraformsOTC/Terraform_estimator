@@ -11,6 +11,11 @@ const { bladeOf } = require('./collectionHelper');
 // See hedonicModel.js and "sales database/MODELING.md".
 const { estimateHedonic, applyOfferFloor, HEDONIC_MODEL_VERSION } = require('./hedonicModel');
 const parcelOffers = require('./parcelOffers');
+// The best bid on a parcel when it sold, for grading sales (saleBids.js): the
+// nightly export from the intel collector, then this server's own offer reads.
+const { loadSaleBids, createLiveBidHistory, createSaleBidLookup } = require('./saleBids');
+const LIVE_BIDS = createLiveBidHistory();
+const saleBidFor = createSaleBidLookup(loadSaleBids(), LIVE_BIDS);
 
 const app = express();
 
@@ -392,6 +397,7 @@ async function refreshParcelOffers() {
       const makers = parcelOffers.makersOf(offers);
       const funds = await fetchMakerFunds(makers);
       const { byToken, counts } = parcelOffers.buildOfferIndex(offers, funds, Math.floor(Date.now() / 1000));
+      LIVE_BIDS.record({ byToken }, Math.floor(Date.now() / 1000));
       parcelOffersState = {
         index: { byToken },
         at: Date.now(),
@@ -1120,6 +1126,7 @@ const salesResource = createCachedResource({
     getFloorPrice,
     floorAt,
     offerAt: (ts) => bidAt(FLOOR_HISTORY, ts),
+    parcelBidAt: saleBidFor,
     resolveEns: resolveEnsNames,
     topOffer: currentTopOffer,
     limit: 50,
@@ -1175,6 +1182,7 @@ const salesHistory = createSalesHistory({
   floorIndex: loadOptionalJson('floor-index.json'),
   getSnapshotTraits,
   floorHistory: () => FLOOR_HISTORY,
+  parcelBidAt: saleBidFor,
 });
 
 app.use('/sales-history', standardLimiter);
@@ -2412,6 +2420,8 @@ async function buildWeeklyReportData() {
       floorAt,
       // Same offer floor as /sales, so a sale's over/under figure does not
       // change depending on which surface reports it.
+      offerAt: (ts) => bidAt(FLOOR_HISTORY, ts),
+      parcelBidAt: saleBidFor,
       topOffer: currentTopOffer,
     }),
     fetchOpenSeaListings(),

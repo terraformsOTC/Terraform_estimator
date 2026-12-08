@@ -239,6 +239,7 @@ async function computeRecentSales({
   getFloorPrice,
   floorAt,
   offerAt,
+  parcelBidAt,
   resolveEns,
   topOffer,
   limit = 50,
@@ -300,7 +301,13 @@ async function computeRecentSales({
         // was showing then. The offer standing now stands in only where no bid
         // was recorded within 72h of the sale.
         const saleOffer = (offerAt ? offerAt(sale.closingDate) : null) ?? offer;
-        pricingV2 = applyOfferFloor(estimateHedonic(traits, saleFloor), saleOffer);
+        // And the best bid on the parcel itself then (item or trait offer;
+        // saleBids.js), when higher: the value rule is max(model, highest bid).
+        const parcelBid = parcelBidAt ? parcelBidAt(sale) : null;
+        pricingV2 = parcelBid && !(parcelBid.price <= (saleOffer ?? 0))
+          ? applyOfferFloor(estimateHedonic(traits, saleFloor), parcelBid.price,
+            { scope: parcelBid.scope === 'trait' ? 'trait' : 'item', maker: parcelBid.maker })
+          : applyOfferFloor(estimateHedonic(traits, saleFloor), saleOffer);
         // BETH sits with WETH, not with ETH: Blur Pool is the bidding currency,
         // so a fill denominated in it is an accepted offer, not a taken listing.
         sideV2 = (sale.currency === 'WETH' || sale.currency === 'BETH') ? 'off' : 'on';

@@ -27,6 +27,7 @@
 #   3c. dream history             — when each parcel left Terrain (chain), so the
 #                                   views give every sale its mode at the time
 #   4. views + priors             — model_eligible, floor_at_sale, thin-trait priors
+#   4b. rare-type anchors         — the latest sale of each ultra-rare type
 #   5. fit_hedonic.py             — writes pricing-v2-coeffs.json
 #   6. calibrate-floor --write    — MUST be last: the fit overwrites the JSON that
 #                                   holds floor_calibration
@@ -80,7 +81,7 @@ cd "$REPO"
 # checking it made every scheduled run refuse. Its only writers are the sampler,
 # the pre-push hook and step 1 below, all append-only, so committing whatever it
 # holds is exactly what the next push would do anyway.
-if [ -n "$(git status --porcelain -- backend/src/pricing-v2-coeffs.json 'sales database/v1-priors.json' backend/src/sales-history.json backend/src/floor-index.json backend/src/minted-traits.json frontend/public/data)" ]; then
+if [ -n "$(git status --porcelain -- backend/src/pricing-v2-coeffs.json 'sales database/v1-priors.json' backend/src/sales-history.json backend/src/floor-index.json backend/src/minted-traits.json backend/src/grail-anchors.json backend/src/sale-bids.json frontend/public/data)" ]; then
   fail "pricing artifacts already modified in the working tree — resolve by hand first"
 fi
 git rev-parse --abbrev-ref HEAD | grep -qx main || fail "not on main"
@@ -109,6 +110,12 @@ node build_floor_index.js >/dev/null || fail "build_floor_index"
 echo "[refit] 3b/7 export sales history"
 node export_sales_history.js || echo "[refit] WARNING: sales history export failed — keeping the previous export"
 
+# The best bid on each parcel when it sold, from the bidding bot's intel collector
+# on this machine (since 2026-10-28), so /sales grades a sale against max(model,
+# highest bid) as the site values parcels (James, 2026-12-08). Not fatal.
+echo "[refit] 3b2/7 bids standing at each sale"
+node export_sale_bids.js || echo "[refit] WARNING: sale bids not exported — keeping the previous file"
+
 # The public open-data release behind the stats page's download: on the first run
 # of each month, every sale through the end of the month before, with its SHA-256
 # (export_sales_dataset.js --if-due does nothing the rest of the month). Not fatal:
@@ -124,6 +131,13 @@ node build_dream_history.js || echo "[refit] WARNING: dream history not updated 
 echo "[refit] 4/7 views + priors"
 node -e "require('better-sqlite3')('terraforms_sales.db').exec(require('fs').readFileSync('views.sql','utf8'))" || fail "views"
 node build_priors.js >/dev/null || fail "build_priors"
+
+# The ultra-rare types (seeds, Godmode, Lith0, Plague, levels 1/20) are valued from
+# their own latest sale (James, 2026-12-08; backend/src/grails.js), so a new sale
+# of one moves its whole group the night it lands. Needs the views (floor index and
+# mode at each sale). Not fatal: a failure keeps the previous anchors.
+echo "[refit] 4b/7 rare-type anchors (latest sale of each)"
+node build_grail_anchors.js || echo "[refit] WARNING: rare-type anchors not rebuilt — keeping the previous ones"
 
 echo "[refit] 5/7 fit"
 cp pricing-v2-coeffs.json pricing-v2-coeffs.prev.json 2>/dev/null || true
@@ -161,7 +175,7 @@ node ops/verify-model.js || fail "verification (production keeps the previous co
 # collapsed) against the coefficients about to ship.
 (cd backend && npm test --silent >/dev/null 2>&1) || fail "backend tests (production keeps the previous coefficients)"
 
-ARTIFACTS=(backend/src/pricing-v2-coeffs.json backend/src/floor-history.json "sales database/v1-priors.json" backend/src/sales-history.json backend/src/floor-index.json backend/src/minted-traits.json frontend/public/data)
+ARTIFACTS=(backend/src/pricing-v2-coeffs.json backend/src/floor-history.json "sales database/v1-priors.json" backend/src/sales-history.json backend/src/floor-index.json backend/src/minted-traits.json backend/src/grail-anchors.json backend/src/sale-bids.json frontend/public/data)
 if [ -z "$(git status --porcelain -- "${ARTIFACTS[@]}")" ]; then
   echo "[refit] no artifact changed — nothing to ship"
   exit 0

@@ -114,7 +114,8 @@ function SalesHeadline({ total, summary, floor, ethUsd, filtered }) {
 }
 
 // A bundle leg's price is the order total, so the row says which parcels it sold
-// together with. Long bundles name the first few.
+// together with. Long bundles name the first few. The count is on the "total for N"
+// line only (James, 2026-12-08: no "×N" after "bundle").
 const BUNDLE_NAMED = 3;
 function BundleNote({ legs, others }) {
   const named = others.slice(0, BUNDLE_NAMED);
@@ -123,7 +124,7 @@ function BundleNote({ legs, others }) {
     + `The price is the total for all ${legs} parcels.`;
   return (
     <span className="block text-xs opacity-50" title={title}>
-      bundle ×{legs}
+      bundle
       {named.length > 0 && <> with {named.map((id, i) => (
         <span key={id}>{i ? ', ' : ''}<a href={`/?token=${id}`}>#{id}</a></span>
       ))}{rest > 0 && ` +${rest}`}</>}

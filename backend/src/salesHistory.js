@@ -162,7 +162,7 @@ const BUNDLE_MIN_FLOOR_MULTIPLE = 1.5;
  * @param getSnapshotTraits  (tokenId) -> traits | null
  * @param floorHistory () -> the live [{ts, floor}] history, sorted
  */
-function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHistory }) {
+function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHistory, parcelBidAt }) {
   const days = floorIndex?.days || {};
   const dayKeys = Object.keys(days).sort();
 
@@ -216,9 +216,13 @@ function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHisto
     sale.floorAtSaleSource = live != null ? 'history' : (floor != null ? 'index' : null);
     if (!(floor > 0)) return sale;
     try {
+      // The higher of the collection bid then and the best bid on the parcel
+      // itself then (saleBids.js, recorded since 2026-10-28): max(model, bid).
+      const collectionBid = bidAt(floorHistory ? floorHistory() : [], sale.closingDate);
+      const parcelBid = parcelBidAt ? parcelBidAt(sale) : null;
       const est = applyOfferFloor(
         estimateHedonic(traits, floor, { floorBasis: live != null ? 'live' : 'index' }),
-        bidAt(floorHistory ? floorHistory() : [], sale.closingDate));
+        parcelBid && !(parcelBid.price <= (collectionBid ?? 0)) ? parcelBid.price : collectionBid);
       sale.estimate = est.on;
       if (sale.kind !== 'bundle') {
         const { basis, reference, vsReference } = decideBasis({

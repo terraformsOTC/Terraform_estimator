@@ -102,3 +102,38 @@ test('a bid above the model is the value; a bid inside the range lifts only the 
   // Two-argument calls (the sales feeds, with the collection bid at the time) are unchanged.
   assert.strictEqual(applyOfferFloor(est, bid).offerFloorSource, undefined);
 });
+
+// ─── the bid on a parcel when it sold (saleBids.js) ─────────────────────────
+const { createLiveBidHistory, createSaleBidLookup } = require('../src/saleBids');
+
+test('sale bids: the export first, then the live offer book; seller and gaps excluded', () => {
+  const live = createLiveBidHistory();
+  const book = (entries) => ({ byToken: new Map(entries) });
+  live.record(book([[7, [{ price: 0.9, maker: '0xSELLER', scope: 'item', expires: 0 }, { price: 0.5, maker: '0xb', scope: 'trait', expires: 0 }]]]), 1000);
+  live.record(book([[7, [{ price: 0.6, maker: '0xc', scope: 'item', expires: 0 }]]]), 1300);
+  live.record(book([]), 1600);
+  const lookup = createSaleBidLookup({ builtThrough: 900, bids: { '0xabc:7': [4, 'item', '0x0506'] } }, live);
+  assert.deepStrictEqual(lookup({ txHash: '0xABC', tokenId: 7, closingDate: 800, seller: '0xs' }), { price: 4, scope: 'item', maker: '0x0506' });
+  assert.strictEqual(lookup({ txHash: '0xdef', tokenId: 7, closingDate: 850, seller: '0xs' }), null, 'covered by the export: no bid then');
+  assert.strictEqual(lookup({ txHash: '0x1', tokenId: 7, closingDate: 1100, seller: '0xseller' }).price, 0.5, "the seller's own offer is skipped");
+  assert.strictEqual(lookup({ txHash: '0x2', tokenId: 7, closingDate: 1400, seller: '0xs' }).price, 0.6);
+  assert.strictEqual(lookup({ txHash: '0x3', tokenId: 7, closingDate: 1700, seller: '0xs' }), null, 'the offers went');
+  assert.strictEqual(lookup({ txHash: '0x4', tokenId: 7, closingDate: 1600 + 16 * 60, seller: '0xs' }), null);
+});
+
+test('a sale is graded against the bid on its parcel when that is above the collection bid', async () => {
+  const { createSalesHistory } = require('../src/salesHistory');
+  const T = { tokenId: 850, zone: '[MENU]', level: 11, biome: 30, chroma: 'Flow', mode: 'Terrain',
+    specialType: null, isOneOfOne: false, isGodmode: false, isS0: false };
+  const make = (parcelBidAt) => createSalesHistory({
+    history: { version: 1, columns: [], currencies: ['ETH', 'WETH'], kinds: ['single'], addresses: ['0xb', '0xs'],
+      rows: [[1792505531, 850, 0.9, 1, 1, 0, 0, 1, '0x434d']] },
+    floorIndex: { days: {} },
+    getSnapshotTraits: (id) => (id === 850 ? T : null),
+    floorHistory: () => [{ ts: 1792500000, floor: 0.28085, bid: 0.27 }],
+    parcelBidAt,
+  }).query({}).sales[0];
+  assert.ok(make(null).estimate < 0.9);
+  const withBid = make((sale) => (sale.txHash === '0x434d' ? { price: 0.9, scope: 'item' } : null));
+  assert.strictEqual(withBid.estimate, 0.9);
+});

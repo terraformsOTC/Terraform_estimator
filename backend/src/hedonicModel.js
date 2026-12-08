@@ -36,6 +36,23 @@
 
 const { estimatePrice } = require('./pricingModel');
 const coeffs = require('./pricing-v2-coeffs.json');
+const { grailGroupOf, grailValue, FLOOR_SHARE: GRAIL_FLOOR_SHARE } = require('./grails');
+
+// The latest sale of each ultra-rare type (built nightly by "sales database/
+// build_grail_anchors.js"). A group without one keeps the older pricing below.
+let GRAIL_ANCHORS = {};
+try { GRAIL_ANCHORS = require('./grail-anchors.json').groups || {}; } catch { GRAIL_ANCHORS = {}; }
+
+// Levels 2 and 19 are one value (James, 2026-12-08: "Level 1 and Level 20 should be
+// treated exactly the same ... This applies to level 2 and 19 as well"). Level 2 is
+// always Kairo and level 19 always Alto, so the pair shares one zone x level
+// premium, the geometric mean of the two the fit gives (1.62x each on 2026-12-08;
+// the zones differed by 4%). Levels 1 and 20 are valued from their latest sale
+// (grails.js).
+const MIRROR_LEVELS = {
+  2: { zone: 'Kairo', otherLevel: 19, otherZone: 'Alto' },
+  19: { zone: 'Alto', otherLevel: 2, otherZone: 'Kairo' },
+};
 
 // Bump when the coefficients are refit or the application logic changes, so sales
 // records can be segmented by which model produced them. 2.0.0 is a structural
@@ -66,7 +83,10 @@ const coeffs = require('./pricing-v2-coeffs.json');
 // were accepted far under value left out (excluded-sales.json), every visual trait
 // (Mesa, gm, Matrix, Heartbeat, Synchro, Lith0-like) a tag only, and each sale read
 // in the mode the parcel was in when it sold (build_dream_history.js).
-const HEDONIC_MODEL_VERSION = '2.3.3';
+// 2.4.0 (2026-12-08, James): the ultra-rare types (seeds, Godmode, Lith0, Plague,
+// levels 1 and 20) are valued from their own latest sale in ETH, 90% pinned to it,
+// instead of as floor multiples (grails.js); levels 2 and 19 share one premium.
+const HEDONIC_MODEL_VERSION = '2.4.0';
 
 // Tier-2: too few sales to fit. As in v1 the type sets the value — the parcel's
 // other traits don't stack on it. Lith0, Plague and Godmode are one floor
@@ -160,14 +180,25 @@ function subModelMultiple(modelKey, traits) {
   let mult = M.baseline_multiple;
   parts.push({ label: 'baseline', multiple: Number(mult.toFixed(4)) });
 
-  const zoneM = M.zone[traits.zone] ?? 1;
-  mult *= zoneM; push(`zone ${traits.zone}`, zoneM);
+  const mirror = MIRROR_LEVELS[Number(traits.level)];
+  const mirrored = mirror && traits.zone === mirror.zone;
+  if (mirrored) {
+    const own = (M.zone[mirror.zone] ?? 1) * (M.level[String(traits.level)] ?? 1);
+    const other = (M.zone[mirror.otherZone] ?? 1) * (M.level[String(mirror.otherLevel)] ?? 1);
+    const pooled = Math.sqrt(own * other);
+    mult *= pooled; push(`L${traits.level} ${traits.zone} = L${mirror.otherLevel} ${mirror.otherZone}`, pooled);
+  } else {
+    const zoneM = M.zone[traits.zone] ?? 1;
+    mult *= zoneM; push(`zone ${traits.zone}`, zoneM);
+  }
 
   const biomeM = M.biome[String(traits.biome)] ?? 1;
   mult *= biomeM; push(`biome ${traits.biome}`, biomeM);
 
-  const levelM = M.level[String(traits.level)] ?? 1;
-  mult *= levelM; push(`L${traits.level}`, levelM);
+  if (!mirrored) {
+    const levelM = M.level[String(traits.level)] ?? 1;
+    mult *= levelM; push(`L${traits.level}`, levelM);
+  }
 
   if (traits.chroma === 'Pulse' || traits.chroma === 'Hyper') {
     const c = M.chroma[traits.chroma] ?? 1;
@@ -229,6 +260,37 @@ function estimateHedonic(traits, floor, opts = {}) {
   const effectiveFloor = floor * calibration;
 
   const round = (x) => Math.round(x * 1000) / 1000;
+
+  // The ultra-rare types: their own latest sale in ETH, 90% pinned (grails.js).
+  const grailGroup = grailGroupOf(traits);
+  const anchor = grailGroup && GRAIL_ANCHORS[grailGroup];
+  if (anchor) {
+    const v = grailValue(anchor, traits, effectiveFloor, ASK_PREMIUM);
+    const sale = `latest ${grailGroup} sale #${anchor.tokenId}, ${anchor.price} ETH `
+      + `(${anchor.side === 'BID' ? 'accepted offer' : 'taken listing'}), ${anchor.date}`;
+    const parts = [{ label: sale, multiple: Number(v.bidAtSale.toFixed(4)) }];
+    if (v.relative !== 1) parts.push({ label: 'zone tier / mode vs the parcel that sold', multiple: Number(v.relative.toFixed(4)) });
+    parts.push({ label: `floor since (${GRAIL_FLOOR_SHARE * 100}% of its move)`, multiple: Number(v.floorTerm.toFixed(4)) });
+    return {
+      off: round(v.off),
+      on: round(v.on),
+      offMultiple: Math.round((v.off / effectiveFloor) * 100) / 100,
+      onMultiple: Math.round((v.on / effectiveFloor) * 100) / 100,
+      tier: 'grail',
+      tierReason: grailGroup,
+      grail: {
+        group: grailGroup,
+        sale: { tokenId: anchor.tokenId, price: anchor.price, side: anchor.side, date: anchor.date },
+        floorShare: GRAIL_FLOOR_SHARE,
+      },
+      floor,
+      effectiveFloor: Math.round(effectiveFloor * 100000) / 100000,
+      floorCalibration: calibration,
+      // In ETH here, not floor multiples: the parts multiply to the bid.
+      breakdown: { off: parts, on: [...parts, { label: 'taken listing', multiple: ASK_PREMIUM }] },
+      modelVersion: HEDONIC_MODEL_VERSION,
+    };
+  }
 
   if (isTier2(traits)) {
     const type = traits.isGodmode ? 'Godmode' : traits.specialType;

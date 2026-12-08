@@ -1,0 +1,73 @@
+{
+  "rule": "James, 2026-12-08: the latest sale sets the value; value = sale x (1 - floorShare + floorShare x floor now / floor then). See backend/src/grails.js.",
+  "floorShare": 0.1,
+  "minFloorMultiple": 2,
+  "builtThrough": "2026-12-08T17:58:47.000Z",
+  "groups": {
+    "Level 1/20": {
+      "group": "Level 1/20",
+      "tokenId": 6339,
+      "date": "2026-05-26",
+      "ts": 1779813947,
+      "price": 8.5,
+      "side": "BID",
+      "floorIndex": 0.272528,
+      "zone": "Alto",
+      "mode": "Terrain",
+      "tx": "0x8adea0791e971c47d796b2d52a0318680dd643e5ab84b71d2dc73a91196b5d43",
+      "level": 20
+    },
+    "Lith0": {
+      "group": "Lith0",
+      "tokenId": 2377,
+      "date": "2026-05-25",
+      "ts": 1779715355,
+      "price": 7,
+      "side": "BID",
+      "floorIndex": 0.270998,
+      "zone": "[WEN]",
+      "mode": "Terrain",
+      "tx": "0x6ea5cc7491d56ea9248be7dcb0cb08d9eed13555211d698aed1a5142a1cdba8b",
+      "level": 11
+    },
+    "Seed": {
+      "group": "Seed",
+      "tokenId": 8057,
+      "date": "2026-12-08",
+      "ts": 1796752727,
+      "price": 4,
+      "side": "BID",
+      "floorIndex": 0.1688,
+      "zone": "[MOON]",
+      "mode": "Terrain",
+      "tx": "0x4845337ea398b708f5cca64131f3066aa17577462c5b843328f5f816f7af0765",
+      "level": 10
+    },
+    "Plague": {
+      "group": "Plague",
+      "tokenId": 1239,
+      "date": "2024-12-09",
+      "ts": 1733712227,
+      "price": 50,
+      "side": "ASK",
+      "floorIndex": 0.48948,
+      "zone": "Holo",
+      "mode": "Terrain",
+      "tx": "0x670c11d56e81aac9f37a62e19768be3b803a9e7865763b7e758ba995174fdae8",
+      "level": 14
+    },
+    "Godmode": {
+      "group": "Godmode",
+      "tokenId": 1955,
+      "date": "2026-06-12",
+      "ts": 1781304467,
+      "price": 11,
+      "side": "ASK",
+      "floorIndex": 0.27548,
+      "zone": "Alto",
+      "mode": "Origin Terraform",
+      "tx": "0xe163d6bdef5d3266b9693c86b317a5886236da42bd47d1d511c713e0f7cfa2d4",
+      "level": 17
+    }
+  }
+}

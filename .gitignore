@@ -79,6 +79,10 @@ sales database/*
 # Exports every sale to backend/src/sales-history.json for the site's sales page;
 # run nightly by ops/daily-refit.sh. Reads only the DB, holds no credentials.
 !sales database/export_sales_history.js
+# The latest sale of each ultra-rare type, which sets its value (grails.js), and the
+# best bid standing on each parcel when it sold (saleBids.js): both run nightly.
+!sales database/build_grail_anchors.js
+!sales database/export_sale_bids.js
 
 # Misc
 .DS_Store
