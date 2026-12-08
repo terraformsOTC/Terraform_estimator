@@ -5,7 +5,7 @@ const assert = require('node:assert');
 const {
   parseTokenSet, normaliseOffer, buildOfferIndex, bestOfferFor, makersOf, OPENSEA_CONDUIT_KEY, WETH,
 } = require('../src/parcelOffers');
-const { estimateHedonic, applyOfferFloor, ASK_PREMIUM } = require('../src/hedonicModel');
+const { estimateHedonic, applyOfferFloor } = require('../src/hedonicModel');
 const { snapshotTraits } = require('../src/snapshotTraits');
 const snapshot = require('../src/minted-traits.json');
 
@@ -85,13 +85,17 @@ test('the best offer wins across scopes, and the owner\'s own bid is skipped', (
   assert.deepStrictEqual(makersOf(offers).sort(), ['0xa', '0xb', '0xowner']);
 });
 
-test('a bid above the model lifts both ends of the range; a bid below changes nothing', () => {
+test('a bid above the model is the value; a bid inside the range lifts only the low end; a bid below changes nothing', () => {
   const traits = snapshotTraits(snapshot.find(r => r.tokenId === 984));
   const est = estimateHedonic(traits, 0.2);
   const bid = Math.round((est.on * 2) * 1000) / 1000;
   const lifted = applyOfferFloor(est, bid, { scope: 'item', maker: '0xa' });
   assert.strictEqual(lifted.off, bid);
-  assert.ok(Math.abs(lifted.on - Math.round(bid * ASK_PREMIUM * 1000) / 1000) < 1e-9);
+  assert.strictEqual(lifted.on, bid); // the bid itself, no spread added (James, 2026-12-08)
+  const mid = Math.round(((est.off + est.on) / 2) * 1000) / 1000;
+  const inside = applyOfferFloor(est, mid, { scope: 'trait' });
+  assert.strictEqual(inside.off, mid);
+  assert.strictEqual(inside.on, Math.round(est.on * 1000) / 1000);
   assert.strictEqual(lifted.modelOff, est.off);
   assert.deepStrictEqual(lifted.offerFloorSource, { scope: 'item', maker: '0xa' });
   assert.strictEqual(applyOfferFloor(est, est.off / 2, { scope: 'item' }), est);

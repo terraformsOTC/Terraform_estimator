@@ -160,12 +160,15 @@ test('bidAt — the bid standing then: nearest earlier sample that has one, 72h 
 // #850, 2026-10-20: in "best terrain parcels listed" at 0.2809354, -10.2% against
 // the displayed 0.313 (a 0.27 bid lifting the estimate). It sold at that price and
 // the feed read +4.8%, measured against the ask before the offer floor.
+// Since 2026-12-08 a bid sets the value only where it is above the model (James's
+// rule: max(model, bid), no spread added), and a 0.27 bid no longer binds on #850's
+// 0.277 ask, so the case uses a 0.30 bid: the property under test is the same.
 const T850 = {
   tokenId: 850, zone: '[MENU]', level: 11, biome: 30, chroma: 'Flow', mode: 'Terrain',
   specialType: null, isOneOfOne: false, isGodmode: false, isS0: false, isLith0like: false,
   isGm: false, mysteryValue: 37082, mysteryOutlier: null,
 };
-const SALE_850 = { floor: 0.28085, bid: 0.27, price: 0.2809354, ts: 1792505531 };
+const SALE_850 = { floor: 0.28085, bid: 0.30, price: 0.2809354, ts: 1792505531 };
 
 function feedFor({ offerAt, topOffer }) {
   const { floor, ts } = SALE_850;

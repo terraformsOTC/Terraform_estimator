@@ -101,37 +101,33 @@ const FLOOR_CALIBRATION = coeffs.floor_calibration?.value ?? 1;
 const ASK_PREMIUM = coeffs.ask_premium?.value ?? 1;
 
 /**
- * Raise a range that sits below a live, standing bid the parcel could be sold into.
+ * THE RULE FOR ESTIMATOR VALUES (James, 2026-12-08): if the model value is higher
+ * than the highest WETH bid, show the model value; if the WETH bid is higher, show
+ * the WETH bid. Applied to each end of the range: off = max(model off, bid),
+ * on = max(model on, bid). A parcel with a 0.85 bid and a model of 0.26-0.31
+ * reads 0.85; one with a 0.19 collection bid and a model of 0.18-0.21 reads
+ * 0.19-0.21.
  *
- * A collection offer is fillable against ANY parcel, so while one stands nobody
- * would rationally sell below it — it is a hard floor under every estimate the
- * model produces, whatever the traits say. Since 2026-12-08 the same holds for an
- * offer on the parcel itself or a trait offer that covers it (James: "if there is
- * a WETH bid at 0.8 on a parcel and the model thinks it is worth 0.4, the model is
- * wrong"); server.js passes the best of the three, see parcelOffers.js.
+ * The bid is the best one the parcel could be sold into: the collection-wide
+ * offer, an offer on the parcel itself, or a trait offer covering it (server.js
+ * passes the best; see parcelOffers.js). `source` (optional) says which —
+ * { scope: 'item' | 'trait' | 'collection', maker?, expires?, traits? } — and is
+ * returned as `offerFloorSource` when the bid lifts the estimate.
  *
- * `source` (optional) says where the offer came from — { scope: 'item' | 'trait'
- * | 'collection', maker?, expires?, traits? } — and is returned as
- * `offerFloorSource` when the floor lifts the estimate.
- *
- * The ask side is re-derived through the model's own fitted premium rather than
- * merely clamped to the new bid. Since 2.0.0 ask IS bid x ASK_PREMIUM by
- * construction, so once the bid moves the model's own definition says where the
- * ask goes; clamping both to the same number would contradict the model and
- * collapse the range to a point on the ~10% of parcels priced entirely below the
- * bid. max() throughout, so a parcel already above the bid is untouched.
+ * Until 2026-12-08 the ask end went to bid x ASK_PREMIUM instead (the model's own
+ * bid-to-ask spread), which put the figure above both the model and the bid;
+ * James's rule replaced that the same day. The bidding bot's ceilings
+ * (~/ops/bidding/ceilings.js) still use that older basis until he says otherwise.
  */
 function applyOfferFloor(estimate, offer, source) {
   if (!estimate || !(offer > 0) || !(estimate.off < offer)) return estimate;
   const round = (x) => Math.round(x * 1000) / 1000;
-  const off = offer;
-  const on = Math.max(estimate.on, offer * ASK_PREMIUM);
   const out = {
     ...estimate,
-    off: round(off),
-    on: round(on),
-    // What the number would have been without the floor, so the UI (and anyone
-    // reading the API) can tell a floored estimate from a modelled one.
+    off: round(offer),
+    on: round(Math.max(estimate.on, offer)),
+    // What the number would have been without the bid, so the UI (and anyone
+    // reading the API) can tell a bid-set estimate from a modelled one.
     modelOff: estimate.off,
     modelOn: estimate.on,
     offerFloor: round(offer),
