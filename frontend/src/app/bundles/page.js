@@ -637,10 +637,9 @@ export default function BundlesPage() {
       <main className="flex-1 px-6">
         <div className="mb-8">
           <span className="text-[1.35rem] md:text-[1.6875rem]">
-            {/* The page's name only, no "Estimate /" crumb (James, 2026-12-08).
-                The name after the unlock comes from the sealed data, so the
-                locked page says nothing about what it holds. */}
-            <span>[{(state === 'open' && data?.crumb) || 'bundles'}]</span>
+            {/* The page's name only, no "Estimate /" crumb, and the same before and
+                after the unlock (James, 2026-12-08). */}
+            <span>[private sale offer]</span>
           </span>
         </div>
 
