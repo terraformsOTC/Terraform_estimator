@@ -14,8 +14,15 @@ export const parcelImage = (tokenId) => `/img/${tokenId}`;
 // on — an accepted offer (what a seller nets) and a taken listing (what a buyer
 // pays). The gap between them is one fitted coefficient, so the range is always
 // the same relative width; it is one quantity with a width, not two competing
-// estimates. Tier-2 parcels (Godmode, Plague, the seeds, Lith0) have too few
-// settled sales to split, so they collapse to a single number and render as one.
+// estimates. The ultra-rare types (seeds, Godmode, Lith0, Plague, levels 1 and 20)
+// are valued from their own latest sale (tier 'grail', since 2026-12-08), and the
+// line under the figure names it. Tier-2 is the older fallback for a type with no
+// usable sale: one number, rendered as one.
+const GRAIL_NAMES = { Seed: 'X/Y-Seed', 'Level 1/20': 'level 1/20' };
+const saleDate = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', {
+  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
+});
+
 export function HedonicEstimate({ pricingV2, fallback, floor, ethUsd, listing }) {
   const collapsed = !pricingV2 || pricingV2.tier === 'tier2' || pricingV2.off === pricingV2.on;
   const low = pricingV2 ? pricingV2.off : fallback;
@@ -43,6 +50,13 @@ export function HedonicEstimate({ pricingV2, fallback, floor, ethUsd, listing })
           {pricingV2.offerFloorSource.scope === 'trait' && pricingV2.offerFloorSource.traits
             ? ` (trait offer: ${pricingV2.offerFloorSource.traits})`
             : ''}
+        </p>
+      )}
+      {pricingV2?.grail?.sale && (
+        <p className="text-xs opacity-55 mt-1">
+          from the latest {GRAIL_NAMES[pricingV2.grail.group] ?? pricingV2.grail.group} sale:{' '}
+          <a href={`/?token=${pricingV2.grail.sale.tokenId}`}>#{pricingV2.grail.sale.tokenId}</a>,{' '}
+          {pricingV2.grail.sale.price} ETH, {saleDate(pricingV2.grail.sale.date)}
         </p>
       )}
       {collapsed && pricingV2?.tierReason && (

@@ -51,24 +51,36 @@ test('a Daydream parcel does not carry its full biome premium', () => {
   assert.strictEqual(table['46'], 1, 'the reference biome carries no discount');
 });
 
-test('Tier-2 types price at the floor multiple their own sales show', () => {
-  const multiples = coeffs.special_multiples || {};
-  for (const t of all.filter((x) => x.isGodmode || ['X-Seed', 'Y-Seed', 'Lith0', 'Plague'].includes(x.specialType))) {
+test('the ultra-rare types are valued from their own latest sale (grails.js)', () => {
+  const anchors = require('../src/grail-anchors.json').groups;
+  const { grailGroupOf, grailValue } = require('../src/grails');
+  let n = 0;
+  for (const t of all) {
+    const group = grailGroupOf(t);
+    if (!group) continue;
+    n += 1;
+    const a = anchors[group];
+    assert.ok(a, `${group} has an anchor sale`);
     const e = estimateHedonic(t, FLOOR);
-    assert.strictEqual(e.tier, 'tier2');
-    const sp = multiples[t.isGodmode ? 'Godmode' : t.specialType];
-    if (!sp) {
-      assert.strictEqual(e.off, e.on); // v1's price, collapsed to a point
-      if (t.specialType === 'Y-Seed' && !t.isGodmode) {
-        const asX = estimatePrice({ ...t, specialType: 'X-Seed' }, FLOOR).estimatedValue;
-        assert.strictEqual(e.on, asX, `Y-Seed #${t.tokenId} priced ${e.on}, as an X-Seed ${asX}`);
-      }
-      continue;
-    }
-    const want = FLOOR * FLOOR_CALIBRATION * sp.multiple;
-    assert.ok(Math.abs(e.off / want - 1) < 0.005, `#${t.tokenId}: bid ${e.off}, want ${want.toFixed(3)}`);
+    assert.strictEqual(e.tier, 'grail', `#${t.tokenId}`);
+    const v = grailValue(a, t, FLOOR * FLOOR_CALIBRATION, ASK_PREMIUM);
+    assert.ok(Math.abs(e.off - v.off) <= 0.001, `#${t.tokenId}: bid ${e.off}, want ${v.off.toFixed(3)}`);
     assert.ok(Math.abs(e.on / e.off - ASK_PREMIUM) < 0.005, `#${t.tokenId}: ask/bid ${e.on / e.off}`);
   }
+  assert.ok(n > 100, `${n} ultra-rare parcels`);
+});
+
+test('levels 1 and 20 are one value; levels 2 and 19 share one premium', () => {
+  const price = (t) => estimateHedonic(t, FLOOR).on;
+  const plain = all.filter((t) => !t.specialType && !t.isGodmode);
+  const l1 = plain.find((t) => t.level === 1 && t.mode === 'Terrain');
+  const l20 = plain.find((t) => t.level === 20 && t.mode === 'Terrain');
+  assert.strictEqual(price(l1), price(l20));
+  const l2 = { tokenId: 0, zone: 'Kairo', level: 2, biome: 30, chroma: 'Flow', mode: 'Terrain', specialType: null,
+    isOneOfOne: false, isS0: false, isGodmode: false, isLith0like: false, isGm: false, mysteryValue: 40000 };
+  const l19 = { ...l2, zone: 'Alto', level: 19 };
+  assert.strictEqual(price(l2), price(l19));
+  assert.strictEqual(estimateHedonic(l2, FLOOR).off, estimateHedonic(l19, FLOOR).off);
 });
 
 test('Spine adds nothing on a level-20 (penthouse) parcel', () => {
