@@ -430,10 +430,12 @@ function linked(text, links) {
     : part));
 }
 
-// Beside the welcome text, the parcel is as tall as the paragraphs. Its width
-// sets the text's width and so the text's height, so this settles the two by
-// setting the width directly a few times in one pass; it re-runs only when the
-// page's width changes (or the font loads), never on its own result.
+// Beside the welcome text, the parcel and the note under it together end level
+// with the paragraphs (James, 2026-12-08). The figure's width sets the text's
+// width and so its height, and the note's line count, so this finds the
+// narrowest width at which the figure reaches the text's bottom, in one pass;
+// it re-runs only when the page's width changes (or the font loads), never on
+// its own result.
 function useHeroBeside(textRef, figRef, rowRef) {
   useLayoutEffect(() => {
     const text = textRef.current;
@@ -447,13 +449,25 @@ function useHeroBeside(textRef, figRef, rowRef) {
       if (!force && Math.abs(rw - lastRowWidth) < 0.5) return;
       lastRowWidth = rw;
       if (!wide.matches) { fig.style.width = ''; return; }
-      let w = fig.getBoundingClientRect().width || 260;
-      for (let i = 0; i < 8; i += 1) {
-        const next = Math.min(Math.max((text.getBoundingClientRect().height * 277) / 400, 180), 600);
-        if (Math.abs(next - w) < 0.5) break;
-        w = next;
+      const over = (w) => {
         fig.style.width = `${w}px`;
+        return fig.getBoundingClientRect().height - text.getBoundingClientRect().height;
+      };
+      // Widen in steps until the figure would run past the text, then halve
+      // that last step. Past the cap the text column gets too narrow.
+      const cap = Math.min(600, rw * 0.4);
+      let lo = 180;
+      if (over(lo) > 0) return;
+      while (lo < cap) {
+        let hi = Math.min(lo + 20, cap);
+        if (over(hi) <= 0) { lo = hi; continue; }
+        while (hi - lo > 0.5) {
+          const mid = (lo + hi) / 2;
+          if (over(mid) > 0) hi = mid; else lo = mid;
+        }
+        break;
       }
+      over(lo);
     };
     fit(true);
     const ro = new ResizeObserver(() => fit(false));
@@ -473,7 +487,7 @@ function Welcome({ data, onEnter }) {
     <section>
       <h1 className="text-xl md:text-2xl font-normal mt-0 mb-6">{w.title}</h1>
       <div ref={row} className="flex flex-col gap-8 md:flex-row md:gap-12 md:items-start">
-        <div ref={text} className="min-w-0 flex-1 text-sm leading-relaxed space-y-4">
+        <div ref={text} className="min-w-0 flex-1 text-sm md:text-[17px] leading-relaxed space-y-4">
           {w.paragraphs.map((para, i) => <p key={i} className="m-0">{linked(para, w.links)}</p>)}
         </div>
         <figure ref={fig} className="m-0 w-[220px] shrink-0">
