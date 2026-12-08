@@ -660,7 +660,7 @@ export default function BundlesPage() {
           <div className="pt-5 opacity-60 space-y-1" style={{ borderTop: '1px solid rgba(232,232,232,0.25)' }}>
           {tab !== WELCOME && (
             <p className="m-0">
-              Quotes are for each bundle as a whole. Estimates are this site&apos;s, as of {asOf}, with the floor at {data.floor} ETH. Last sales are marketplace sales in ETH or WETH up to the same date.
+              Quotes are for each bundle as a whole. Last sales are marketplace sales in ETH or WETH up to {asOf}.
             </p>
           )}
           {data.disclaimer?.length > 0 && <p className="m-0">{data.disclaimer.join(' ')}</p>}
