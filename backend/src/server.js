@@ -10,6 +10,7 @@ const { bladeOf } = require('./collectionHelper');
 // Shadow model: computed alongside v1 and returned, but not what the UI shows.
 // See hedonicModel.js and "sales database/MODELING.md".
 const { estimateHedonic, applyOfferFloor, HEDONIC_MODEL_VERSION } = require('./hedonicModel');
+const parcelOffers = require('./parcelOffers');
 
 const app = express();
 
@@ -313,6 +314,136 @@ function currentTopOffer() {
   return topOfferCache.value;
 }
 
+// ─── STANDING OFFERS ON EACH PARCEL ───────────────────────────────────────────
+// James's rule (2026-12-08): no parcel is valued below a WETH bid standing on it.
+// The collection bid above covers every parcel; this adds offers on the parcel
+// itself and trait offers that cover it (parcelOffers.js has the details). The
+// whole offer book is one paged OpenSea read (~14 pages, ~7 s in Dec 2026) every
+// 5 minutes, plus one Multicall3 eth_call for every bidder's WETH balance and
+// allowance, so an offer only counts while the bidder can pay it.
+const PARCEL_OFFERS_REFRESH_MS = 5 * 60 * 1000;
+// Older than this (OpenSea failing for half an hour), the index is dropped rather
+// than holding up estimates on bids that may have been cancelled since.
+const PARCEL_OFFERS_MAX_AGE_MS = 30 * 60 * 1000;
+const PARCEL_OFFERS_MAX_PAGES = 60;
+const MULTICALL3 = '0xcA11bde05977b3631167028862bE2a173976CA11';
+const multicallIface = new ethers.Interface([
+  'function aggregate3((address target, bool allowFailure, bytes callData)[] calls) view returns ((bool success, bytes returnData)[] returnData)',
+]);
+const wethIface = new ethers.Interface([
+  'function balanceOf(address) view returns (uint256)',
+  'function allowance(address owner, address spender) view returns (uint256)',
+]);
+let parcelOffersState = { index: null, at: 0, version: 0, counts: null, makers: 0, error: null };
+let parcelOffersInFlight = null;
+
+async function fetchAllOpenSeaOffers() {
+  const offers = [];
+  let next = null;
+  for (let page = 0; page < PARCEL_OFFERS_MAX_PAGES; page++) {
+    const url = new URL('https://api.opensea.io/api/v2/offers/collection/terraforms/all');
+    url.searchParams.set('limit', '100');
+    if (next) url.searchParams.set('next', next);
+    const res = await fetchWithRetry(url, {
+      headers: { 'X-API-KEY': OPENSEA_API_KEY, 'accept': 'application/json' },
+    });
+    if (!res.ok) throw new Error(`OpenSea offers ${res.status}`);
+    const body = await res.json();
+    offers.push(...(body.offers || []));
+    next = body.next;
+    if (!next) return offers;
+    await new Promise(r => setTimeout(r, 300));
+  }
+  // A partial book would quietly drop real bids; better to keep the last full one.
+  throw new Error(`offer book longer than ${PARCEL_OFFERS_MAX_PAGES} pages`);
+}
+
+// maker -> { weth, allowance } in WETH, read in Multicall3 batches.
+async function fetchMakerFunds(makers) {
+  const { provider } = getProvider();
+  const funds = new Map();
+  const BATCH = 100; // makers per eth_call (two calls each)
+  for (let i = 0; i < makers.length; i += BATCH) {
+    const chunk = makers.slice(i, i + BATCH);
+    const calls = chunk.flatMap(m => [
+      { target: parcelOffers.WETH, allowFailure: true, callData: wethIface.encodeFunctionData('balanceOf', [m]) },
+      { target: parcelOffers.WETH, allowFailure: true, callData: wethIface.encodeFunctionData('allowance', [m, parcelOffers.OPENSEA_CONDUIT]) },
+    ]);
+    const data = multicallIface.encodeFunctionData('aggregate3', [calls]);
+    const raw = await withTimeout(provider.call({ to: MULTICALL3, data }));
+    const [results] = multicallIface.decodeFunctionResult('aggregate3', raw);
+    chunk.forEach((m, k) => {
+      const [b, a] = [results[2 * k], results[2 * k + 1]];
+      if (!b.success || !a.success) return; // unknown funds: the maker's offers don't count
+      const weth = Number(wethIface.decodeFunctionResult('balanceOf', b.returnData)[0]) / 1e18;
+      const allowance = Number(wethIface.decodeFunctionResult('allowance', a.returnData)[0]) / 1e18;
+      funds.set(m, { weth, allowance });
+    });
+  }
+  return funds;
+}
+
+async function refreshParcelOffers() {
+  if (!OPENSEA_API_KEY) return;
+  if (parcelOffersInFlight) return parcelOffersInFlight;
+  parcelOffersInFlight = (async () => {
+    try {
+      const offers = await fetchAllOpenSeaOffers();
+      const makers = parcelOffers.makersOf(offers);
+      const funds = await fetchMakerFunds(makers);
+      const { byToken, counts } = parcelOffers.buildOfferIndex(offers, funds, Math.floor(Date.now() / 1000));
+      parcelOffersState = {
+        index: { byToken },
+        at: Date.now(),
+        version: parcelOffersState.version + 1,
+        counts,
+        makers: makers.length,
+        error: null,
+      };
+      console.log(`[offers] ${counts.used} live item/trait offers on ${byToken.size} parcels (${counts.unfunded} unfunded, ${counts.expired} expired skipped)`);
+    } catch (err) {
+      parcelOffersState = { ...parcelOffersState, error: err.message };
+      console.warn(`[offers] per-parcel offer refresh failed: ${err.message}`);
+    } finally {
+      parcelOffersInFlight = null;
+    }
+  })();
+  return parcelOffersInFlight;
+}
+
+// The best fillable offer standing on one parcel (item or covering trait offer),
+// or null. Synchronous: reads the last index and refreshes it in the background.
+function parcelOfferFor(tokenId) {
+  const id = Number(tokenId);
+  if (!Number.isInteger(id) || id < 1 || id > 9911) return null;
+  const age = Date.now() - parcelOffersState.at;
+  if (age > PARCEL_OFFERS_REFRESH_MS && !parcelOffersInFlight) refreshParcelOffers();
+  if (!parcelOffersState.index || age > PARCEL_OFFERS_MAX_AGE_MS) return null;
+  return parcelOffers.bestOfferFor(parcelOffersState.index, id, {
+    now: Math.floor(Date.now() / 1000),
+    owner: ownerIndex.byToken.get(id),
+  });
+}
+
+// The floor under one parcel's estimate: the better of the collection bid and the
+// best offer on the parcel itself. Unminted parcels (no tokenId) get the
+// collection bid only.
+function offerFloorFor(traits) {
+  const top = currentTopOffer();
+  const own = traits?.tokenId != null ? parcelOfferFor(traits.tokenId) : null;
+  if (own && !(top > 0 && top >= own.price)) {
+    const source = { scope: own.scope, maker: own.maker, expires: own.expires };
+    if (own.traits) source.traits = own.traits;
+    return { price: own.price, source };
+  }
+  return top > 0 ? { price: top, source: { scope: 'collection' } } : null;
+}
+
+// Cache key part for anything computed from estimates of many parcels.
+function offersKey() {
+  return `${currentTopOffer()}:${parcelOffersState.version}`;
+}
+
 // ─── PER-PARCEL LISTING ───────────────────────────────────────────────────────
 // Whether this specific parcel is for sale right now, and at what. Deliberately
 // the per-NFT endpoint rather than a lookup into the cached full-listings feed:
@@ -400,8 +531,10 @@ function safeHedonic(traits, floor, opts) {
     const estimate = estimateHedonic(traits, floor, opts);
     // Tier-2 parcels price at their type's sales multiple and sit far above any
     // collection bid, but the floor is applied uniformly rather than
-    // special-cased — max() leaves anything already above it untouched.
-    return applyOfferFloor(estimate, currentTopOffer());
+    // special-cased — max() leaves anything already above it untouched. The floor
+    // is the best bid this parcel could be sold into: collection, trait or item.
+    const floorOffer = offerFloorFor(traits);
+    return applyOfferFloor(estimate, floorOffer?.price, floorOffer?.source);
   } catch (err) {
     console.warn(`[hedonic] estimate failed for ${traits?.tokenId}: ${err.message}`);
     return null;
@@ -1077,7 +1210,7 @@ app.get('/sales-history', async (req, res) => {
 // should be worth once minted (see resolveUnminted). Both sides of the band are
 // summed, as for wallet totals — the bid side is what the collection would
 // realise, the ask side what it is listed at. Pure arithmetic on snapshot traits,
-// so it is cached per (floor, top offer) rather than on a timer.
+// so it is cached per (floor, standing offers) rather than on a timer.
 let marketCapCache = { key: null, value: null };
 // Bid and ask for one parcel, falling back to v1 as wallet totals do.
 function parcelBidAsk(traits, floor) {
@@ -1094,10 +1227,10 @@ function sumValues(values) {
 }
 
 // tokenId -> { bid, ask } for every minted parcel in the snapshot, cached per
-// (floor, top offer). Shared by market cap and the collectors' portfolio values.
+// (floor, standing offers). Shared by market cap and the collectors' portfolio values.
 let mintedValuesCache = { key: null, value: null };
 function mintedValues(floor) {
-  const key = `${floor}:${currentTopOffer()}`;
+  const key = `${floor}:${offersKey()}`;
   if (mintedValuesCache.key === key) return mintedValuesCache.value;
   const value = new Map();
   for (const tokenId of MINTED_TRAITS_SNAPSHOT?.keys() || []) {
@@ -1109,7 +1242,7 @@ function mintedValues(floor) {
 }
 
 function computeMarketCap(floor) {
-  const key = `${floor}:${currentTopOffer()}`;
+  const key = `${floor}:${offersKey()}`;
   if (marketCapCache.key === key) return marketCapCache.value;
   const minted = sumValues(mintedValues(floor).values());
   const unminted = sumValues(UNMINTED_PARCELS.map(p => parcelBidAsk(unmintedTraits(p), floor)));
@@ -2154,6 +2287,16 @@ app.get('/health', async (_req, res) => {
       iqr: coeffs?.floor_calibration?.iqr ?? null,
     },
     floor,
+    // Standing item and trait offers that floor estimates (parcelOffers.js):
+    // how fresh the index is, how many parcels carry one, and what was skipped.
+    offers: {
+      ageMinutes: parcelOffersState.at ? Math.round((Date.now() - parcelOffersState.at) / 60000) : null,
+      active: !!parcelOffersState.index && Date.now() - parcelOffersState.at <= PARCEL_OFFERS_MAX_AGE_MS,
+      parcels: parcelOffersState.index ? parcelOffersState.index.byToken.size : 0,
+      makers: parcelOffersState.makers,
+      counts: parcelOffersState.counts,
+      refreshFailing: parcelOffersState.error,
+    },
     feeds: {
       listings: listingsResource.stats(),
       sales: salesResource.stats(),
@@ -2734,6 +2877,10 @@ app.listen(PORT, async () => {
   // warm-up also puts the resource into its failure backoff, so the endpoint 503s
   // for a minute — a warm-up that races itself is worse than none.
   (async () => {
+    // Standing offers first: the listings feed built next prices every listing,
+    // and those estimates should already sit on the bids under them.
+    await refreshParcelOffers();
+    setInterval(refreshParcelOffers, PARCEL_OFFERS_REFRESH_MS).unref();
     for (const [label, resource] of [['listings', listingsResource], ['sales', salesResource]]) {
       try {
         await resource.get();

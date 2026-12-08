@@ -101,11 +101,18 @@ const FLOOR_CALIBRATION = coeffs.floor_calibration?.value ?? 1;
 const ASK_PREMIUM = coeffs.ask_premium?.value ?? 1;
 
 /**
- * Raise a range that sits below a live, standing collection-wide bid.
+ * Raise a range that sits below a live, standing bid the parcel could be sold into.
  *
  * A collection offer is fillable against ANY parcel, so while one stands nobody
  * would rationally sell below it — it is a hard floor under every estimate the
- * model produces, whatever the traits say.
+ * model produces, whatever the traits say. Since 2026-12-08 the same holds for an
+ * offer on the parcel itself or a trait offer that covers it (James: "if there is
+ * a WETH bid at 0.8 on a parcel and the model thinks it is worth 0.4, the model is
+ * wrong"); server.js passes the best of the three, see parcelOffers.js.
+ *
+ * `source` (optional) says where the offer came from — { scope: 'item' | 'trait'
+ * | 'collection', maker?, expires?, traits? } — and is returned as
+ * `offerFloorSource` when the floor lifts the estimate.
  *
  * The ask side is re-derived through the model's own fitted premium rather than
  * merely clamped to the new bid. Since 2.0.0 ask IS bid x ASK_PREMIUM by
@@ -114,12 +121,12 @@ const ASK_PREMIUM = coeffs.ask_premium?.value ?? 1;
  * collapse the range to a point on the ~10% of parcels priced entirely below the
  * bid. max() throughout, so a parcel already above the bid is untouched.
  */
-function applyOfferFloor(estimate, offer) {
+function applyOfferFloor(estimate, offer, source) {
   if (!estimate || !(offer > 0) || !(estimate.off < offer)) return estimate;
   const round = (x) => Math.round(x * 1000) / 1000;
   const off = offer;
   const on = Math.max(estimate.on, offer * ASK_PREMIUM);
-  return {
+  const out = {
     ...estimate,
     off: round(off),
     on: round(on),
@@ -129,6 +136,8 @@ function applyOfferFloor(estimate, offer) {
     modelOn: estimate.on,
     offerFloor: round(offer),
   };
+  if (source?.scope) out.offerFloorSource = { ...source };
+  return out;
 }
 
 /** Badge tests. MUST stay in lockstep with badges() in fit_hedonic.py — a badge

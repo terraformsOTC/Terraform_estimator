@@ -35,6 +35,16 @@ export function HedonicEstimate({ pricingV2, fallback, floor, ethUsd, listing })
           floor: {floor} ETH{ethUsd ? ` / $${Math.round(floor * ethUsd).toLocaleString()}` : ''}
         </p>
       )}
+      {/* A standing WETH offer on this parcel lifted the estimate (never valued
+          below a bid it could be sold into: James, 2026-12-08). */}
+      {pricingV2?.offerFloorSource && pricingV2.offerFloorSource.scope !== 'collection' && (
+        <p className="text-xs opacity-55 mt-1">
+          best offer: {pricingV2.offerFloor.toFixed(3)} WETH
+          {pricingV2.offerFloorSource.scope === 'trait' && pricingV2.offerFloorSource.traits
+            ? ` (trait offer: ${pricingV2.offerFloorSource.traits})`
+            : ''}
+        </p>
+      )}
       {collapsed && pricingV2?.tierReason && (
         <p className="text-xs opacity-45 mt-1">
           {pricingV2.tierReason} — not enough sales data to give a high confidence price estimate.
