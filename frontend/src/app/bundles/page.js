@@ -57,13 +57,15 @@ const traitLine = (p) => `${p.zone}/B${p.biome}/${p.chroma}/L${p.level}`;
 const byEstimate = (parcels) => (a, b) => parcels[b].est - parcels[a].est || a - b;
 
 const GAP_X = 16;
-const TILE_W = 190;
+const TILE_MIN = 190;
+const MAX_COLS = 6;
 
-// Two across on a phone, measured from the gallery itself (the site's rem is
-// 16.8px, so padding in rem doesn't add up to round pixels); a fixed width on
-// anything wider, so the art keeps its scale as the rows wrap.
+// The tiles fill the gallery's width: as many columns as fit at TILE_MIN or
+// wider, at most six (James, 2026-12-08), at least two on a phone. Measured
+// from the gallery itself (the site's rem is 16.8px, so padding in rem doesn't
+// add up to round pixels).
 function useTileWidth(ref) {
-  const [w, setW] = useState(TILE_W);
+  const [w, setW] = useState(TILE_MIN);
   useEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
@@ -71,7 +73,8 @@ function useTileWidth(ref) {
       // Fractional width: clientWidth rounds 339.6 up to 340, and two tiles
       // sized from the rounded figure wrap onto separate rows.
       const cw = el.getBoundingClientRect().width;
-      setW(cw < 2 * TILE_W + GAP_X ? Math.floor((cw - GAP_X) / 2) : TILE_W);
+      const cols = Math.min(MAX_COLS, Math.max(2, Math.floor((cw + GAP_X) / (TILE_MIN + GAP_X))));
+      setW(Math.floor((cw - (cols - 1) * GAP_X) / cols));
     };
     fit();
     const ro = new ResizeObserver(fit);
