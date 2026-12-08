@@ -14,12 +14,12 @@ const history = {
   currencies: ['ETH', 'WETH', 'BETH'],
   kinds: ['single', 'sweep', 'bundle'],
   addresses: ['0xa', '0xb', '0xc'],
-  // unix, tokenId, price, currency, legs, kind, buyer, seller, tx
+  // unix, tokenId, price, currency, legs, kind, buyer, seller, tx, total (bundles)
   rows: [
     [1000, 1, 0.20, 0, 1, 0, 0, 1, '0x01'],
     [2000, 2, 0.30, 1, 1, 0, 1, 2, '0x02'],
-    [3000, 3, 0.90, 0, 2, 2, 2, 0, '0x03'],   // a bundle order: total repeated
-    [3000, 1, 0.90, 0, 2, 2, 2, 0, '0x03'],
+    [3000, 3, 1.00, 0, 2, 2, 2, 0, '0x03', 2.0],   // a bundle order: 2.0 for both,
+    [3000, 1, 1.00, 0, 2, 2, 2, 0, '0x03', 2.0],   // OpenSea showing 1.00 each
   ],
 };
 const make = () => createSalesHistory({
@@ -63,17 +63,38 @@ test('sale size: at least min, at most max, in ETH, with facets and totals to ma
   const r = h.query({ min: '0.5', zone: 'Alto' });
   assert.strictEqual(r.total, 2);
   assert.deepStrictEqual(r.facets.zone, { Alto: 2 });                 // Holo's only sale is 0.30
-  assert.strictEqual(r.summary.volume, 0.9);
+  assert.strictEqual(r.summary.volume, 2);
   assert.deepStrictEqual(r.filters, { zone: ['Alto'], minPrice: 0.5 });
   assert.deepStrictEqual(parseFilters({ min: 'x', max: '-1' }), {});  // nonsense is ignored
 });
 
-test('a bundle order counts once toward volume and never toward over/under', () => {
+test("a bundle order's total is split by our estimate of each parcel (James, 2026-12-09)", () => {
   const r = make().query({});
   const bundle = r.sales.filter((s) => s.kind === 'bundle');
   assert.strictEqual(bundle.length, 2);
-  assert.ok(bundle.every((s) => s.vsReference === null));
-  assert.strictEqual(r.summary.volume, 0.2 + 0.3 + 0.9);
+  const [a, b] = bundle;
+  assert.ok(Math.abs(a.salePrice + b.salePrice - 2) < 1e-5, 'the shares add up to the total');
+  assert.ok(Math.abs(a.salePrice / b.salePrice - a.estimate / b.estimate) < 1e-4, 'in proportion to the estimates');
+  assert.ok(a.estimate !== b.estimate, 'the case needs unequal estimates');
+  assert.ok(bundle.every((s) => s.priceInferred && s.orderTotal === 2));
+  // Every leg reads the order's over/under against the sum of the estimates.
+  assert.ok(Math.abs(a.vsReference - b.vsReference) < 1e-4);
+  assert.ok(Math.abs(r.summary.volume - (0.2 + 0.3 + 2)) < 1e-5);
+  // Inferred shares stay out of the averages.
+  const graded = (r.summary.vsFloor?.n || 0) + (r.summary.vsEstimate?.n || 0);
+  assert.strictEqual(graded, 2);
+});
+
+test('an export from before the total column: the leg price is the total', () => {
+  const old = { ...history, rows: history.rows.map((row) => row.slice(0, 9)) };
+  const r = createSalesHistory({
+    history: old,
+    floorIndex: { days: { '1970-01-01': 0.2 } },
+    getSnapshotTraits: (id) => (T[id] ? { ...T[id], specialType: null, isOneOfOne: false, isS0: false, isGodmode: false } : null),
+    floorHistory: () => [],
+  }).query({});
+  const bundle = r.sales.filter((s) => s.kind === 'bundle');
+  assert.ok(Math.abs(bundle[0].salePrice + bundle[1].salePrice - 1) < 1e-5);
 });
 
 test('live sales newer than the export merge in once', () => {
@@ -102,16 +123,17 @@ test('pagination and bad input are clamped', () => {
 test('volumes: trailing windows and calendar years, bundle totals counted once', () => {
   const v = make().volumes(null, 3500);
   const w = Object.fromEntries(v.windows.map(({ key, ...x }) => [key, x]));
-  // Every fixture sale is within a day of t=3500; the bundle's 0.90 counts once.
-  assert.deepStrictEqual(w['24h'], { count: 4, volume: 1.4 });
-  assert.deepStrictEqual(w.all, { count: 4, volume: 1.4 });
-  assert.deepStrictEqual(v.years, [{ year: 1970, count: 4, volume: 1.4 }]);
+  // Every fixture sale is within a day of t=3500; the bundle's 2.0 counts once
+  // (its legs' shares add up to it).
+  assert.deepStrictEqual(w['24h'], { count: 4, volume: 2.5 });
+  assert.deepStrictEqual(w.all, { count: 4, volume: 2.5 });
+  assert.deepStrictEqual(v.years, [{ year: 1970, count: 4, volume: 2.5 }]);
   assert.strictEqual(v.first, 1000);
 
   // The window opens at t=1500: the t=1000 sale falls out, the rest stay.
   const later = make().volumes(null, 1000 + 86_400 + 500);
   const w2 = Object.fromEntries(later.windows.map(({ key, ...x }) => [key, x]));
-  assert.deepStrictEqual(w2['24h'], { count: 3, volume: 1.2 });
+  assert.deepStrictEqual(w2['24h'], { count: 3, volume: 2.3 });
 });
 
 // #850 through the history path, once the nightly export holds it: the floor and

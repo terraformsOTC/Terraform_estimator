@@ -47,7 +47,7 @@ const COLUMNS = [
   ['sale_time_utc', 'when the sale settled, ISO 8601 UTC'],
   ['unix', 'the same, as a Unix timestamp (seconds)'],
   ['token_id', 'the parcel, 1-9911'],
-  ['price', 'sale price in the currency column. For kind=bundle this is the ORDER TOTAL, repeated on every parcel in the bundle (OpenSea reports it that way) — divide by legs for a per-parcel figure'],
+  ['price', 'sale price in the currency column, as OpenSea reports it for this parcel. For kind=bundle it is not what this parcel sold for: OpenSea repeats the order total on every parcel for some orders and splits it evenly for others — use order_total'],
   ['currency', 'ETH (a listing was bought), WETH (an offer was accepted) or BETH (Blur pool ETH, an accepted Blur bid)'],
   ['kind', 'single (one parcel in the transaction), sweep (several parcels, each its own order at its own price) or bundle (one order for several parcels)'],
   ['legs', 'parcels in the same transaction'],
@@ -55,6 +55,7 @@ const COLUMNS = [
   ['seller', 'selling wallet'],
   ['tx_hash', 'the Ethereum transaction'],
   ['floor_index_eth', "the estimator's daily floor index for that day (12th percentile of clean single-parcel sales over a trailing 14+ day window) — derived, not raw; empty where the index has no value"],
+  ['order_total', 'kind=bundle only: what the buyer paid for the whole order, read from the transaction (build_order_totals.js; from the release through 2026-12); empty otherwise'],
 ];
 
 // The market file (James, 2026-12-01: the bid data belongs in the open data). Every sample of the floor
@@ -125,6 +126,7 @@ function main() {
       iso, unix, r[col.tokenId], r[col.price], sales.currencies[r[col.currency]], sales.kinds[r[col.kind]],
       r[col.legs], sales.addresses[r[col.buyer]], sales.addresses[r[col.seller]], r[col.tx],
       f == null ? '' : f,
+      col.total != null && r[col.total] != null ? r[col.total] : '',
     ]);
     if (first === null) first = iso;
     last = iso;

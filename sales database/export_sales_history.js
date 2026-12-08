@@ -25,11 +25,15 @@
 // `kind` separates the three things OpenSea reports as a multi-parcel sale:
 //   single  one parcel in the transaction
 //   sweep   several parcels, each its own order at its own price (a real price)
-//   bundle  one order for several parcels — OpenSea repeats the ORDER TOTAL on
-//           every leg, so the per-leg price is not what that parcel sold for.
-//           Recognised as: every leg the same price, one seller, one buyer, and a
-//           price of at least 1.5x the day's floor (a sweep of floor parcels from
-//           one seller also shares a price, but at about 1x the floor).
+//   bundle  one order for several parcels: every leg the same price, one seller,
+//           one buyer, and a price of at least 1.5x the day's floor (a sweep of
+//           floor parcels from one seller also shares a price, but at about 1x
+//           the floor). The per-leg price is not what that parcel sold for: the
+//           row's last column, `total`, is what the buyer paid for the whole
+//           order, read from the chain by build_order_totals.js (OpenSea repeats
+//           the total on every leg for some orders and splits it evenly for
+//           others; order-totals.json says which). salesHistory.js splits the
+//           total between the parcels by our estimate of each (James, 2026-12-09).
 
 const fs = require('fs');
 const path = require('path');
@@ -49,6 +53,10 @@ const CURRENCY = {
 const CURRENCIES = ['ETH', 'WETH', 'BETH'];
 const KINDS = ['single', 'sweep', 'bundle'];
 const BUNDLE_MIN_FLOOR_MULTIPLE = 1.5;
+// What each bundle order's legs mean (build_order_totals.js). An order not read
+// yet: OpenSea's Wyvern era (to mid-2022) repeated totals, Seaport splits.
+const ORDER_TOTALS = (() => { try { return require('./order-totals.json'); } catch { return {}; } })();
+const conventionOf = (tx, date) => ORDER_TOTALS[tx]?.convention || (date < '2022-07-01' ? 'total' : 'item');
 
 function main() {
   const db = new Database(DB_PATH, { readonly: true });
@@ -95,17 +103,22 @@ function main() {
       kind = oneOrder && floor > 0 && r.price_native >= BUNDLE_MIN_FLOOR_MULTIPLE * floor ? 2 : 1;
     }
     counts[KINDS[kind]]++;
-    return JSON.stringify([
+    const row = [
       r.event_unix, r.token_id, Number(r.price_native.toFixed(8)), CURRENCY[r.token],
       legs, kind, addr(r.buyer), addr(r.seller), r.tx_hash.toLowerCase(),
-    ]);
+    ];
+    if (kind === 2) {
+      const total = conventionOf(r.tx_hash.toLowerCase(), r.event_ts.slice(0, 10)) === 'total' ? r.price_native : r.price_native * legs;
+      row.push(Number(total.toFixed(8)));
+    }
+    return JSON.stringify(row);
   });
 
   const header = {
     version: 1,
     exportedAt: new Date().toISOString(),
     source: 'sales database/terraforms_sales.db via export_sales_history.js',
-    columns: ['unix', 'tokenId', 'price', 'currency', 'legs', 'kind', 'buyer', 'seller', 'tx'],
+    columns: ['unix', 'tokenId', 'price', 'currency', 'legs', 'kind', 'buyer', 'seller', 'tx', 'total'],
     currencies: CURRENCIES,
     kinds: KINDS,
   };

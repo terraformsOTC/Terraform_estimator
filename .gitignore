@@ -83,6 +83,9 @@ sales database/*
 # best bid standing on each parcel when it sold (saleBids.js): both run nightly.
 !sales database/build_grail_anchors.js
 !sales database/export_sale_bids.js
+# What each bundle order really fetched, read from the chain (nightly).
+!sales database/build_order_totals.js
+!sales database/order-totals.json
 
 # Misc
 .DS_Store

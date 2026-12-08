@@ -113,22 +113,25 @@ function SalesHeadline({ total, summary, floor, ethUsd, filtered }) {
   );
 }
 
-// A bundle leg's price is the order total, so the row says which parcels it sold
-// together with. Long bundles name the first few. The count is on the "total for N"
-// line only (James, 2026-12-08: no "×N" after "bundle").
+// A bundle order has one real price, its total. The row's price is this parcel's
+// share of it, split by our estimate of each parcel when it sold (salesHistory.js
+// allocateBundles; James, 2026-12-09), marked "≈"; the note names the parcels it
+// sold with and gives the total. Long bundles name the first few. The count is on
+// the "total for N" line only (James, 2026-12-08: no "×N" after "bundle").
 const BUNDLE_NAMED = 3;
-function BundleNote({ legs, others }) {
+function BundleNote({ legs, others, orderTotal }) {
   const named = others.slice(0, BUNDLE_NAMED);
   const rest = others.length - named.length;
-  const title = `Sold together in one order${others.length ? ` with ${others.map((id) => `#${id}`).join(', ')}` : ''}. `
-    + `The price is the total for all ${legs} parcels.`;
+  const title = `Sold together in one order${others.length ? ` with ${others.map((id) => `#${id}`).join(', ')}` : ''}`
+    + `${orderTotal > 0 ? ` for ${orderTotal.toFixed(3)} in all` : ''}. `
+    + 'The price shown is this parcel’s share, split by our estimate of each parcel when it sold.';
   return (
     <span className="block text-xs opacity-50" title={title}>
       bundle
       {named.length > 0 && <> with {named.map((id, i) => (
         <span key={id}>{i ? ', ' : ''}<a href={`/?token=${id}`}>#{id}</a></span>
       ))}{rest > 0 && ` +${rest}`}</>}
-      <span className="block opacity-70">total for {legs}</span>
+      <span className="block opacity-70">{orderTotal > 0 ? `${orderTotal.toFixed(3)} ` : ''}total for {legs}</span>
     </span>
   );
 }
@@ -176,7 +179,7 @@ function BundleOutline({ edge }) {
 }
 
 function SaleRow({ sale, bundleEdge }) {
-  const { tokenId, traits, pricing, salePrice, currency, basis, reference, vsReference, closingDate, seller, winner, sellerEns, winnerEns, kind, legs, bundleWith } = sale;
+  const { tokenId, traits, pricing, salePrice, currency, basis, reference, vsReference, closingDate, seller, winner, sellerEns, winnerEns, kind, legs, bundleWith, orderTotal, priceInferred } = sale;
   // The column next to the percentage is the number the percentage was measured
   // against, and it is labelled with which basis that was. The row must state
   // one comparison, not two — showing a reference the figure was not computed
@@ -199,11 +202,11 @@ function SaleRow({ sale, bundleEdge }) {
       <td className="py-3 pr-4">
         <span className="flex items-center gap-1 whitespace-nowrap">
           <EthIcon width={8} height={13} />
-          {salePrice.toFixed(3)}
+          {priceInferred ? '≈' : ''}{salePrice.toFixed(3)}
           {currency === 'WETH' && <span className="text-xs opacity-40 ml-0.5">w</span>}
         </span>
         {kind === 'bundle' && (
-          <BundleNote legs={legs} others={bundleWith || []} />
+          <BundleNote legs={legs} others={bundleWith || []} orderTotal={orderTotal} />
         )}
       </td>
       <td

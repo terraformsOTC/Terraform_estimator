@@ -81,7 +81,7 @@ cd "$REPO"
 # checking it made every scheduled run refuse. Its only writers are the sampler,
 # the pre-push hook and step 1 below, all append-only, so committing whatever it
 # holds is exactly what the next push would do anyway.
-if [ -n "$(git status --porcelain -- backend/src/pricing-v2-coeffs.json 'sales database/v1-priors.json' backend/src/sales-history.json backend/src/floor-index.json backend/src/minted-traits.json backend/src/grail-anchors.json backend/src/sale-bids.json frontend/public/data)" ]; then
+if [ -n "$(git status --porcelain -- backend/src/pricing-v2-coeffs.json 'sales database/v1-priors.json' backend/src/sales-history.json backend/src/floor-index.json backend/src/minted-traits.json backend/src/grail-anchors.json backend/src/sale-bids.json 'sales database/order-totals.json' frontend/public/data)" ]; then
   fail "pricing artifacts already modified in the working tree — resolve by hand first"
 fi
 git rev-parse --abbrev-ref HEAD | grep -qx main || fail "not on main"
@@ -107,6 +107,13 @@ node build_floor_index.js >/dev/null || fail "build_floor_index"
 
 # The site's sales page serves every sale from this export. Not fatal: a failed
 # export leaves yesterday's file in place, which beats blocking the model refit.
+# What the buyer paid for each bundle order, from the chain (OpenSea repeats the
+# order total on every leg for some orders and splits it for others; James,
+# 2026-12-09). Reads only new orders. Not fatal: an order not read yet falls back
+# to the exchange's convention in the export.
+echo "[refit] 3a/7 bundle order totals"
+node build_order_totals.js || echo "[refit] WARNING: bundle order totals not read — the export uses each exchange's convention"
+
 echo "[refit] 3b/7 export sales history"
 node export_sales_history.js || echo "[refit] WARNING: sales history export failed — keeping the previous export"
 
@@ -175,7 +182,7 @@ node ops/verify-model.js || fail "verification (production keeps the previous co
 # collapsed) against the coefficients about to ship.
 (cd backend && npm test --silent >/dev/null 2>&1) || fail "backend tests (production keeps the previous coefficients)"
 
-ARTIFACTS=(backend/src/pricing-v2-coeffs.json backend/src/floor-history.json "sales database/v1-priors.json" backend/src/sales-history.json backend/src/floor-index.json backend/src/minted-traits.json backend/src/grail-anchors.json backend/src/sale-bids.json frontend/public/data)
+ARTIFACTS=(backend/src/pricing-v2-coeffs.json backend/src/floor-history.json "sales database/v1-priors.json" backend/src/sales-history.json backend/src/floor-index.json backend/src/minted-traits.json backend/src/grail-anchors.json backend/src/sale-bids.json "sales database/order-totals.json" frontend/public/data)
 if [ -z "$(git status --porcelain -- "${ARTIFACTS[@]}")" ]; then
   echo "[refit] no artifact changed — nothing to ship"
   exit 0

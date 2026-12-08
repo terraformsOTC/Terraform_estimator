@@ -41,7 +41,7 @@ const FILTER_ATTRS = {
 };
 const ATTR_KEYS = Object.keys(FILTER_ATTRS);
 // Sale size in ETH: ?min=1 keeps sales of at least 1 ETH, ?max=5 at most 5. A
-// bundle order's legs carry the order's total, as the page shows them.
+// bundle order's legs carry their share of the order's total (allocateBundles).
 const SIZE_PARAMS = { min: 'minPrice', max: 'maxPrice' };
 
 /** Parse ?zone=Alto,Holo&biome=0&min=1 into { zone: Set, biome: Set, minPrice: 1, ... }. */
@@ -102,19 +102,15 @@ function facets(sales, filters) {
 
 /**
  * Totals over the whole filtered set, not just the page. A bundle order's legs
- * each carry the order total, so they count once toward volume and not at all
- * toward the over/under averages.
+ * carry their shares of its total (allocateBundles), so they add up to it in the
+ * volume; their shares are inferred, so they stay out of the over/under averages.
  */
 function summarize(sales) {
   let volume = 0;
-  const bundleTx = new Set();
   const vs = { floor: [], estimate: [] };
   for (const s of sales) {
-    if (s.kind === 'bundle') {
-      if (!bundleTx.has(s.txHash)) { bundleTx.add(s.txHash); volume += s.salePrice; }
-      continue;
-    }
     volume += s.salePrice;
+    if (s.kind === 'bundle') continue;
     if (typeof s.vsReference === 'number' && vs[s.basis]) vs[s.basis].push(s.vsReference);
   }
   const stat = (xs) => {
@@ -138,7 +134,7 @@ function summarize(sales) {
 }
 
 // Each leg of a bundle order names the other parcels in it, so a row can say
-// what it sold together with: the price on every leg is the order's total.
+// what it sold together with.
 function linkBundles(sales) {
   const byTx = new Map();
   for (const s of sales) {
@@ -155,6 +151,42 @@ function linkBundles(sales) {
 
 // export_sales_history.js's rule, for live sales newer than the export.
 const BUNDLE_MIN_FLOOR_MULTIPLE = 1.5;
+
+/**
+ * What each parcel in a bundle order fetched (James, 2026-12-09: "work out the
+ * proportion of value of each parcel based on our estimates of what they are each
+ * worth and then ascribe that proportion to the total bundle amount"). A bundle
+ * has one real price, its total; it is split between the parcels in proportion to
+ * our estimate of each when it sold, the relative standalone value method by
+ * which a lump-sum purchase is allocated in accounting. #4075 + #6268 went for
+ * 1.30 WETH, which OpenSea shows as 0.65 each; at estimates of about 1.06 and
+ * 0.30, #4075 fetched about 1.01 and #6268 about 0.29. Equal shares when a parcel
+ * has no estimate. Each leg keeps `orderTotal` and is marked `priceInferred`, and
+ * is graded on its share, so every leg of an order reads the same over/under:
+ * the order's, against the sum of the estimates.
+ */
+function allocateBundles(sales) {
+  const byTx = new Map();
+  for (const s of sales) {
+    if (s.kind !== 'bundle' || !s.txHash || !(s.orderTotal > 0)) continue;
+    if (!byTx.has(s.txHash)) byTx.set(s.txHash, []);
+    byTx.get(s.txHash).push(s);
+  }
+  for (const legs of byTx.values()) {
+    const total = legs[0].orderTotal;
+    const weighed = legs.every((s) => s.estimate > 0);
+    const sum = weighed ? legs.reduce((a, s) => a + s.estimate, 0) : legs.length;
+    for (const s of legs) {
+      s.salePrice = Math.round((total * (weighed ? s.estimate : 1) / sum) * 1e6) / 1e6;
+      s.priceInferred = true;
+      s.basis = null; s.reference = null; s.vsReference = null;
+      if (s.estimate > 0 && s.floorAtSale > 0) {
+        const { basis, reference, vsReference } = decideBasis({ salePrice: s.salePrice, saleFloor: s.floorAtSale, estimate: s.estimate });
+        s.basis = basis; s.reference = reference; s.vsReference = vsReference;
+      }
+    }
+  }
+}
 
 /**
  * @param history      parsed sales-history.json, or null
@@ -246,7 +278,7 @@ function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHisto
     historyRows = new Array(rows.length);
     historyKeys = new Set();
     for (let i = 0; i < rows.length; i++) {
-      const [unix, tokenId, price, cur, legs, kind, buyer, seller, tx] = rows[i];
+      const [unix, tokenId, price, cur, legs, kind, buyer, seller, tx, total] = rows[i];
       historyKeys.add(`${tx}:${tokenId}`);
       historyRows[rows.length - 1 - i] = priceSale({
         eventId: `${tx}:${tokenId}`,
@@ -259,11 +291,15 @@ function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHisto
         winner: addrs[buyer] || null,
         legs,
         kind: kinds[kind] || 'single',
+        // A bundle's total (export_sales_history.js); an export from before the
+        // column carried the total on every leg.
+        orderTotal: kinds[kind] === 'bundle' ? (total ?? price) : undefined,
         basis: null, reference: null, vsReference: null, estimate: null,
         source: 'history',
       });
     }
     linkBundles(historyRows);
+    allocateBundles(historyRows);
     return historyRows;
   }
 
@@ -289,11 +325,14 @@ function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHisto
       for (const s of legs) {
         s.legs = tokens.size;
         s.kind = bundle ? 'bundle' : 'sweep';
-        // A leg's price is the order total, not what that parcel sold for.
-        if (bundle) { s.basis = null; s.reference = null; s.vsReference = null; }
+        // Seaport-era orders report each leg's share (build_order_totals.js), so
+        // the total is their sum; the nightly export corrects the rare order that
+        // repeats its total, from the chain.
+        if (bundle) s.orderTotal = legs.reduce((a, x) => a + x.salePrice, 0);
       }
     }
     linkBundles(sales);
+    allocateBundles(sales);
     return sales;
   }
 
