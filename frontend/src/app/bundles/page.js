@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Header from '@/components/Header';
 import ParcelArt from '@/components/ParcelArt';
 import { EthIcon, connectAndRedirect, parcelImage } from '@/components/shared';
@@ -149,19 +149,6 @@ function Tile({ id, p, width, onZoom }) {
 }
 
 const saleText = (sale) => `The last ${sale.type}, #${sale.token}, sold for ${sale.price} ETH on ${sale.date}.`;
-
-// Whether the pointer can hover: on a touch screen the gallery animates on tap.
-function useCanHover() {
-  const [can, setCan] = useState(true);
-  useEffect(() => {
-    const mq = window.matchMedia('(hover: hover)');
-    const on = () => setCan(mq.matches);
-    on();
-    mq.addEventListener('change', on);
-    return () => mq.removeEventListener('change', on);
-  }, []);
-  return can;
-}
 
 function ParcelRefs({ ids, onOpen }) {
   return ids.map((id, i) => (
@@ -441,29 +428,61 @@ function linked(text, links) {
     : part));
 }
 
+// Beside the welcome text, the parcel is as tall as the paragraphs. Its width
+// sets the text's width and so the text's height, so this settles the two by
+// setting the width directly a few times in one pass; it re-runs only when the
+// page's width changes (or the font loads), never on its own result.
+function useHeroBeside(textRef, figRef, rowRef) {
+  useLayoutEffect(() => {
+    const text = textRef.current;
+    const fig = figRef.current;
+    const row = rowRef.current;
+    if (!text || !fig || !row) return undefined;
+    const wide = window.matchMedia('(min-width: 768px)');
+    let lastRowWidth = -1;
+    const fit = (force) => {
+      const rw = row.getBoundingClientRect().width;
+      if (!force && Math.abs(rw - lastRowWidth) < 0.5) return;
+      lastRowWidth = rw;
+      if (!wide.matches) { fig.style.width = ''; return; }
+      let w = fig.getBoundingClientRect().width || 260;
+      for (let i = 0; i < 8; i += 1) {
+        const next = Math.min(Math.max((text.getBoundingClientRect().height * 277) / 400, 180), 600);
+        if (Math.abs(next - w) < 0.5) break;
+        w = next;
+        fig.style.width = `${w}px`;
+      }
+    };
+    fit(true);
+    const ro = new ResizeObserver(() => fit(false));
+    ro.observe(row);
+    document.fonts?.ready.then(() => fit(true));
+    return () => ro.disconnect();
+  }, [textRef, figRef, rowRef]);
+}
+
 function Welcome({ data, onEnter }) {
   const w = data.welcome;
-  const canHover = useCanHover();
-  // Two columns that fill the page: the text, the voice and the button on
-  // the left take what the parcel leaves, the parcel grows with the window,
-  // and the two columns, of about the same height, are centred on each other.
+  const row = useRef(null);
+  const text = useRef(null);
+  const fig = useRef(null);
+  useHeroBeside(text, fig, row);
   return (
-    <section className="flex flex-col gap-10 md:grid md:grid-cols-[minmax(0,1fr)_auto] md:gap-x-12 md:items-center">
-      <div className="min-w-0">
-        <h1 className="text-xl md:text-2xl font-normal mt-0 mb-6">{w.title}</h1>
-        <div className="text-sm leading-relaxed space-y-4">
+    <section>
+      <h1 className="text-xl md:text-2xl font-normal mt-0 mb-6">{w.title}</h1>
+      <div ref={row} className="flex flex-col gap-8 md:flex-row md:gap-12 md:items-start">
+        <div ref={text} className="min-w-0 flex-1 text-sm leading-relaxed space-y-4">
           {w.paragraphs.map((para, i) => <p key={i} className="m-0">{linked(para, w.links)}</p>)}
         </div>
-        {w.voice && <Voice v={w.voice} />}
-        {w.hint && <p className="text-xs opacity-60 mt-10 mb-0">{canHover ? w.hint : w.hintTouch}</p>}
-        <button type="button" onClick={onEnter} className={`btn-primary px-4 py-2 text-sm ${w.hint ? 'mt-3' : 'mt-10'}`}>
-          [see the bundles]
-        </button>
+        <figure ref={fig} className="m-0 w-[220px] shrink-0">
+          <LiveParcel tokenId={w.hero} />
+          <figcaption className="text-xs mt-2 opacity-60">{w.heroCaption}</figcaption>
+        </figure>
       </div>
-      <figure className="m-0 order-first md:order-none w-[220px] md:w-[clamp(280px,30vw,440px)] shrink-0">
-        <LiveParcel tokenId={w.hero} />
-        <figcaption className="text-xs mt-2 opacity-60">{w.heroCaption}</figcaption>
-      </figure>
+      {w.voice && <Voice v={w.voice} />}
+      <button type="button" onClick={onEnter} className="btn-primary px-4 py-2 text-sm mt-10">
+        [see the bundles]
+      </button>
     </section>
   );
 }
@@ -637,7 +656,8 @@ export default function BundlesPage() {
         )}
       </main>
       {state === 'open' && data && (
-        <footer className="px-6 mt-16 mb-6 text-xs opacity-60 space-y-1">
+        <footer className="px-6 mt-16 mb-6 text-xs">
+          <div className="pt-5 opacity-60 space-y-1" style={{ borderTop: '1px solid rgba(232,232,232,0.25)' }}>
           {tab !== WELCOME && (
             <p className="m-0">
               Quotes are for each bundle as a whole. Estimates are this site&apos;s, as of {asOf}, with the floor at {data.floor} ETH. Last sales are marketplace sales in ETH or WETH up to the same date.{' '}
@@ -647,6 +667,7 @@ export default function BundlesPage() {
             </p>
           )}
           {data.disclaimer?.length > 0 && <p className="m-0">{data.disclaimer.join(' ')}</p>}
+          </div>
         </footer>
       )}
       {zoom && data && (
