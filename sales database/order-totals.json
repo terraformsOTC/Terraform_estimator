@@ -1,0 +1,162 @@
+{
+ "0x03df9431747d7d96bad62caaf45e085efc53a0612029059cfca158c637416fac": {
+  "convention": "total",
+  "how": "eth-value",
+  "paid": 0.9
+ },
+ "0x04635de84ada38b3e7f4633ce69a73f5b2696318da7281b4013758d7b6bdf10c": {
+  "convention": "item",
+  "how": "token",
+  "paid": 6.56
+ },
+ "0x0469f553e0611d75e3ae040447729b5f50c804b84c5571da2d9bd709a5333a27": {
+  "convention": "item",
+  "how": "eth-value",
+  "paid": 4
+ },
+ "0x1fc9daa95f33a98716fa5d9264dd41b29a9fb62948657e2fbc5d5595ca41c3eb": {
+  "convention": "total",
+  "how": "eth-value",
+  "paid": 1.35
+ },
+ "0x2c2a8c0de42b97ad331584de4582a1ffd69d9678f63f584e2faf403ae9c93db5": {
+  "convention": "total",
+  "how": "eth-value",
+  "paid": 1.469
+ },
+ "0x3fc24207a99e040fbed2864ef9c377810f5994e0e374a14eea7aa823ff254efd": {
+  "convention": "item",
+  "how": "token",
+  "paid": 6.3
+ },
+ "0x40278fcbb06735a4c8a16eac2c59e7facb193c88e81e25944c8052b6d53ed36c": {
+  "convention": "total",
+  "how": "eth-value",
+  "paid": 3.6
+ },
+ "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b": {
+  "convention": "item",
+  "how": "seaport-default",
+  "paid": null
+ },
+ "0x4da7384c6985e5e7ea81ca74be720c76dcfe915f249b1f5ef03ad64874abfbe4": {
+  "convention": "item",
+  "how": "eth-value",
+  "paid": 6.48
+ },
+ "0x536f369e2b182e8e7eec45e9807304bacb3cdb3766f0f0ef9be3353bb3dd7d65": {
+  "convention": "total",
+  "how": "eth-value",
+  "paid": 1.3
+ },
+ "0x5da12a80b0206eace1cbdb2815d8f94310ab0b2f622c2e8199363a09cddb4a8b": {
+  "convention": "item",
+  "how": "eth-value",
+  "paid": 1.38
+ },
+ "0x68ee56d5d109670602a19bcba1705d39a5e22e732f731d607498da72eeda0d95": {
+  "convention": "item",
+  "how": "token",
+  "paid": 1
+ },
+ "0x6bb40c73c30f2ff02df66407dfcdec596897b449035205ae3a2252bcb4cd2356": {
+  "convention": "total",
+  "how": "eth-value",
+  "paid": 15.5
+ },
+ "0x702a57bdee537feccea88320c5d0e8e5f7b75ea75e35e3219b7700267816a673": {
+  "convention": "item",
+  "how": "eth-value",
+  "paid": 1
+ },
+ "0x7191f19455db7e8f9d08a49e6b638094853fc501ce1f6afc4ce493ff117e00bf": {
+  "convention": "item",
+  "how": "eth-value",
+  "paid": 1.98
+ },
+ "0x76e9567fb602c65148da596085d26cb522014def7847711f6fb682b6aa56e60b": {
+  "convention": "item",
+  "how": "eth-value",
+  "paid": 4
+ },
+ "0x89dcf47c1104af7665e8535148c1869c77879ac898ebbf38c8df856fd2d04cee": {
+  "convention": "item",
+  "how": "token",
+  "paid": 1.3
+ },
+ "0x8f11f13a319e3d4c18b56f97de2adbcb9fb265580fdb02a41464a62b5be99c1e": {
+  "convention": "total",
+  "how": "token",
+  "paid": 14
+ },
+ "0x9778b02f712c1a76933b8a8aaab8d899fc6820a8a223a9b441623354ccddeacd": {
+  "convention": "item",
+  "how": "eth-value",
+  "paid": 1.94
+ },
+ "0x98632145a66a41e6d49097c9821ab998d1cfd5368e39428bbe1dd2566a36d6dc": {
+  "convention": "item",
+  "how": "eth-value",
+  "paid": 2.4
+ },
+ "0xa382a476064998770de0975e310e9a342f3c30fa82bfc488726b78ccbf399baa": {
+  "convention": "item",
+  "how": "token",
+  "paid": 6.28
+ },
+ "0xa6b35f4ab1c9d8842f2c06e8ac84af0b3d3d0887b263de5708312d8b6b91313d": {
+  "convention": "total",
+  "how": "eth-value",
+  "paid": 2.4
+ },
+ "0xaa8194a6eb6b9612c54e277a07ce71d5e2f422899c4a2a6565fe0023dd5aaf47": {
+  "convention": "item",
+  "how": "seaport-default",
+  "paid": null
+ },
+ "0xaeeb5b512f944abc0c528a1a6a828ffc965ef12a231f9a513a125431a2e69d14": {
+  "convention": "item",
+  "how": "eth-value",
+  "paid": 5.98
+ },
+ "0xc0ca6078801c1fb2beca63478a24f8bcb65953fd6d55956d9f6f953aed1657e0": {
+  "convention": "item",
+  "how": "token",
+  "paid": 6.48
+ },
+ "0xc38642f3aa00832bec200477a328686bbdcf3e7d501cafcfde74f6e5106d87b7": {
+  "convention": "item",
+  "how": "token",
+  "paid": 4.18
+ },
+ "0xcb4978520ad39192b167961b823d7292ca41c9f0f98f92464074aed0457d3dce": {
+  "convention": "total",
+  "how": "token",
+  "paid": 0.5
+ },
+ "0xcc0c39d00f8e7b75733b46194edab1524d9b15ea2e7827e3c119ada3f844a793": {
+  "convention": "item",
+  "how": "token",
+  "paid": 6.34
+ },
+ "0xded5f4493b908c90d4b43eebc70e9e81d4eea6bdb30d39ad4fcf35deced68122": {
+  "convention": "item",
+  "how": "token",
+  "paid": 6.56
+ },
+ "0xdff678163fc990755f5dca408d417eee53ef581ee1022dc1728a9ec062c43940": {
+  "convention": "total",
+  "how": "eth-value",
+  "paid": 1.25
+ },
+ "0xeb6d8d438c2fc621bcd7a114fe69392dac3e21bf08f90db95ac12cd8c09f7ffc": {
+  "convention": "item",
+  "how": "eth-value",
+  "paid": 6
+ },
+ "0xec4453a078825735be2ba3d115e7e89a25940776f99eae1d38d5c5839557c4f2": {
+  "convention": "item",
+  "how": "token",
+  "paid": 6.28
+ }
+}
