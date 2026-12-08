@@ -476,8 +476,8 @@ function listingLookupAllowed() {
 }
 
 function listingFromFeed(tokenId) {
-  const feed = listingsResource.peek();
-  const p = feed?.parcels?.find(x => x.tokenId === tokenId);
+  const feed = rawListingsResource.peek();
+  const p = feed?.resolved?.find(x => x.item?.tokenId === tokenId)?.item;
   if (!p) return null;
   return {
     price: p.listedPrice,
@@ -902,23 +902,40 @@ function ensNamesFromCache(addresses) {
 // ─── ALL LISTINGS ─────────────────────────────────────────────────────────────
 // Fetches every active listing (paginate until exhausted), scores each against
 // the pricing model, and returns the full dataset so the frontend can sort/filter.
-const LISTINGS_CACHE_TTL_MS = 30 * 60 * 1000;
+//
+// Two layers (James, 2026-12-09: #2896 read "listed at 0.202, -7.3%" on /listings
+// while its page said listed at 0.216 against 0.183-0.214). The OpenSea fetch is
+// cached 5 minutes: some sellers reprice every minute (#2896's lowered 0.0003 a
+// minute, then jumped 0.2012 -> 0.2162), and at 30 minutes the feed showed prices
+// long gone. The estimates are NOT cached with it: they are priced on each read at
+// the live floor and the live offer book (memoised until either moves), exactly
+// as the parcel page prices, so the two always show the same estimate. Before,
+// the feed kept the estimate from when it fetched, through floor moves and the
+// value-rule deploy.
+const LISTINGS_CACHE_TTL_MS = 5 * 60 * 1000;
+// Browsers may show a listings payload while they refetch it, but not for long.
+const LISTINGS_CACHE_CONTROL = 'public, max-age=60, stale-while-revalidate=300';
 const LISTINGS_BACKOFF_MS = 60_000;
 // Floor on the [refresh listings] button — same bound and reasoning as
 // SALES_MIN_REFRESH_MS below.
 const LISTINGS_MIN_REFRESH_MS = 60_000;
 
-async function computeAllListings() {
+// The OpenSea side: every listing, its parcel's traits and the owner's ENS.
+async function fetchAllListings() {
   const now = Date.now();
-  // Independent calls — the floor lookup doesn't need the listings, so don't
-  // make the user wait for them in series.
-  const [allListings, { price: floor, isLive: floorIsLive }] = await Promise.all([
-    fetchOpenSeaListings(), // paginate until cursor exhausted
-    getFloorPrice(),
-  ]);
-
+  const allListings = await fetchOpenSeaListings(); // paginate until cursor exhausted
   const resolved = await resolveListingTraits(allListings, '[listings]');
   const ensMap = await resolveEnsNames(resolved.map(({ item }) => item.owner));
+  return { resolved, ensMap, totalListings: allListings.length, fetchedAt: now };
+}
+
+// The pricing side, on read. Same figures as /estimate: safeHedonic at the live
+// floor, with the offer floor from the live offer book.
+let pricedListingsMemo = { key: null, value: null };
+function priceListings(raw, floor, floorIsLive) {
+  const key = `${raw.fetchedAt}:${floor}:${offersKey()}`;
+  if (pricedListingsMemo.key === key) return pricedListingsMemo.value;
+  const { resolved, ensMap } = raw;
   const parcels = resolved.map(({ item, traits }) => {
     const pricing = estimatePrice(traits, floor);
     const pricingV2 = safeHedonic(traits, floor);
@@ -935,7 +952,9 @@ async function computeAllListings() {
     };
   });
 
-  return { parcels, floor, floorIsLive, totalListings: allListings.length, fetchedAt: now };
+  const value = { parcels, floor, floorIsLive, totalListings: raw.totalListings, fetchedAt: raw.fetchedAt, pricedAt: Date.now() };
+  pricedListingsMemo = { key, value };
+  return value;
 }
 
 // ─── SLIM LISTINGS ────────────────────────────────────────────────────────────
@@ -959,7 +978,7 @@ app.get('/listings-slim', async (req, res) => {
     if (mode) parcels = parcels.filter(p => p?.traits?.mode === mode);
     parcels = [...parcels].sort((a, b) => b.discount - a.discount).slice(0, limit);
 
-    res.set('Cache-Control', FEED_CACHE_CONTROL);
+    res.set('Cache-Control', LISTINGS_CACHE_CONTROL);
     res.json({
       parcels: parcels.map(p => ({
         tokenId: p.tokenId,
@@ -1075,14 +1094,24 @@ const collectorsResource = createCachedResource({
   ready: () => !!process.env.ALCHEMY_API_KEY,
 });
 
-const listingsResource = createCachedResource({
-  compute: computeAllListings,
+const rawListingsResource = createCachedResource({
+  compute: fetchAllListings,
   ttlMs: LISTINGS_CACHE_TTL_MS,
   backoffMs: LISTINGS_BACKOFF_MS,
   swr: true,
   ready: () => !!OPENSEA_API_KEY,
   minForceAgeMs: LISTINGS_MIN_REFRESH_MS,
 });
+
+// What every listings consumer reads: the cached fetch, priced now.
+const listingsResource = {
+  async get(opts) {
+    const raw = await rawListingsResource.get(opts);
+    const { price: floor, isLive: floorIsLive } = await getFloorPrice();
+    return priceListings(raw, floor, floorIsLive);
+  },
+  stats: () => rawListingsResource.stats(),
+};
 
 app.use('/listings', feedLimiter);
 
@@ -1095,7 +1124,7 @@ app.use('/listings', feedLimiter);
 app.get('/listings', async (req, res) => {
   try {
     const force = req.query.refresh === '1' || req.query.refresh === 'true';
-    res.set('Cache-Control', force ? 'no-store' : FEED_CACHE_CONTROL);
+    res.set('Cache-Control', force ? 'no-store' : LISTINGS_CACHE_CONTROL);
     res.json(await listingsResource.get({ force }));
   } catch (err) {
     if (err instanceof ResourceUnavailableError) {
