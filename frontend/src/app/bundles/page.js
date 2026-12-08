@@ -1,9 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import Header from '@/components/Header';
 import ParcelArt from '@/components/ParcelArt';
-import { EthIcon, connectAndRedirect, parcelImage } from '@/components/shared';
+import { EthIcon, parcelImage } from '@/components/shared';
 import sealed from './sealed.json';
 
 // Password-locked page. The repo is public, so all this page ships is
@@ -597,13 +596,6 @@ export default function BundlesPage() {
     if (label === WELCOME || tab === WELCOME) window.scrollTo(0, 0);
   };
 
-  const lock = () => {
-    try { sessionStorage.removeItem(KEY_STORE); } catch { /* ignore */ }
-    window.history.replaceState(null, '', window.location.pathname);
-    setData(null);
-    setState('locked');
-  };
-
   const onZoom = useCallback((id, ids) => setZoom({ ids, index: ids.indexOf(id) }), []);
   const onMove = useCallback((step) => setZoom((z) => z && ({ ...z, index: (z.index + step + z.ids.length) % z.ids.length })), []);
   const onClose = useCallback(() => setZoom(null), []);
@@ -615,7 +607,12 @@ export default function BundlesPage() {
 
   return (
     <div className="content-wrapper">
-      <Header onConnect={connectAndRedirect} onDisconnect={() => {}} />
+      {/* The site's name only: no menu or wallet on this page (James, 2026-12-08). */}
+      <header className="z-10 px-6 py-4 md:py-6 md:mb-6 mb-3 bg-primary">
+        <div className="flex items-center whitespace-nowrap" style={{ minHeight: '36px' }}>
+          <a className="no-underline max-[359px]:text-sm" href="/">[terraform estimator]</a>
+        </div>
+      </header>
       <main className="flex-1 px-6">
         <div className="mb-8">
           <span className="text-[1.35rem] md:text-[1.6875rem]">
@@ -660,10 +657,7 @@ export default function BundlesPage() {
           <div className="pt-5 opacity-60 space-y-1" style={{ borderTop: '1px solid rgba(232,232,232,0.25)' }}>
           {tab !== WELCOME && (
             <p className="m-0">
-              Quotes are for each bundle as a whole. Estimates are this site&apos;s, as of {asOf}, with the floor at {data.floor} ETH. Last sales are marketplace sales in ETH or WETH up to the same date.{' '}
-              <button type="button" onClick={lock} className="bg-transparent border-none p-0 cursor-pointer font-inherit text-xs underline" style={{ color: 'inherit' }}>
-                lock
-              </button>
+              Quotes are for each bundle as a whole. Estimates are this site&apos;s, as of {asOf}, with the floor at {data.floor} ETH. Last sales are marketplace sales in ETH or WETH up to the same date.
             </p>
           )}
           {data.disclaimer?.length > 0 && <p className="m-0">{data.disclaimer.join(' ')}</p>}
