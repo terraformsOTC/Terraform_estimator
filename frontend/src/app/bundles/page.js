@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import ParcelArt from '@/components/ParcelArt';
 import { EthIcon, parcelImage } from '@/components/shared';
 import sealed from './sealed.json';
@@ -430,17 +430,68 @@ function linked(text, links) {
     : part));
 }
 
+// Beside the welcome text, the parcel is as tall as the paragraphs. Its width
+// sets the text's width and so the text's height, so this finds the narrowest
+// width at which the parcel reaches the text's bottom, in one pass; it re-runs
+// only when the page's width changes (or the font loads), never on its own
+// result. The note sits below the parcel (James, 2026-12-08).
+function useHeroBeside(textRef, figRef, rowRef) {
+  useLayoutEffect(() => {
+    const text = textRef.current;
+    const fig = figRef.current;
+    const row = rowRef.current;
+    if (!text || !fig || !row) return undefined;
+    const wide = window.matchMedia('(min-width: 768px)');
+    let lastRowWidth = -1;
+    const fit = (force) => {
+      const rw = row.getBoundingClientRect().width;
+      if (!force && Math.abs(rw - lastRowWidth) < 0.5) return;
+      lastRowWidth = rw;
+      if (!wide.matches) { fig.style.width = ''; return; }
+      // How far the parcel runs past the text at a given width. Widen in
+      // steps while it doesn't, then halve the last step. The cap keeps the
+      // text column from being squeezed on narrow windows.
+      const over = (w) => {
+        fig.style.width = `${w}px`;
+        return fig.firstElementChild.getBoundingClientRect().height - text.getBoundingClientRect().height;
+      };
+      const cap = Math.min(600, rw * 0.4);
+      let lo = 180;
+      if (over(lo) > 0) return;
+      while (lo < cap) {
+        let hi = Math.min(lo + 20, cap);
+        if (over(hi) <= 0) { lo = hi; continue; }
+        while (hi - lo > 0.5) {
+          const mid = (lo + hi) / 2;
+          if (over(mid) > 0) hi = mid; else lo = mid;
+        }
+        break;
+      }
+      over(lo);
+    };
+    fit(true);
+    const ro = new ResizeObserver(() => fit(false));
+    ro.observe(row);
+    document.fonts?.ready.then(() => fit(true));
+    return () => ro.disconnect();
+  }, [textRef, figRef, rowRef]);
+}
+
 function Welcome({ data, onEnter }) {
   const w = data.welcome;
+  const row = useRef(null);
+  const text = useRef(null);
+  const fig = useRef(null);
+  useHeroBeside(text, fig, row);
   return (
     <section>
       <h1 className="text-xl md:text-2xl font-normal mt-0 mb-6">{w.title}</h1>
-      <div className="flex flex-col gap-8 md:flex-row md:gap-12 md:items-start">
-        {/* Text size locked at text-sm (James, 2026-12-08); the parcel has a set width. */}
-        <div className="min-w-0 flex-1 text-sm leading-relaxed space-y-4">
+      <div ref={row} className="flex flex-col gap-8 md:flex-row md:gap-12 md:items-start">
+        {/* Text size locked at text-sm (James, 2026-12-08): the parcel is sized to the text, never the other way. */}
+        <div ref={text} className="min-w-0 flex-1 text-sm leading-relaxed space-y-4">
           {w.paragraphs.map((para, i) => <p key={i} className="m-0">{linked(para, w.links)}</p>)}
         </div>
-        <figure className="m-0 w-[220px] md:w-[min(288px,30%)] shrink-0">
+        <figure ref={fig} className="m-0 w-[220px] shrink-0">
           <LiveParcel tokenId={w.hero} />
           <figcaption className="text-xs mt-2 opacity-60">
             {w.heroCaption}
