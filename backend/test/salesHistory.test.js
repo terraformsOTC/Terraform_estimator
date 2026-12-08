@@ -129,8 +129,10 @@ const history850 = (samples) => createSalesHistory({
 });
 
 test('a sale is graded against the estimate shown then, offer floor included', () => {
-  const [sale] = history850([{ ts: 1792500000, floor: 0.28085, bid: 0.27 }]).query({}).sales;
-  const shown = applyOfferFloor(estimateHedonic(T850, 0.28085, { floorBasis: 'live' }), 0.27).on;
+  // A bid above the model's 0.277 ask: since 2026-12-08 only such a bid moves the
+  // figure (max(model, bid)), so #850's real 0.27 bid would no longer bind.
+  const [sale] = history850([{ ts: 1792500000, floor: 0.28085, bid: 0.30 }]).query({}).sales;
+  const shown = applyOfferFloor(estimateHedonic(T850, 0.28085, { floorBasis: 'live' }), 0.30).on;
   assert.ok(shown > estimateHedonic(T850, 0.28085, { floorBasis: 'live' }).on);
   assert.strictEqual(sale.estimate, shown);
   assert.strictEqual(sale.reference, shown);
