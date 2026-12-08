@@ -264,7 +264,7 @@ function Compare({ data, memberOf, onZoom }) {
                 >
                   <td className={cell}>
                     <span className="inline-flex items-center gap-2">
-                      <img src={parcelImage(id)} alt="" width={21} height={30} loading="lazy" style={{ display: 'block' }} />
+                      <img src={parcelImage(id)} alt="" width={42} height={60} loading="lazy" style={{ display: 'block' }} />
                       {id}
                     </span>
                   </td>
