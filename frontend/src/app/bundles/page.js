@@ -478,7 +478,10 @@ function Welcome({ data, onEnter }) {
         </div>
         <figure ref={fig} className="m-0 w-[220px] shrink-0">
           <LiveParcel tokenId={w.hero} />
-          <figcaption className="text-xs mt-2 opacity-60">{w.heroCaption}</figcaption>
+          <figcaption className="text-xs mt-2 opacity-60">
+            {w.heroCaption}
+            {w.heroNote && <span className="block mt-1">{linked(w.heroNote, w.heroNoteLinks)}</span>}
+          </figcaption>
         </figure>
       </div>
       {w.voice && <Voice v={w.voice} />}
@@ -619,9 +622,8 @@ export default function BundlesPage() {
       <main className="flex-1 px-6">
         <div className="mb-8">
           <span className="text-[1.35rem] md:text-[1.6875rem]">
-            <a href="/" className="no-underline opacity-60 hover:opacity-100">Estimate</a>
-            <span> / </span>
-            {/* The name after the unlock comes from the sealed data, so the
+            {/* The page's name only, no "Estimate /" crumb (James, 2026-12-08).
+                The name after the unlock comes from the sealed data, so the
                 locked page says nothing about what it holds. */}
             <span>[{(state === 'open' && data?.crumb) || 'bundles'}]</span>
           </span>
