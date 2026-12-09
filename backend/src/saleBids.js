@@ -20,33 +20,89 @@ function loadSaleBids() {
   try { return require('./sale-bids.json'); } catch { return { since: null, builtThrough: null, bids: {} }; }
 }
 
-/** The offer book over time, as this server read it. */
+/**
+ * The offer book over time, as this server read it.
+ *
+ * Stored per OFFER, not per parcel: each offer is kept once, with the first and
+ * last read it was seen in, and a trait offer's parcels are one Set shared by every
+ * offer on the same parcels. The first version (2026-12-08) kept a snapshot of
+ * each parcel's best offers whenever they changed; trait offers cover most of the
+ * collection and the rival reprices every few minutes, so almost every read wrote
+ * ~9,700 snapshots (~40 MB an hour) and the API ran out of heap within hours
+ * (Render exit 134, 2026-12-09 08:12 UTC).
+ *
+ * record({ offers: [{ price, maker, scope, expires, tokens }] }, at)
+ *   one successful read of the book: every offer that counts (buildOfferIndex's
+ *   `used`), with the parcels it can fill.
+ */
 function createLiveBidHistory({ keepS = KEEP_S } = {}) {
-  const reads = [];              // unix s of each successful read, ascending
-  const byToken = new Map();     // tokenId -> [{ ts, offers: [{ price, maker, expires }] }]
-  const sig = (offers) => offers.map((o) => `${o.price}|${o.maker}|${o.expires}`).join(',');
+  const reads = [];            // unix s of each successful read, ascending
+  let open = new Map();        // offer key -> its span, for offers in the last read
+  const items = new Map();     // tokenId -> spans of item offers on it
+  const traits = new Map();    // shared parcel Set -> spans of trait offers on those parcels
+  const sets = new Map();      // token list signature -> shared Set
+  let spans = 0;
+  let traitSpans = 0;
+
+  function sharedSet(tokens) {
+    const key = tokens.join(',');
+    let set = sets.get(key);
+    if (!set) { set = new Set(tokens); sets.set(key, set); }
+    return { key, set };
+  }
 
   function record(index, at = Math.floor(Date.now() / 1000)) {
-    if (!index?.byToken) return;
+    const offers = index?.offers;
+    if (!Array.isArray(offers)) return;
     reads.push(at);
-    const seen = new Set();
-    for (const [id, offers] of index.byToken) {
-      seen.add(id);
-      const slim = offers.map((o) => ({ price: o.price, maker: String(o.maker).toLowerCase(), expires: o.expires, scope: o.scope }));
-      const list = byToken.get(id) || [];
-      if (!list.length || sig(list[list.length - 1].offers) !== sig(slim)) list.push({ ts: at, offers: slim });
-      byToken.set(id, list);
+    const next = new Map();
+    for (const o of offers) {
+      if (!o || !Array.isArray(o.tokens) || !o.tokens.length) continue;
+      const maker = String(o.maker).toLowerCase();
+      const item = o.scope === 'item' && o.tokens.length === 1;
+      const ids = item ? { key: String(o.tokens[0]) } : sharedSet(o.tokens);
+      const key = `${o.scope}|${maker}|${o.price}|${o.expires}|${ids.key}`;
+      if (next.has(key)) continue;
+      let span = open.get(key);
+      if (span) {
+        span.to = at;
+      } else {
+        span = { price: o.price, maker, scope: o.scope, expires: o.expires, from: at, to: at };
+        if (item) {
+          span.token = o.tokens[0];
+          const list = items.get(span.token);
+          if (list) list.push(span); else items.set(span.token, [span]);
+        } else {
+          const list = traits.get(ids.set);
+          if (list) list.push(span); else traits.set(ids.set, [span]);
+          traitSpans++;
+        }
+        spans++;
+      }
+      next.set(key, span);
     }
-    for (const [id, list] of byToken) {
-      if (!seen.has(id) && list[list.length - 1].offers.length) list.push({ ts: at, offers: [] });
-    }
-    // Forget what is older than keepS, keeping the entry in force at the cutoff.
+    open = next;
+
+    // Forget what is older than keepS, keeping the read in force at the cutoff
+    // and every offer seen in it or after.
     const cutoff = at - keepS;
     while (reads.length > 1 && reads[1] <= cutoff) reads.shift();
-    for (const [id, list] of byToken) {
-      while (list.length > 1 && list[1].ts <= cutoff) list.shift();
-      if (list.length === 1 && !list[0].offers.length && list[0].ts <= cutoff) byToken.delete(id);
+    const oldest = reads[0];
+    const keep = (span) => span.to >= oldest;
+    for (const [id, list] of items) {
+      if (list.every(keep)) continue;
+      const kept = list.filter(keep);
+      spans -= list.length - kept.length;
+      if (kept.length) items.set(id, kept); else items.delete(id);
     }
+    for (const [set, list] of traits) {
+      if (list.every(keep)) continue;
+      const kept = list.filter(keep);
+      spans -= list.length - kept.length;
+      traitSpans -= list.length - kept.length;
+      if (kept.length) traits.set(set, kept); else traits.delete(set);
+    }
+    for (const [k, set] of sets) if (!traits.has(set)) sets.delete(k);
   }
 
   // Best offer on the parcel at `ts`, the seller's own excluded; null when unknown.
@@ -54,22 +110,28 @@ function createLiveBidHistory({ keepS = KEEP_S } = {}) {
     let lo = 0, hi = reads.length - 1, found = -1;
     while (lo <= hi) { const m = (lo + hi) >> 1; if (reads[m] <= ts) { found = m; lo = m + 1; } else hi = m - 1; }
     if (found === -1 || ts - reads[found] > MAX_GAP_S) return null;
-    const list = byToken.get(Number(tokenId));
-    if (!list) return null;
-    let entry = null;
-    for (let i = list.length - 1; i >= 0; i--) if (list[i].ts <= ts) { entry = list[i]; break; }
-    if (!entry) return null;
+    const read = reads[found];
+    const id = Number(tokenId);
     const who = seller ? String(seller).toLowerCase() : null;
     let best = null;
-    for (const o of entry.offers) {
-      if (who && o.maker === who) continue;
-      if (o.expires && o.expires <= ts) continue;
-      if (!best || o.price > best.price) best = o;
-    }
+    const consider = (s) => {
+      if (s.from > read || s.to < read) return;
+      if (who && s.maker === who) return;
+      if (s.expires && s.expires <= ts) return;
+      if (!best || s.price > best.price) best = { price: s.price, maker: s.maker, expires: s.expires, scope: s.scope };
+    };
+    for (const s of items.get(id) || []) consider(s);
+    for (const [set, list] of traits) if (set.has(id)) for (const s of list) consider(s);
     return best;
   }
 
-  return { record, bidAt, get size() { return byToken.size; }, get since() { return reads[0] ?? null; } };
+  return {
+    record,
+    bidAt,
+    get size() { return spans; },
+    get since() { return reads[0] ?? null; },
+    stats: () => ({ reads: reads.length, spans, itemParcels: items.size, traitSpans, tokenSets: sets.size, since: reads[0] ?? null }),
+  };
 }
 
 /**

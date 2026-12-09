@@ -1,5 +1,6 @@
 const express = require('express');
 const zlib = require('zlib');
+const v8 = require('v8');
 const cors = require('cors');
 const helmet = require('helmet');
 const rateLimit = require('express-rate-limit');
@@ -396,8 +397,8 @@ async function refreshParcelOffers() {
       const offers = await fetchAllOpenSeaOffers();
       const makers = parcelOffers.makersOf(offers);
       const funds = await fetchMakerFunds(makers);
-      const { byToken, counts } = parcelOffers.buildOfferIndex(offers, funds, Math.floor(Date.now() / 1000));
-      LIVE_BIDS.record({ byToken }, Math.floor(Date.now() / 1000));
+      const { byToken, counts, used } = parcelOffers.buildOfferIndex(offers, funds, Math.floor(Date.now() / 1000));
+      LIVE_BIDS.record({ offers: used }, Math.floor(Date.now() / 1000));
       parcelOffersState = {
         index: { byToken },
         at: Date.now(),
@@ -2257,6 +2258,24 @@ app.get('/sets', (_req, res) => {
 // ages are derivable from /estimate) — no secrets, no request-identifying data.
 const MODEL_STALE_HOURS = 48;
 
+function memoryMB() {
+  const m = process.memoryUsage();
+  const mb = (b) => Math.round(b / 1048576);
+  return {
+    rss: mb(m.rss),
+    heapUsed: mb(m.heapUsed),
+    heapTotal: mb(m.heapTotal),
+    heapLimit: mb(v8.getHeapStatistics().heap_size_limit),
+    external: mb(m.external),
+    arrayBuffers: mb(m.arrayBuffers),
+  };
+}
+// A line in the log every 15 minutes, so a crash leaves a trail of how memory grew.
+setInterval(() => {
+  const m = memoryMB();
+  console.log(`[mem] rss ${m.rss} MB, heap ${m.heapUsed}/${m.heapLimit} MB, external ${m.external} MB, bid spans ${LIVE_BIDS.size}`);
+}, 15 * 60 * 1000).unref();
+
 app.use('/health', standardLimiter);
 app.get('/health', async (_req, res) => {
   const ageH = (iso) => {
@@ -2297,6 +2316,11 @@ app.get('/health', async (_req, res) => {
     staleAfterHours: MODEL_STALE_HOURS,
     now: new Date().toISOString(),
     uptimeSeconds: Math.round(process.uptime()),
+    // Memory in MB, against V8's heap limit: Render's Starter has 512 MB and the
+    // process aborts (exit 134) when the heap reaches the limit (2026-12-09).
+    memory: memoryMB(),
+    // The offer book over time (saleBids.js), for grading sales newer than the export.
+    bidHistory: LIVE_BIDS.stats(),
     // The shared RPC cap (rpcLimiter.js): requests started, how many had to
     // wait, how many were refused as "busy", the longest queue seen, and now.
     rpc: { ...rpcLimiter.stats, active: rpcLimiter.active, waiting: rpcLimiter.waiting.length, maxInFlight: rpcLimiter.maxInFlight },

@@ -108,9 +108,9 @@ const { createLiveBidHistory, createSaleBidLookup } = require('../src/saleBids')
 
 test('sale bids: the export first, then the live offer book; seller and gaps excluded', () => {
   const live = createLiveBidHistory();
-  const book = (entries) => ({ byToken: new Map(entries) });
-  live.record(book([[7, [{ price: 0.9, maker: '0xSELLER', scope: 'item', expires: 0 }, { price: 0.5, maker: '0xb', scope: 'trait', expires: 0 }]]]), 1000);
-  live.record(book([[7, [{ price: 0.6, maker: '0xc', scope: 'item', expires: 0 }]]]), 1300);
+  const book = (offers) => ({ offers });
+  live.record(book([{ price: 0.9, maker: '0xSELLER', scope: 'item', expires: 0, tokens: [7] }, { price: 0.5, maker: '0xb', scope: 'trait', expires: 0, tokens: [7, 8] }]), 1000);
+  live.record(book([{ price: 0.6, maker: '0xc', scope: 'item', expires: 0, tokens: [7] }]), 1300);
   live.record(book([]), 1600);
   const lookup = createSaleBidLookup({ builtThrough: 900, bids: { '0xabc:7': [4, 'item', '0x0506'] } }, live);
   assert.deepStrictEqual(lookup({ txHash: '0xABC', tokenId: 7, closingDate: 800, seller: '0xs' }), { price: 4, scope: 'item', maker: '0x0506' });
