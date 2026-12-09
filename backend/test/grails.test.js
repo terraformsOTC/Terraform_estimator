@@ -76,6 +76,21 @@ test('the last 3 sales set the value, averaged; a 4th older one is dropped', () 
   near(mixed.off, (10 + 10 * (0.9 + 0.1 * 2)) / 2, 'each sale moves with the floor since its own date');
 });
 
+test('sales before 2023 are left out (bull market); a group can keep fewer than 3', () => {
+  const row = (o) => ({ token_id: 1, side: 'ASK', floor_at_sale: 0.3, mode: 'Terrain', zone: 'Holo', is_wash: 0,
+    is_bundle: 0, tx_hash: `0x${o.event_unix}`, seller: '0xa', ...o });
+  const rows = [
+    row({ event_unix: 100, event_ts: '2022-12-23T00:00:00Z', price_native: 95.55 }),
+    row({ event_unix: 200, event_ts: '2022-12-24T00:00:00Z', price_native: 135 }),
+    row({ event_unix: 300, event_ts: '2024-12-09T00:00:00Z', price_native: 50 }),
+  ];
+  const { anchors, skipped } = pickGrailAnchors(rows, () => 'Plague', ownPriceSales);
+  assert.deepStrictEqual(anchors.Plague.sales.map((s) => s.price), [50]);
+  assert.deepStrictEqual(skipped.map((s) => s.why), ['before 2023-01-01', 'before 2023-01-01']);
+  const none = pickGrailAnchors(rows.slice(0, 2), () => 'Plague', ownPriceSales);
+  assert.strictEqual(none.anchors.Plague, undefined, 'no sale since then: the model prices it');
+});
+
 test('a parcel the buyer gave as well is added to the price paid', () => {
   const rows = [{ token_id: 1955, event_unix: 100, event_ts: '2026-06-12T22:47:47Z', price_native: 11, side: 'ASK',
     floor_at_sale: 0.27548, mode: 'Origin Terraform', zone: 'Alto', is_wash: 0, is_bundle: 0, tx_hash: '0xE163', seller: '0xa' }];

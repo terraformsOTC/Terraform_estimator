@@ -88,7 +88,7 @@ const MIRROR_LEVELS = {
 // instead of as floor multiples (grails.js); levels 2 and 19 share one premium.
 // 2.4.1 (2026-12-09, James): the average of their last 3 sales instead of the
 // latest alone; a parcel the buyer gave as well counts toward the price (#1955).
-const HEDONIC_MODEL_VERSION = '2.4.1';
+const HEDONIC_MODEL_VERSION = '2.4.2';
 
 // Tier-2: too few sales to fit. As in v1 the type sets the value — the parcel's
 // other traits don't stack on it. Lith0, Plague and Godmode are one floor
@@ -272,10 +272,12 @@ function estimateHedonic(traits, floor, opts = {}) {
     const sales = anchor.sales || [anchor];
     const describe = (s) => `#${s.tokenId} ${s.extra ? `${s.paid} ETH + #${s.extra.tokenId} (~${s.extra.value})` : `${s.price} ETH`} `
       + `(${s.side === 'BID' ? 'accepted offer' : 'taken listing'}), ${s.date}`;
-    const moved = `each moved by ${GRAIL_FLOOR_SHARE * 100}% of the floor's move since`
+    const one = sales.length === 1;
+    const moved = `${one ? '' : 'each '}moved by ${GRAIL_FLOOR_SHARE * 100}% of the floor's move since`
       + (grailGroup === 'Seed' ? ' and to this parcel\'s zone tier / mode' : '');
+    const lead = one ? `the last ${grailGroup} sale` : `average of the last ${sales.length} ${grailGroup} sales`;
     const parts = [{
-      label: `average of the last ${sales.length} ${grailGroup} sales, ${moved}: ${sales.map(describe).join('; ')}`,
+      label: `${lead}, ${moved}: ${sales.map(describe).join('; ')}`,
       multiple: Number(v.off.toFixed(4)),
     }];
     return {

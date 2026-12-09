@@ -12,7 +12,7 @@ const fs = require('fs');
 const path = require('path');
 const Database = require('better-sqlite3');
 const { snapshotTraits } = require('../backend/src/snapshotTraits');
-const { grailGroupOf, pickGrailAnchors, FLOOR_SHARE, MIN_FLOOR_MULTIPLE, SALES_PER_GROUP } = require('../backend/src/grails');
+const { grailGroupOf, pickGrailAnchors, FLOOR_SHARE, MIN_FLOOR_MULTIPLE, SALES_PER_GROUP, SALES_SINCE } = require('../backend/src/grails');
 const { estimateHedonic } = require('../backend/src/hedonicModel');
 const { ownPriceSales } = require('./own-price');
 
@@ -68,9 +68,10 @@ const recentSkips = skipped.filter((s) => s.date >= '2025-01-01');
 for (const s of recentSkips) console.log(`[grails] skipped ${s.group} #${s.tokenId} ${s.price} on ${s.date}: ${s.why}`);
 
 const out = {
-  rule: 'James, 2026-12-08/09: the average of the last salesPerGroup sales, each moved by sale x (1 - floorShare + floorShare x floor now / floor then). See backend/src/grails.js.',
+  rule: 'James, 2026-12-08/09: the average of the last salesPerGroup sales since salesSince, each moved by sale x (1 - floorShare + floorShare x floor now / floor then). See backend/src/grails.js.',
   floorShare: FLOOR_SHARE,
   salesPerGroup: SALES_PER_GROUP,
+  salesSince: SALES_SINCE,
   minFloorMultiple: MIN_FLOOR_MULTIPLE,
   builtThrough: rows.length ? rows[rows.length - 1].event_ts : null,
   groups: anchors,

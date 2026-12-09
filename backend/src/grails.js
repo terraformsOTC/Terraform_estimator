@@ -46,6 +46,12 @@ const GROUPS = ['Godmode', 'Plague', 'Lith0', 'Seed', 'Level 1/20'];
 // How many of a group's latest qualifying sales set its value.
 const SALES_PER_GROUP = 3;
 
+// Sales before this date are left out: 2021-22 prices belong to a market that is
+// gone (James, 2026-12-09, on Plague's 135 and 95.55 of Dec 2022: "ignore the bull
+// market prices"). A group can then have fewer than SALES_PER_GROUP sales; with
+// none, it falls back to the model.
+const SALES_SINCE = '2023-01-01';
+
 // First match wins: a Y-Seed on level 2 is a seed, the Godmodes are X-Seeds too.
 function grailGroupOf(traits) {
   if (!traits) return null;
@@ -125,6 +131,10 @@ function pickGrailAnchors(rows, groupOf, ownPrice, extras = {}) {
       skipped.push({ group, tokenId: Number(r.token_id), date, price, why: 'no price, floor or side' });
       continue;
     }
+    if (date < SALES_SINCE) {
+      skipped.push({ group, tokenId: Number(r.token_id), date, price, why: `before ${SALES_SINCE}` });
+      continue;
+    }
     if (price < MIN_FLOOR_MULTIPLE * floor) {
       skipped.push({ group, tokenId: Number(r.token_id), date, price, why: `under ${MIN_FLOOR_MULTIPLE}x the floor` });
       continue;
@@ -154,6 +164,7 @@ module.exports = {
   FLOOR_SHARE,
   MIN_FLOOR_MULTIPLE,
   SALES_PER_GROUP,
+  SALES_SINCE,
   GROUPS,
   grailGroupOf,
   relativeFactor,

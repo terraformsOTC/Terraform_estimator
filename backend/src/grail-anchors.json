@@ -1,92 +1,11 @@
 {
-  "rule": "James, 2026-12-08/09: the average of the last salesPerGroup sales, each moved by sale x (1 - floorShare + floorShare x floor now / floor then). See backend/src/grails.js.",
+  "rule": "James, 2026-12-08/09: the average of the last salesPerGroup sales since salesSince, each moved by sale x (1 - floorShare + floorShare x floor now / floor then). See backend/src/grails.js.",
   "floorShare": 0.1,
   "salesPerGroup": 3,
+  "salesSince": "2023-01-01",
   "minFloorMultiple": 2,
   "builtThrough": "2026-12-08T17:58:47.000Z",
   "groups": {
-    "Level 1/20": {
-      "group": "Level 1/20",
-      "sales": [
-        {
-          "tokenId": 6339,
-          "date": "2026-05-26",
-          "ts": 1779813947,
-          "price": 8.5,
-          "side": "BID",
-          "floorIndex": 0.272528,
-          "zone": "Alto",
-          "mode": "Terrain",
-          "tx": "0x8adea0791e971c47d796b2d52a0318680dd643e5ab84b71d2dc73a91196b5d43",
-          "level": 20
-        },
-        {
-          "tokenId": 7508,
-          "date": "2026-05-21",
-          "ts": 1779390467,
-          "price": 7.7,
-          "side": "ASK",
-          "floorIndex": 0.264265,
-          "zone": "Alto",
-          "mode": "Terrain",
-          "tx": "0xb175aa830a1f51d3da1c4f00bad7d5a1cc0caf3f43a40c7ebb15865bfe0dfdb4",
-          "level": 20
-        },
-        {
-          "tokenId": 417,
-          "date": "2024-05-18",
-          "ts": 1716039131,
-          "price": 8.88,
-          "side": "ASK",
-          "floorIndex": 0.79,
-          "zone": "Alto",
-          "mode": "Terrain",
-          "tx": "0x08a7278a71e953cda74b0689bcd21295aad9e4e135f106116c40d960f66d707a",
-          "level": 20
-        }
-      ]
-    },
-    "Lith0": {
-      "group": "Lith0",
-      "sales": [
-        {
-          "tokenId": 2377,
-          "date": "2026-05-25",
-          "ts": 1779715355,
-          "price": 7,
-          "side": "BID",
-          "floorIndex": 0.270998,
-          "zone": "[WEN]",
-          "mode": "Terrain",
-          "tx": "0x6ea5cc7491d56ea9248be7dcb0cb08d9eed13555211d698aed1a5142a1cdba8b",
-          "level": 11
-        },
-        {
-          "tokenId": 9449,
-          "date": "2026-05-23",
-          "ts": 1779495023,
-          "price": 10,
-          "side": "BID",
-          "floorIndex": 0.270479,
-          "zone": "[BLOOD]",
-          "mode": "Terrain",
-          "tx": "0xbb6e2668476bd095f0f2341b73f1bff4c6f4876a5d10ac6fcbfebf8e224bc5a5",
-          "level": 11
-        },
-        {
-          "tokenId": 2810,
-          "date": "2025-03-01",
-          "ts": 1740854627,
-          "price": 4.2,
-          "side": "BID",
-          "floorIndex": 0.39288,
-          "zone": "[CUR2]",
-          "mode": "Terrain",
-          "tx": "0x156d04fd42fac1c8acbebcc36a0a2c680693e5ba64073f061648fc75a0807ba9",
-          "level": 10
-        }
-      ]
-    },
     "Seed": {
       "group": "Seed",
       "sales": [
@@ -128,44 +47,44 @@
         }
       ]
     },
-    "Plague": {
-      "group": "Plague",
+    "Level 1/20": {
+      "group": "Level 1/20",
       "sales": [
         {
-          "tokenId": 1239,
-          "date": "2024-12-09",
-          "ts": 1733712227,
-          "price": 50,
-          "side": "ASK",
-          "floorIndex": 0.48948,
-          "zone": "Holo",
+          "tokenId": 6339,
+          "date": "2026-05-26",
+          "ts": 1779813947,
+          "price": 8.5,
+          "side": "BID",
+          "floorIndex": 0.272528,
+          "zone": "Alto",
           "mode": "Terrain",
-          "tx": "0x670c11d56e81aac9f37a62e19768be3b803a9e7865763b7e758ba995174fdae8",
-          "level": 14
+          "tx": "0x8adea0791e971c47d796b2d52a0318680dd643e5ab84b71d2dc73a91196b5d43",
+          "level": 20
         },
         {
-          "tokenId": 4649,
-          "date": "2022-12-24",
-          "ts": 1671856631,
-          "price": 135,
+          "tokenId": 7508,
+          "date": "2026-05-21",
+          "ts": 1779390467,
+          "price": 7.7,
           "side": "ASK",
-          "floorIndex": 1.86,
-          "zone": "[BLOOD]",
+          "floorIndex": 0.264265,
+          "zone": "Alto",
           "mode": "Terrain",
-          "tx": "0xc7341315a0874af9fef8530f9ea83d141cf5815ff2d564897bc06f88d7d113ea",
-          "level": 11
+          "tx": "0xb175aa830a1f51d3da1c4f00bad7d5a1cc0caf3f43a40c7ebb15865bfe0dfdb4",
+          "level": 20
         },
         {
-          "tokenId": 1239,
-          "date": "2022-12-23",
-          "ts": 1671828671,
-          "price": 95.55,
+          "tokenId": 417,
+          "date": "2024-05-18",
+          "ts": 1716039131,
+          "price": 8.88,
           "side": "ASK",
-          "floorIndex": 1.86,
-          "zone": "Holo",
+          "floorIndex": 0.79,
+          "zone": "Alto",
           "mode": "Terrain",
-          "tx": "0x96b30a6b86064821efc955ddb8d1f5e5c71ac7f316bf2c2938463b345b65a322",
-          "level": 14
+          "tx": "0x08a7278a71e953cda74b0689bcd21295aad9e4e135f106116c40d960f66d707a",
+          "level": 20
         }
       ]
     },
@@ -213,6 +132,64 @@
           "mode": "Origin Terraform",
           "tx": "0xcf4dc918fa90da142414f436b2d29912279812a74c54affe03722d0f95f228f6",
           "level": 17
+        }
+      ]
+    },
+    "Plague": {
+      "group": "Plague",
+      "sales": [
+        {
+          "tokenId": 1239,
+          "date": "2024-12-09",
+          "ts": 1733712227,
+          "price": 50,
+          "side": "ASK",
+          "floorIndex": 0.48948,
+          "zone": "Holo",
+          "mode": "Terrain",
+          "tx": "0x670c11d56e81aac9f37a62e19768be3b803a9e7865763b7e758ba995174fdae8",
+          "level": 14
+        }
+      ]
+    },
+    "Lith0": {
+      "group": "Lith0",
+      "sales": [
+        {
+          "tokenId": 2377,
+          "date": "2026-05-25",
+          "ts": 1779715355,
+          "price": 7,
+          "side": "BID",
+          "floorIndex": 0.270998,
+          "zone": "[WEN]",
+          "mode": "Terrain",
+          "tx": "0x6ea5cc7491d56ea9248be7dcb0cb08d9eed13555211d698aed1a5142a1cdba8b",
+          "level": 11
+        },
+        {
+          "tokenId": 9449,
+          "date": "2026-05-23",
+          "ts": 1779495023,
+          "price": 10,
+          "side": "BID",
+          "floorIndex": 0.270479,
+          "zone": "[BLOOD]",
+          "mode": "Terrain",
+          "tx": "0xbb6e2668476bd095f0f2341b73f1bff4c6f4876a5d10ac6fcbfebf8e224bc5a5",
+          "level": 11
+        },
+        {
+          "tokenId": 2810,
+          "date": "2025-03-01",
+          "ts": 1740854627,
+          "price": 4.2,
+          "side": "BID",
+          "floorIndex": 0.39288,
+          "zone": "[CUR2]",
+          "mode": "Terrain",
+          "tx": "0x156d04fd42fac1c8acbebcc36a0a2c680693e5ba64073f061648fc75a0807ba9",
+          "level": 10
         }
       ]
     }
