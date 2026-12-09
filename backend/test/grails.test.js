@@ -55,8 +55,34 @@ test('picking anchors: latest wins; wash, excluded, bundle-order and sub-2x sale
     row({ event_unix: 600, price_native: 20, token_id: 9 }),                      // not a grail
   ];
   const { anchors, skipped } = pickGrailAnchors(rows, groupOf, ownPriceSales);
-  assert.strictEqual(anchors.Lith0.tokenId, 2);
-  assert.strictEqual(anchors.Lith0.price, 7);
-  assert.strictEqual(anchors.Lith0.floorIndex, 0.2);
+  assert.deepStrictEqual(anchors.Lith0.sales.map((s) => [s.tokenId, s.price]), [[2, 7], [1, 5]], 'newest first');
+  assert.strictEqual(anchors.Lith0.sales[0].floorIndex, 0.2);
   assert.deepStrictEqual(skipped.map((s) => s.why), ['under 2x the floor']);
+});
+
+test('the last 3 sales set the value, averaged; a 4th older one is dropped', () => {
+  const row = (o) => ({ token_id: 1, event_ts: '2026-01-01T00:00:00Z', side: 'BID', floor_at_sale: 0.2, mode: 'Terrain',
+    zone: 'Holo', is_wash: 0, is_bundle: 0, tx_hash: `0x${o.event_unix}`, seller: '0xa', ...o });
+  const rows = [100, 200, 300, 400].map((t, i) => row({ event_unix: t, price_native: [99, 6, 9, 12][i] }));
+  const { anchors } = pickGrailAnchors(rows, () => 'Lith0', ownPriceSales);
+  assert.deepStrictEqual(anchors.Lith0.sales.map((s) => s.price), [12, 9, 6]);
+  const v = grailValue(anchors.Lith0, base, 0.2, 1.18);
+  near(v.off, 9, 'the average of 12, 9 and 6 at an unchanged floor');
+  assert.strictEqual(v.each.length, 3);
+  const mixed = grailValue({ group: 'Lith0', sales: [
+    { price: 10, side: 'BID', floorIndex: 0.2, zone: 'x', mode: 'Terrain' },
+    { price: 10, side: 'BID', floorIndex: 0.1, zone: 'x', mode: 'Terrain' },
+  ] }, base, 0.2, 1.18);
+  near(mixed.off, (10 + 10 * (0.9 + 0.1 * 2)) / 2, 'each sale moves with the floor since its own date');
+});
+
+test('a parcel the buyer gave as well is added to the price paid', () => {
+  const rows = [{ token_id: 1955, event_unix: 100, event_ts: '2026-06-12T22:47:47Z', price_native: 11, side: 'ASK',
+    floor_at_sale: 0.27548, mode: 'Origin Terraform', zone: 'Alto', is_wash: 0, is_bundle: 0, tx_hash: '0xE163', seller: '0xa' }];
+  const extras = { '0xe163': { forToken: 1955, tokenId: 2451, value: 1.086, note: 'biome 0 Blossom' } };
+  const { anchors } = pickGrailAnchors(rows, () => 'Godmode', ownPriceSales, extras);
+  const s = anchors.Godmode.sales[0];
+  near(s.price, 12.086); assert.strictEqual(s.paid, 11); assert.strictEqual(s.extra.tokenId, 2451);
+  const other = pickGrailAnchors(rows, () => 'Godmode', ownPriceSales, { '0xe163': { ...extras['0xe163'], forToken: 7 } });
+  assert.strictEqual(other.anchors.Godmode.sales[0].price, 11, 'only for the parcel it was given for');
 });

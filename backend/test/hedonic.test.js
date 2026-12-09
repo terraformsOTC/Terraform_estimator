@@ -51,7 +51,7 @@ test('a Daydream parcel does not carry its full biome premium', () => {
   assert.strictEqual(table['46'], 1, 'the reference biome carries no discount');
 });
 
-test('the ultra-rare types are valued from their own latest sale (grails.js)', () => {
+test('the ultra-rare types are valued from their own last 3 sales (grails.js)', () => {
   const anchors = require('../src/grail-anchors.json').groups;
   const { grailGroupOf, grailValue } = require('../src/grails');
   let n = 0;

@@ -15,8 +15,8 @@ export const parcelImage = (tokenId) => `/img/${tokenId}`;
 // pays). The gap between them is one fitted coefficient, so the range is always
 // the same relative width; it is one quantity with a width, not two competing
 // estimates. The ultra-rare types (seeds, Godmode, Lith0, Plague, levels 1 and 20)
-// are valued from their own latest sale (tier 'grail', since 2026-12-08), and the
-// line under the figure names it. Tier-2 is the older fallback for a type with no
+// are valued from the average of their own last 3 sales (tier 'grail', since
+// 2026-12-08; 3 sales since 12-09), and the line under the figure names them. Tier-2 is the older fallback for a type with no
 // usable sale: one number, rendered as one.
 const GRAIL_NAMES = { Seed: 'X/Y-Seed', 'Level 1/20': 'level 1/20' };
 const saleDate = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', {
@@ -52,11 +52,20 @@ export function HedonicEstimate({ pricingV2, fallback, floor, ethUsd, listing })
             : ''}
         </p>
       )}
-      {pricingV2?.grail?.sale && (
+      {pricingV2?.grail?.sales?.length > 0 && (
         <p className="text-xs opacity-55 mt-1">
-          from the latest {GRAIL_NAMES[pricingV2.grail.group] ?? pricingV2.grail.group} sale:{' '}
-          <a href={`/?token=${pricingV2.grail.sale.tokenId}`}>#{pricingV2.grail.sale.tokenId}</a>,{' '}
-          {pricingV2.grail.sale.price} ETH, {saleDate(pricingV2.grail.sale.date)}
+          from the last {pricingV2.grail.sales.length > 1 ? `${pricingV2.grail.sales.length} ` : ''}
+          {GRAIL_NAMES[pricingV2.grail.group] ?? pricingV2.grail.group}{' '}
+          {pricingV2.grail.sales.length > 1 ? 'sales' : 'sale'}:{' '}
+          {pricingV2.grail.sales.map((s, i) => (
+            <span key={`${s.tokenId}-${s.date}`}>
+              {i > 0 && '; '}
+              <a href={`/?token=${s.tokenId}`}>#{s.tokenId}</a>,{' '}
+              {s.extra
+                ? <>{s.paid} ETH + <a href={`/?token=${s.extra.tokenId}`}>#{s.extra.tokenId}</a></>
+                : `${s.price} ETH`}, {saleDate(s.date)}
+            </span>
+          ))}
         </p>
       )}
       {collapsed && pricingV2?.tierReason && (
