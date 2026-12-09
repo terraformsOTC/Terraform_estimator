@@ -105,11 +105,12 @@ function canFill(funds, maker, price) {
  * @param offers raw offers from /offers/collection/terraforms/all
  * @param funds  Map maker -> { weth, allowance } in WETH
  * @param now    unix seconds
- * @returns { byToken: Map<id, offer[] best first>, counts }
+ * @returns { byToken: Map<id, offer[] best first>, counts, used: [{ price, maker, scope, expires, tokens }] }
  */
 function buildOfferIndex(offers, funds, now) {
   const byToken = new Map();
   const counts = { offers: 0, used: 0, unfunded: 0, expired: 0, skipped: 0 };
+  const used = []; // every offer that counts, with all its parcels (saleBids.js records these)
   for (const raw of offers || []) {
     counts.offers++;
     const o = normaliseOffer(raw);
@@ -117,6 +118,7 @@ function buildOfferIndex(offers, funds, now) {
     if (o.expires && o.expires <= now) { counts.expired++; continue; }
     if (!canFill(funds, o.maker, o.price)) { counts.unfunded++; continue; }
     counts.used++;
+    used.push({ price: o.price, maker: o.maker, scope: o.scope, expires: o.expires, tokens: o.tokens });
     const entry = { price: o.price, maker: o.maker, scope: o.scope, expires: o.expires };
     if (o.traits) entry.traits = o.traits;
     for (const id of o.tokens) {
@@ -127,7 +129,7 @@ function buildOfferIndex(offers, funds, now) {
       if (list.length > KEEP_PER_TOKEN) list.length = KEEP_PER_TOKEN;
     }
   }
-  return { byToken, counts };
+  return { byToken, counts, used };
 }
 
 // Best offer on one parcel that is still live and isn't the owner's own.
