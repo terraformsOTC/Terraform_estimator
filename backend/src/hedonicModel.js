@@ -86,7 +86,9 @@ const MIRROR_LEVELS = {
 // 2.4.0 (2026-12-08, James): the ultra-rare types (seeds, Godmode, Lith0, Plague,
 // levels 1 and 20) are valued from their own latest sale in ETH, 90% pinned to it,
 // instead of as floor multiples (grails.js); levels 2 and 19 share one premium.
-const HEDONIC_MODEL_VERSION = '2.4.0';
+// 2.4.1 (2026-12-09, James): the average of their last 3 sales instead of the
+// latest alone; a parcel the buyer gave as well counts toward the price (#1955).
+const HEDONIC_MODEL_VERSION = '2.4.1';
 
 // Tier-2: too few sales to fit. As in v1 the type sets the value — the parcel's
 // other traits don't stack on it. Lith0, Plague and Godmode are one floor
@@ -261,16 +263,21 @@ function estimateHedonic(traits, floor, opts = {}) {
 
   const round = (x) => Math.round(x * 1000) / 1000;
 
-  // The ultra-rare types: their own latest sale in ETH, 90% pinned (grails.js).
+  // The ultra-rare types: the average of their own last 3 sales in ETH, each 90%
+  // pinned (grails.js).
   const grailGroup = grailGroupOf(traits);
   const anchor = grailGroup && GRAIL_ANCHORS[grailGroup];
   if (anchor) {
     const v = grailValue(anchor, traits, effectiveFloor, ASK_PREMIUM);
-    const sale = `latest ${grailGroup} sale #${anchor.tokenId}, ${anchor.price} ETH `
-      + `(${anchor.side === 'BID' ? 'accepted offer' : 'taken listing'}), ${anchor.date}`;
-    const parts = [{ label: sale, multiple: Number(v.bidAtSale.toFixed(4)) }];
-    if (v.relative !== 1) parts.push({ label: 'zone tier / mode vs the parcel that sold', multiple: Number(v.relative.toFixed(4)) });
-    parts.push({ label: `floor since (${GRAIL_FLOOR_SHARE * 100}% of its move)`, multiple: Number(v.floorTerm.toFixed(4)) });
+    const sales = anchor.sales || [anchor];
+    const describe = (s) => `#${s.tokenId} ${s.extra ? `${s.paid} ETH + #${s.extra.tokenId} (~${s.extra.value})` : `${s.price} ETH`} `
+      + `(${s.side === 'BID' ? 'accepted offer' : 'taken listing'}), ${s.date}`;
+    const moved = `each moved by ${GRAIL_FLOOR_SHARE * 100}% of the floor's move since`
+      + (grailGroup === 'Seed' ? ' and to this parcel\'s zone tier / mode' : '');
+    const parts = [{
+      label: `average of the last ${sales.length} ${grailGroup} sales, ${moved}: ${sales.map(describe).join('; ')}`,
+      multiple: Number(v.off.toFixed(4)),
+    }];
     return {
       off: round(v.off),
       on: round(v.on),
@@ -280,7 +287,10 @@ function estimateHedonic(traits, floor, opts = {}) {
       tierReason: grailGroup,
       grail: {
         group: grailGroup,
-        sale: { tokenId: anchor.tokenId, price: anchor.price, side: anchor.side, date: anchor.date },
+        sales: sales.map((s) => ({
+          tokenId: s.tokenId, price: s.price, side: s.side, date: s.date,
+          ...(s.extra ? { paid: s.paid, extra: { tokenId: s.extra.tokenId, value: s.extra.value } } : {}),
+        })),
         floorShare: GRAIL_FLOOR_SHARE,
       },
       floor,

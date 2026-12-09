@@ -1,4 +1,9 @@
-// The ultra-rare parcel types, valued from their own latest sale in ETH.
+// The ultra-rare parcel types, valued from their own last 3 sales in ETH.
+//
+// James, 2026-12-09: "Yes last 3 sales for rare type pricing is better." Tested out
+// of sample on 15 rare sales over 3 years, each from the sales before it, the latest
+// sale alone missed by a median 30% and the average of the last 3 by 21%. Each of the
+// 3 sales is moved as below, and the value is their average.
 //
 // James, 2026-12-08: "For these ultra rare parcel types, the latest sale is the
 // only thing that really matters. We should pin 90% of the value to the latest
@@ -7,8 +12,8 @@
 // halved with it, while their buyers kept paying in ETH: #8057, an X-Seed the site
 // read at 3.04, sold for 4.0 WETH that day ("a bargain").
 //
-// So the value is the latest sale's price, moved by only a tenth of the floor's
-// change since: value = sale x (0.9 + 0.1 x floor now / floor then). Both floors are
+// So each sale's price is moved by only a tenth of the floor's change since:
+// sale x (0.9 + 0.1 x floor now / floor then). Both floors are
 // on the floor-index basis the fit uses (the live floor x floor_calibration).
 //
 // The groups, and how a parcel in one relates to the parcel that last sold:
@@ -38,6 +43,9 @@ const MIN_FLOOR_MULTIPLE = 2;
 
 const GROUPS = ['Godmode', 'Plague', 'Lith0', 'Seed', 'Level 1/20'];
 
+// How many of a group's latest qualifying sales set its value.
+const SALES_PER_GROUP = 3;
+
 // First match wins: a Y-Seed on level 2 is a seed, the Godmodes are X-Seeds too.
 function grailGroupOf(traits) {
   if (!traits) return null;
@@ -59,42 +67,58 @@ function relativeFactor(group, traits) {
   return v1.specialMultiple;
 }
 
-/**
- * The estimate for a parcel in a group, from the group's anchor sale.
- * @param anchor        { group, tokenId, price, side: 'BID'|'ASK', floorIndex, zone, mode, date }
- * @param traits        the parcel's traits
- * @param effectiveFloor the floor now, on the floor-index basis
- * @param askPremium    the model's ask / bid ratio
- * @returns { off, on, bidAtSale, relative, floorTerm }
- */
-function grailValue(anchor, traits, effectiveFloor, askPremium) {
+// What one sale says this parcel is worth today (bid side).
+function saleValue(sale, group, traits, effectiveFloor, askPremium) {
   // A taken listing is the ask side, an accepted offer the bid side; the other
   // end of the range is the model's usual spread.
-  const bidAtSale = anchor.side === 'ASK' ? anchor.price / askPremium : anchor.price;
-  const relative = relativeFactor(anchor.group, traits)
-    / relativeFactor(anchor.group, { zone: anchor.zone, mode: anchor.mode, level: anchor.level });
-  const floorTerm = (1 - FLOOR_SHARE) + FLOOR_SHARE * (effectiveFloor / anchor.floorIndex);
-  const off = bidAtSale * relative * floorTerm;
-  return { off, on: off * askPremium, bidAtSale, relative, floorTerm };
+  const bidAtSale = sale.side === 'ASK' ? sale.price / askPremium : sale.price;
+  const relative = relativeFactor(group, traits)
+    / relativeFactor(group, { zone: sale.zone, mode: sale.mode, level: sale.level });
+  const floorTerm = (1 - FLOOR_SHARE) + FLOOR_SHARE * (effectiveFloor / sale.floorIndex);
+  return { off: bidAtSale * relative * floorTerm, bidAtSale, relative, floorTerm };
 }
 
 /**
- * The latest qualifying sale of each group. Pure, for the nightly builder and tests.
+ * The estimate for a parcel in a group: the average of what each of the group's
+ * last sales says it is worth today.
+ * @param anchor        { group, sales: [{ tokenId, price, side: 'BID'|'ASK', floorIndex, zone, mode, date }] },
+ *                      or one sale with its group (the shape before 2026-12-09)
+ * @param traits        the parcel's traits
+ * @param effectiveFloor the floor now, on the floor-index basis
+ * @param askPremium    the model's ask / bid ratio
+ * @returns { off, on, each: [per-sale { off, bidAtSale, relative, floorTerm }] }
+ */
+function grailValue(anchor, traits, effectiveFloor, askPremium) {
+  const sales = anchor.sales || [anchor];
+  const each = sales.map((s) => saleValue(s, anchor.group, traits, effectiveFloor, askPremium));
+  const off = each.reduce((sum, v) => sum + v.off, 0) / each.length;
+  return { off, on: off * askPremium, each };
+}
+
+/**
+ * The last SALES_PER_GROUP qualifying sales of each group, newest first. Pure, for
+ * the nightly builder and tests.
  * @param rows     v_model_sales rows: { token_id, event_unix, event_ts, price_native,
  *                 side, floor_at_sale, mode, zone, is_wash, is_bundle, tx_hash, seller }
  * @param groupOf  tokenId -> group name or null
  * @param ownPrice (rows, floorOf) -> the rows bought at their own price, excluded
  *                 sales removed (own-price.js ownPriceSales)
- * @returns { anchors: {group: anchor}, skipped: [{group, tokenId, date, price, why}] }
+ * @param extras   { [tx hash, lower case]: { forToken, tokenId, value, note } }: a parcel
+ *                 the buyer gave as well (tokenId), valued in ETH and added to the
+ *                 price paid for forToken
+ * @returns { anchors: {group: { group, sales }}, skipped: [{group, tokenId, date, price, why}] }
  */
-function pickGrailAnchors(rows, groupOf, ownPrice) {
+function pickGrailAnchors(rows, groupOf, ownPrice, extras = {}) {
   const usable = ownPrice(rows.filter((r) => !r.is_wash), (r) => r.floor_at_sale);
-  const anchors = {};
+  const found = {};
   const skipped = [];
   for (const r of usable) {
     const group = groupOf(Number(r.token_id));
     if (!group) continue;
-    const price = Number(r.price_native);
+    const extra = extras[String(r.tx_hash).toLowerCase()];
+    const withExtra = extra && Number(extra.forToken) === Number(r.token_id) ? extra : null;
+    const paid = Number(r.price_native);
+    const price = paid + (withExtra ? Number(withExtra.value) : 0);
     const floor = Number(r.floor_at_sale);
     const date = String(r.event_ts).slice(0, 10);
     if (!(price > 0) || !(floor > 0) || (r.side !== 'BID' && r.side !== 'ASK')) {
@@ -105,10 +129,7 @@ function pickGrailAnchors(rows, groupOf, ownPrice) {
       skipped.push({ group, tokenId: Number(r.token_id), date, price, why: `under ${MIN_FLOOR_MULTIPLE}x the floor` });
       continue;
     }
-    const cur = anchors[group];
-    if (cur && (cur.ts > r.event_unix || (cur.ts === r.event_unix && cur.price >= price))) continue;
-    anchors[group] = {
-      group,
+    (found[group] ||= []).push({
       tokenId: Number(r.token_id),
       date,
       ts: Number(r.event_unix),
@@ -118,7 +139,13 @@ function pickGrailAnchors(rows, groupOf, ownPrice) {
       zone: r.zone,
       mode: r.mode,
       tx: r.tx_hash,
-    };
+      ...(withExtra ? { paid, extra: { tokenId: withExtra.tokenId, value: Number(withExtra.value), note: withExtra.note } } : {}),
+    });
+  }
+  const anchors = {};
+  for (const [group, list] of Object.entries(found)) {
+    list.sort((a, b) => b.ts - a.ts || b.price - a.price);
+    anchors[group] = { group, sales: list.slice(0, SALES_PER_GROUP) };
   }
   return { anchors, skipped };
 }
@@ -126,6 +153,7 @@ function pickGrailAnchors(rows, groupOf, ownPrice) {
 module.exports = {
   FLOOR_SHARE,
   MIN_FLOOR_MULTIPLE,
+  SALES_PER_GROUP,
   GROUPS,
   grailGroupOf,
   relativeFactor,
