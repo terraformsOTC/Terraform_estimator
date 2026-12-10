@@ -20,15 +20,18 @@ import { API_URL } from '@/components/shared';
 // Allowlist, not a catch-all `[...path]`: this route is public and unauthenticated,
 // so it forwards exactly these read-only endpoints and nothing else. Adding one is
 // a deliberate edit.
-const EDGE_CACHE = 'public, max-age=60, s-maxage=60, stale-while-revalidate=1800';
+// Listings refresh every 5 min on the backend (LISTINGS_CACHE_CONTROL); keep edge
+// SWR aligned at 300s rather than holding stale prices for 30 min.
+const LISTINGS_EDGE_CACHE = 'public, max-age=60, s-maxage=60, stale-while-revalidate=300';
+const SALES_EDGE_CACHE = 'public, max-age=60, s-maxage=60, stale-while-revalidate=1800';
 
-// `cache: false` means always no-store. /health reports how old the model is —
+// `cacheControl: null` means always no-store. /health reports how old the model is —
 // a cached answer would be the one thing that page must never give.
 const FEEDS = {
-  listings: { path: '/listings', cache: true },
-  'listings-slim': { path: '/listings-slim', cache: true },
-  sales: { path: '/sales', cache: true },
-  health: { path: '/health', cache: false },
+  listings: { path: '/listings', cacheControl: LISTINGS_EDGE_CACHE },
+  'listings-slim': { path: '/listings-slim', cacheControl: LISTINGS_EDGE_CACHE },
+  sales: { path: '/sales', cacheControl: SALES_EDGE_CACHE },
+  health: { path: '/health', cacheControl: null },
 };
 
 export async function GET(request, { params }) {
@@ -63,14 +66,14 @@ export async function GET(request, { params }) {
 
   const body = await upstream.text();
   // A 503 from the backend means its own cache is cold or in failure backoff.
-  // Never let that get pinned at the edge for half an hour.
-  const cacheable = spec.cache && upstream.ok && !forced;
+  // Never let that get pinned at the edge.
+  const cacheControl = spec.cacheControl && upstream.ok && !forced ? spec.cacheControl : 'no-store';
 
   return new Response(body, {
     status: upstream.status,
     headers: {
       'Content-Type': 'application/json',
-      'Cache-Control': cacheable ? EDGE_CACHE : 'no-store',
+      'Cache-Control': cacheControl,
     },
   });
 }

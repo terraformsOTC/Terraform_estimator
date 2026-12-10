@@ -74,9 +74,22 @@ function handoffHandler({ store, token, asOfBlock = () => null, instance = null,
         'X-Handoff-Count': String(entries.length),
         ...(instance ? { 'X-Handoff-Instance': instance } : {}),
       });
-      const write = async (buf) => {
-        if (!res.write(buf)) await new Promise((r) => res.once('drain', r));
-      };
+      const write = (buf) => new Promise((resolve, reject) => {
+        if (aborted || res.destroyed) return resolve();
+        if (res.write(buf)) return resolve();
+        const done = (err) => {
+          res.off('drain', onDrain);
+          res.off('close', onClose);
+          res.off('error', onError);
+          if (err) reject(err); else resolve();
+        };
+        const onDrain = () => done();
+        const onClose = () => { aborted = true; done(); };
+        const onError = (err) => { aborted = true; done(err); };
+        res.once('drain', onDrain);
+        res.once('close', onClose);
+        res.once('error', onError);
+      });
       await write(Buffer.concat([MAGIC, u32(header.length), header]));
       let sent = 0;
       for (const [id, doc] of entries) {

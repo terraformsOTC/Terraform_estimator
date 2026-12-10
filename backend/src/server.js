@@ -156,10 +156,11 @@ function getProvider() {
 const RPC_TIMEOUT_MS = 15_000; // 15s timeout for contract calls
 
 function withTimeout(promise, ms = RPC_TIMEOUT_MS) {
-  return Promise.race([
-    promise,
-    new Promise((_, reject) => setTimeout(() => reject(new Error('RPC call timed out')), ms)),
-  ]);
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => reject(new Error('RPC call timed out')), ms);
+  });
+  return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
 }
 
 // ─── PARCEL STORE ─────────────────────────────────────────────────────────────
@@ -282,22 +283,11 @@ async function fetchTopCollectionOffer() {
   if (!res.ok) throw new Error(`OpenSea offers ${res.status}`);
   const { offers = [] } = await res.json();
 
-  let best = 0;
-  for (const o of offers) {
-    if (o.status !== 'ACTIVE') continue;
-    if (o.price?.currency !== 'WETH') continue;
-    const c = o.criteria || {};
-    if (c.traits || c.numeric_traits) continue;                       // trait-scoped
-    if (c.encoded_token_ids && c.encoded_token_ids !== '*') continue;  // token-scoped
-    // itemType 4 is the ERC-721 criteria item; its startAmount is how many
-    // parcels the offer wants, which is what the WETH total is spread across.
-    const nft = o.protocol_data?.parameters?.consideration?.find(x => x.itemType === 4);
-    const qty = nft ? Number(nft.startAmount) : 1;
-    if (!(qty > 0)) continue;
-    const perItem = (Number(o.price.value) / 1e18) / qty;
-    if (Number.isFinite(perItem)) best = Math.max(best, perItem);
-  }
-  return best > 0 ? best : null;
+  const now = Math.floor(Date.now() / 1000);
+  const makers = parcelOffers.collectionMakersOf(offers, now);
+  if (makers.length === 0) return null;
+  const funds = await fetchMakerFunds(makers);
+  return parcelOffers.bestCollectionOffer(offers, funds, now);
 }
 
 // Synchronous read of the last known bid, refreshing in the background when stale.
@@ -704,17 +694,8 @@ async function fetchOpenSeaListings(maxPages = Infinity) {
     const data = await res.json();
 
     for (const listing of data.listings || []) {
-      const offer = listing.protocol_data?.parameters?.offer?.[0];
-      const tokenId = offer ? parseInt(offer.identifierOrCriteria, 10) : null;
-      const priceVal = listing.price?.current?.value;
-      const decimals = listing.price?.current?.decimals ?? 18;
-      // Only minted parcels (1–9911); skip bundles and non-ETH listings
-      if (!tokenId || !priceVal || tokenId < 1 || tokenId > 9911) continue;
-      const listedPrice = Number(priceVal) / Math.pow(10, decimals);
-      const listedAt = parseInt(listing.protocol_data?.parameters?.startTime, 10) || null;
-      // Seaport offerer = the wallet that listed the parcel (the current owner).
-      const owner = listing.protocol_data?.parameters?.offerer || null;
-      listings.push({ tokenId, listedPrice, listedAt, owner });
+      const parsed = parcelOffers.parseOpenSeaListing(listing);
+      if (parsed) listings.push(parsed);
     }
 
     next = data.next;
@@ -1551,6 +1532,10 @@ const OWNER_TTL_MS = 30 * 60 * 1000;
 const ownerCache = new Map();   // tokenId -> { address, at }
 
 async function getOwner(tokenId) {
+  if (ownerIndex.ready()) {
+    const indexed = ownerIndex.ownerOf(tokenId);
+    if (indexed) return ethers.getAddress(indexed);
+  }
   const hit = ownerCache.get(tokenId);
   if (hit && Date.now() - hit.at < OWNER_TTL_MS) return hit.address;
   try {

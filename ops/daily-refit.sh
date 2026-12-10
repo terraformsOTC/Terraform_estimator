@@ -43,6 +43,21 @@ SALES="$REPO/sales database"
 ENV_FILE="$REPO/backend/.env"
 LOG_DIR="$REPO/ops/logs"
 LOCK_DIR="/tmp/terraforms-daily-refit.lock"
+FH_LOCK_DIR="/tmp/terraforms-floor-history.lock"
+FH_LOCK_HELD=0
+FH_LOCAL=""
+TOUCHED_ARTIFACTS=0
+REGEN_ARTIFACTS=(
+  backend/src/pricing-v2-coeffs.json
+  "sales database/v1-priors.json"
+  backend/src/sales-history.json
+  backend/src/floor-index.json
+  backend/src/minted-traits.json
+  backend/src/grail-anchors.json
+  backend/src/sale-bids.json
+  "sales database/order-totals.json"
+  frontend/public/data
+)
 
 mkdir -p "$LOG_DIR"
 exec > >(tee -a "$LOG_DIR/daily-refit.log") 2>&1
@@ -64,7 +79,46 @@ if ! mkdir "$LOCK_DIR" 2>/dev/null; then
   fi
 fi
 echo $$ > "$LOCK_DIR/pid"
-trap 'rm -rf "$LOCK_DIR"' EXIT
+
+cleanup() {
+  local rc=$?
+  # Self-healing rollback: if any step after mutating tracked pricing artifacts
+  # failed before commit, restore those regenerated artifacts (leaving
+  # floor-history.json intact) so tomorrow's scheduled run is not wedged on a
+  # dirty working tree.
+  if [ "$rc" -ne 0 ] && [ "$TOUCHED_ARTIFACTS" -eq 1 ]; then
+    echo "[refit] rolling back uncommitted pricing artifacts so the next scheduled run can proceed"
+    (
+      cd "$REPO"
+      git checkout -q -- "${REGEN_ARTIFACTS[@]}" 2>/dev/null || true
+      git clean -fdq -- frontend/public/data 2>/dev/null || true
+    )
+  fi
+  [ -n "$FH_LOCAL" ] && rm -f "$FH_LOCAL"
+  [ "$FH_LOCK_HELD" -eq 1 ] && rm -rf "$FH_LOCK_DIR"
+  rm -rf "$LOCK_DIR"
+}
+trap cleanup EXIT
+
+acquire_fh_lock() {
+  local waited=0
+  while ! mkdir "$FH_LOCK_DIR" 2>/dev/null; do
+    if [ -f "$FH_LOCK_DIR/pid" ] && ! kill -0 "$(cat "$FH_LOCK_DIR/pid")" 2>/dev/null; then
+      rm -rf "$FH_LOCK_DIR"
+      continue
+    fi
+    waited=$((waited + 1))
+    [ "$waited" -ge 60 ] && fail "timed out waiting for $FH_LOCK_DIR"
+    sleep 0.25
+  done
+  echo $$ > "$FH_LOCK_DIR/pid"
+  FH_LOCK_HELD=1
+}
+
+release_fh_lock() {
+  rm -rf "$FH_LOCK_DIR"
+  FH_LOCK_HELD=0
+}
 
 fail() { echo "[refit] FAILED: $*"; exit 1; }
 
@@ -81,7 +135,7 @@ cd "$REPO"
 # checking it made every scheduled run refuse. Its only writers are the sampler,
 # the pre-push hook and step 1 below, all append-only, so committing whatever it
 # holds is exactly what the next push would do anyway.
-if [ -n "$(git status --porcelain -- backend/src/pricing-v2-coeffs.json 'sales database/v1-priors.json' backend/src/sales-history.json backend/src/floor-index.json backend/src/minted-traits.json backend/src/grail-anchors.json backend/src/sale-bids.json 'sales database/order-totals.json' frontend/public/data)" ]; then
+if [ -n "$(git status --porcelain -- "${REGEN_ARTIFACTS[@]}")" ]; then
   fail "pricing artifacts already modified in the working tree — resolve by hand first"
 fi
 git rev-parse --abbrev-ref HEAD | grep -qx main || fail "not on main"
@@ -91,22 +145,36 @@ git rev-parse --abbrev-ref HEAD | grep -qx main || fail "not on main"
 # 2026-12-10 the push was rejected (non-fast-forward) after a model built with the
 # old grail-anchor builder. floor-history.json is dirty here almost always and is
 # appended to upstream by the pre-push hook, so it is set aside, the checkout
-# fast-forwarded, and the two copies merged (merge-floor-history.js). A real
-# divergence (a local commit not on origin) stops the refit.
+# fast-forwarded, and the two copies merged (merge-floor-history.js). Coordinated
+# with append-floor-history.js via $FH_LOCK_DIR so the hourly sampler can't race.
 FH=backend/src/floor-history.json
 FH_LOCAL="$(mktemp)"
+acquire_fh_lock
 cp "$FH" "$FH_LOCAL"
 git checkout -q -- "$FH"
-git fetch -q origin main || { cp "$FH_LOCAL" "$FH"; fail "fetch origin"; }
+if ! git fetch -q origin main; then
+  cp "$FH_LOCAL" "$FH"
+  release_fh_lock
+  fail "fetch origin"
+fi
 if ! git merge -q --ff-only origin/main; then
   cp "$FH_LOCAL" "$FH"
+  release_fh_lock
   fail "main has commits origin/main lacks: resolve by hand (git log origin/main..main)"
 fi
-node backend/scripts/merge-floor-history.js "$FH" "$FH_LOCAL" "$FH" || fail "floor history merge"
+if ! node backend/scripts/merge-floor-history.js "$FH" "$FH_LOCAL" "$FH"; then
+  cp "$FH_LOCAL" "$FH"
+  release_fh_lock
+  fail "floor history merge"
+fi
+release_fh_lock
 rm -f "$FH_LOCAL"
+FH_LOCAL=""
 
 echo "[refit] 1/7 sampling live floor"
 node --env-file="$ENV_FILE" backend/scripts/append-floor-history.js || fail "floor sample"
+
+TOUCHED_ARTIFACTS=1
 
 # Repair parcels whose traits changed on-chain since the last bake (a dream, a
 # terraform, an antenna switched): the public terraformexplorer indexer flags
@@ -201,8 +269,9 @@ node ops/verify-model.js || fail "verification (production keeps the previous co
 # collapsed) against the coefficients about to ship.
 (cd backend && npm test --silent >/dev/null 2>&1) || fail "backend tests (production keeps the previous coefficients)"
 
-ARTIFACTS=(backend/src/pricing-v2-coeffs.json backend/src/floor-history.json "sales database/v1-priors.json" backend/src/sales-history.json backend/src/floor-index.json backend/src/minted-traits.json backend/src/grail-anchors.json backend/src/sale-bids.json "sales database/order-totals.json" frontend/public/data)
+ARTIFACTS=(backend/src/floor-history.json "${REGEN_ARTIFACTS[@]}")
 if [ -z "$(git status --porcelain -- "${ARTIFACTS[@]}")" ]; then
+  TOUCHED_ARTIFACTS=0
   echo "[refit] no artifact changed — nothing to ship"
   exit 0
 fi
@@ -218,6 +287,7 @@ open-data release of it); minted-traits.json repaired for any parcel the
 indexer cross-check found changed on-chain.
 
 Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
+TOUCHED_ARTIFACTS=0
 
 # The pre-push hook appends a floor sample and exits 1 asking for a re-push; the
 # sample it wants is already in this commit, so the second push is the real one.

@@ -155,6 +155,86 @@ function makersOf(offers) {
   return [...out];
 }
 
+// One OpenSea collection-wide offer → { price, maker, scope: 'collection', expires }
+// or null. Uses the same conduit, WETH, per-item and expiry rules as item/trait offers
+// so an unfunded, expired, or non-conduit collection bid cannot lift every estimate.
+function normaliseCollectionOffer(o) {
+  if (!o || o.status !== 'ACTIVE') return null;
+  if (o.price?.currency !== 'WETH') return null;
+  const c = o.criteria || {};
+  if (c.traits?.length || c.numeric_traits?.length) return null;
+  if (c.encoded_token_ids && c.encoded_token_ids !== '*') return null;
+
+  const p = o.protocol_data?.parameters;
+  if (!p) return null;
+  if ((p.conduitKey || '').toLowerCase() !== OPENSEA_CONDUIT_KEY) return null;
+  const offerToken = p.offer?.[0]?.token?.toLowerCase();
+  if (offerToken && offerToken !== WETH) return null;
+
+  const cons = p.consideration || [];
+  const nft = cons.find(x => x.itemType === 4 && (!x.token || x.token.toLowerCase() === TERRAFORMS));
+  const qty = Number(o.remaining_quantity) || (nft ? Number(nft.startAmount) : 1);
+  if (!(qty > 0)) return null;
+  const price = o.price_per_item?.value != null
+    ? wei(o.price_per_item.value)
+    : wei(o.price.value) / qty;
+  if (!(price > 0) || !Number.isFinite(price)) return null;
+
+  const maker = String(p.offerer || '').toLowerCase();
+  if (!maker) return null;
+  const expires = Number(p.endTime) || 0;
+  return { price, maker, scope: 'collection', expires };
+}
+
+function collectionMakersOf(offers, now = 0) {
+  const out = new Set();
+  for (const raw of offers || []) {
+    const o = normaliseCollectionOffer(raw);
+    if (!o) continue;
+    if (now && o.expires && o.expires <= now) continue;
+    out.add(o.maker);
+  }
+  return [...out];
+}
+
+// Best fillable collection-wide WETH offer (when `funds` is provided, checks WETH
+// balance and conduit allowance just like item/trait offers).
+function bestCollectionOffer(offers, funds, now = 0) {
+  let best = 0;
+  for (const raw of offers || []) {
+    const o = normaliseCollectionOffer(raw);
+    if (!o) continue;
+    if (now && o.expires && o.expires <= now) continue;
+    if (funds && !canFill(funds, o.maker, o.price)) continue;
+    if (o.price > best) best = o.price;
+  }
+  return best > 0 ? best : null;
+}
+
+// One OpenSea listing → { tokenId, listedPrice, listedAt, owner } or null.
+// Only single-parcel minted Terraforms (1–9911) priced in ETH or WETH; skips
+// multi-item bundles, other contracts, and stablecoin listings.
+function parseOpenSeaListing(listing) {
+  const offerArr = listing?.protocol_data?.parameters?.offer;
+  if (!Array.isArray(offerArr) || offerArr.length !== 1) return null;
+  const offer = offerArr[0];
+  if (offer.token && offer.token.toLowerCase() !== TERRAFORMS) return null;
+  const tokenId = Number(offer.identifierOrCriteria);
+  if (!Number.isInteger(tokenId) || tokenId < 1 || tokenId > MAX_TOKEN_ID) return null;
+
+  const currency = String(listing?.price?.current?.currency || '').toUpperCase();
+  if (currency !== 'ETH' && currency !== 'WETH') return null;
+  const priceVal = listing?.price?.current?.value;
+  if (priceVal == null) return null;
+  const decimals = listing.price.current.decimals ?? 18;
+  const listedPrice = Number(priceVal) / Math.pow(10, decimals);
+  if (!(listedPrice > 0) || !Number.isFinite(listedPrice)) return null;
+
+  const listedAt = parseInt(listing.protocol_data?.parameters?.startTime, 10) || null;
+  const owner = listing.protocol_data?.parameters?.offerer || null;
+  return { tokenId, listedPrice, listedAt, owner };
+}
+
 module.exports = {
   WETH,
   OPENSEA_CONDUIT,
@@ -164,4 +244,8 @@ module.exports = {
   buildOfferIndex,
   bestOfferFor,
   makersOf,
+  normaliseCollectionOffer,
+  collectionMakersOf,
+  bestCollectionOffer,
+  parseOpenSeaListing,
 };
