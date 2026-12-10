@@ -39,6 +39,11 @@
   "how": "seaport-default",
   "paid": null
  },
+ "0x436b423f51db86acc8ff96fdc35c8005e59aeb571a90ddd5ea9a0043fe812812": {
+  "convention": "item",
+  "how": "token",
+  "paid": 1.3
+ },
  "0x4da7384c6985e5e7ea81ca74be720c76dcfe915f249b1f5ef03ad64874abfbe4": {
   "convention": "item",
   "how": "eth-value",
