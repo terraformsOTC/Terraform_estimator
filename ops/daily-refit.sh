@@ -86,6 +86,25 @@ if [ -n "$(git status --porcelain -- backend/src/pricing-v2-coeffs.json 'sales d
 fi
 git rev-parse --abbrev-ref HEAD | grep -qx main || fail "not on main"
 
+# Catch up with origin/main first. Pushes from a worktree move origin/main without
+# moving this checkout, and a refit built on stale code can't be pushed: on
+# 2026-12-10 the push was rejected (non-fast-forward) after a model built with the
+# old grail-anchor builder. floor-history.json is dirty here almost always and is
+# appended to upstream by the pre-push hook, so it is set aside, the checkout
+# fast-forwarded, and the two copies merged (merge-floor-history.js). A real
+# divergence (a local commit not on origin) stops the refit.
+FH=backend/src/floor-history.json
+FH_LOCAL="$(mktemp)"
+cp "$FH" "$FH_LOCAL"
+git checkout -q -- "$FH"
+git fetch -q origin main || { cp "$FH_LOCAL" "$FH"; fail "fetch origin"; }
+if ! git merge -q --ff-only origin/main; then
+  cp "$FH_LOCAL" "$FH"
+  fail "main has commits origin/main lacks: resolve by hand (git log origin/main..main)"
+fi
+node backend/scripts/merge-floor-history.js "$FH" "$FH_LOCAL" "$FH" || fail "floor history merge"
+rm -f "$FH_LOCAL"
+
 echo "[refit] 1/7 sampling live floor"
 node --env-file="$ENV_FILE" backend/scripts/append-floor-history.js || fail "floor sample"
 
