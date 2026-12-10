@@ -26,12 +26,14 @@
 //   node build_dream_history.js --full     # rescan from deployment
 
 const path = require('path');
-const Database = require('better-sqlite3');
 
 const HERE = __dirname;
 const DB_PATH = path.join(HERE, process.env.DB_PATH || 'terraforms_sales.db');
 const SNAPSHOT = path.join(HERE, '..', 'backend', 'src', 'minted-traits.json');
-const RPC = process.env.DREAM_RPC_URL || 'https://eth.api.pocket.network';
+const RPCS = (process.env.DREAM_RPC_URLS || process.env.DREAM_RPC_URL || 'https://eth.api.pocket.network,https://eth.drpc.org')
+  .split(',')
+  .map((u) => u.trim())
+  .filter(Boolean);
 const TERRAFORMS = '0x4E1f41613c9084FdB9E34E11fAE9412427480e56';
 const DEPLOY_BLOCK = 13823015;
 const TOPICS = {
@@ -46,22 +48,58 @@ const RECENT_S = 2 * 86400;        // a Terrain parcel may have dreamed since th
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function rpc(body, attempt = 1) {
-  try {
-    const res = await fetch(RPC, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AbortSignal.timeout(30000) });
-    const json = await res.json();
-    if (!Array.isArray(json) && json.error) {
-      const err = new Error(json.error.message || JSON.stringify(json.error));
-      err.rpc = json.error;
-      throw err;
-    }
-    return json;
-  } catch (err) {
-    const tooWide = /range|limit|too many|exceed/i.test(err.message);
-    if (tooWide || attempt >= 5) throw err;
-    await sleep(1000 * attempt);
-    return rpc(body, attempt + 1);
+// Rate limits ("too many requests", HTTP 429) must back off and retry, NOT be
+// confused with getLogs block-range/result-count refusals (which skip retry and
+// halve the block span).
+function isRateLimitError(err) {
+  if (!err) return false;
+  if (err.status === 429 || err.rpc?.code === 429 || err.rpc?.code === -32005) return true;
+  return /too many requests|rate[- ]?limit|429|quota|throttl/i.test(err.message || '');
+}
+
+function isRangeTooWideError(err) {
+  if (!err || isRateLimitError(err)) return false;
+  return /block range|query returned more|more than \d+|max results|response size|range.*exceed|limit exceeded|too many (results|logs|blocks)/i.test(err.message || '');
+}
+
+async function rpcOnce(url, body) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!res.ok) {
+    const text = (await res.text().catch(() => '')).slice(0, 200);
+    const err = new Error(`HTTP ${res.status}${text ? `: ${text}` : ''}`);
+    err.status = res.status;
+    const ra = Number(res.headers.get('retry-after'));
+    if (Number.isFinite(ra) && ra > 0) err.retryAfterMs = Math.min(ra * 1000, 30000);
+    throw err;
   }
+  const json = await res.json();
+  if (!Array.isArray(json) && json.error) {
+    const err = new Error(json.error.message || JSON.stringify(json.error));
+    err.rpc = json.error;
+    throw err;
+  }
+  return json;
+}
+
+async function rpc(body, attempt = 1) {
+  let lastErr;
+  for (const url of RPCS) {
+    try {
+      return await rpcOnce(url, body);
+    } catch (err) {
+      lastErr = err;
+      if (isRangeTooWideError(err)) throw err;
+    }
+  }
+  if (attempt >= 6) throw lastErr;
+  const delay = lastErr?.retryAfterMs || (isRateLimitError(lastErr) ? Math.min(2000 * 2 ** (attempt - 1), 32000) : 1000 * attempt);
+  await sleep(delay);
+  return rpc(body, attempt + 1);
 }
 
 const call = async (method, params) => (await rpc({ jsonrpc: '2.0', id: 1, method, params })).result;
@@ -78,9 +116,9 @@ async function scan(from, to) {
     try {
       batch = await call('eth_getLogs', [{ address: TERRAFORMS, topics: [Object.keys(TOPICS)], fromBlock: hex(start), toBlock: hex(end) }]);
     } catch (err) {
-      // Pocket balances over backends with different caps: narrow on a refusal,
+      // Backends have different getLogs caps: narrow on a range/size refusal,
       // widen again after a run of answers.
-      if (/range|limit|too many|exceed/i.test(err.message) && span > MIN_SPAN) { span = Math.max(MIN_SPAN, span >> 1); streak = 0; continue; }
+      if (isRangeTooWideError(err) && span > MIN_SPAN) { span = Math.max(MIN_SPAN, span >> 1); streak = 0; continue; }
       throw err;
     }
     if (!Array.isArray(batch)) throw new Error(`getLogs ${start}-${end}: no result`);
@@ -112,6 +150,7 @@ async function timestamps(blocks) {
 }
 
 async function main() {
+  const Database = require('better-sqlite3');
   const full = process.argv.includes('--full');
   const db = new Database(DB_PATH);
   db.exec(`
@@ -181,7 +220,11 @@ async function main() {
   })();
   const total = db.prepare('SELECT count(*) n FROM parcel_dreams').get().n;
   console.log(`[dreams] blocks ${from}-${to}: ${logs.length} events, ${added} parcels newly dreamed; ${total} in all `
-    + `(${((Date.now() - t0) / 1000).toFixed(0)}s, ${RPC.replace(/^https?:\/\//, '')})`);
+    + `(${((Date.now() - t0) / 1000).toFixed(0)}s, ${RPCS.map((u) => u.replace(/^https?:\/\//, '')).join(', ')})`);
 }
 
-main().catch((err) => { console.error(`[dreams] failed: ${err.message}`); process.exit(1); });
+if (require.main === module) {
+  main().catch((err) => { console.error(`[dreams] failed: ${err.message}`); process.exit(1); });
+}
+
+module.exports = { isRateLimitError, isRangeTooWideError };

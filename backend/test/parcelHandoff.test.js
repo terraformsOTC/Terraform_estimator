@@ -231,3 +231,42 @@ test('event poller resumes after the handed-over block, and reports where it is'
   assert.deepStrictEqual(calls2, []);
   assert.strictEqual(p2.lastBlock(), 26_578_010);
 });
+
+test('aborted receiver under backpressure releases the busy lock for subsequent handoffs', async () => {
+  const { EventEmitter } = require('events');
+  const store = storeWith(20);
+  const handler = handoffHandler({ store, token: TOKEN, log: quiet });
+
+  // Fake response that signals backpressure on the second write and then closes.
+  const mkRes = () => {
+    const res = new EventEmitter();
+    res.writableFinished = false;
+    res.destroyed = false;
+    res.statusCode = 200;
+    res.writes = 0;
+    res.status = (c) => { res.statusCode = c; return res; };
+    res.set = () => res;
+    res.json = (b) => { res.body = b; return res; };
+    res.write = () => { res.writes++; return res.writes < 2; }; // false on 2nd write -> waits for drain/close
+    res.end = () => { res.writableFinished = true; };
+    res.destroy = () => { res.destroyed = true; };
+    return res;
+  };
+  const req = { get: (h) => (h.toLowerCase() === 'authorization' ? `Bearer ${TOKEN}` : undefined) };
+
+  const res1 = mkRes();
+  const p1 = handler(req, res1);
+  // While stalled waiting on drain, emit close (simulating receiver timeout/abort).
+  await new Promise((r) => setImmediate(r));
+  res1.emit('close');
+  await p1;
+
+  // Next handoff must NOT be stuck on HTTP 429.
+  const { srv, url } = await serve(handler);
+  try {
+    const dst = storeWith(0);
+    const r = await receiveHandoff({ store: dst, url, token: TOKEN, log: quiet });
+    assert.strictEqual(r.ok, true, r.reason);
+    assert.strictEqual(r.count, 20);
+  } finally { srv.close(); }
+});
