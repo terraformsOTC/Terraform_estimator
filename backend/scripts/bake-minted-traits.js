@@ -80,7 +80,7 @@ async function main() {
     ? `[bake] --force: re-fetching all ${todo.length} tokens`
     : `[bake] ${todo.length} tokens remaining to fetch`);
   if (todo.length === 0) {
-    console.log('[bake] Nothing to do.');
+    console.log('[bake] Nothing to do: every parcel has a record. Records go stale when a parcel is dreamt, terraformed or its antenna switched; `npm run bake-traits -- --force` re-reads them all.');
     return;
   }
 
