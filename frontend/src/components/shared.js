@@ -39,7 +39,7 @@ export function HedonicEstimate({ pricingV2, fallback, floor, ethUsd, listing })
       </div>
       {floor != null && (
         <p className="text-xs opacity-55 mt-1">
-          floor: {floor} ETH{ethUsd ? ` / $${Math.round(floor * ethUsd).toLocaleString()}` : ''}
+          floor: {floor} ETH{ethUsd ? ` / $${Math.round(floor * ethUsd).toLocaleString('en-US')}` : ''}
         </p>
       )}
       {/* When a WETH offer sets the figure rather than the model (James's rule,
@@ -365,7 +365,7 @@ export function MysteryRow({ value, outlier }) {
     <div className="flex justify-between items-center border-b pb-2 mb-2" style={{ borderColor: 'rgba(232,232,232,0.08)' }}>
       <span className="text-sm" style={{ opacity: accent ? 0.8 : 0.5 }}>???</span>
       <div className="flex items-center gap-2">
-        <span className="text-sm" style={{ opacity: accent ? 1 : 0.5 }}>{value.toLocaleString()}</span>
+        <span className="text-sm" style={{ opacity: accent ? 1 : 0.5 }}>{value.toLocaleString('en-US')}</span>
         {accent && (
           <span className="text-xs px-1" style={{ color: accent, border: `1px solid ${accent}`, opacity: 0.85 }}>
             {isHigh ? 'high ???' : 'low ???'}

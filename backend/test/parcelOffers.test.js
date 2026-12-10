@@ -137,3 +137,23 @@ test('a sale is graded against the bid on its parcel when that is above the coll
   const withBid = make((sale) => (sale.txHash === '0x434d' ? { price: 0.9, scope: 'item' } : null));
   assert.strictEqual(withBid.estimate, 0.9);
 });
+
+// James's rule as an invariant (2026-12-08): "if model value higher than highest WETH
+// bid, model value; if WETH bid is higher than model value, state WETH bid value".
+// Each end of the range is max(model, bid), with nothing added on top.
+test('the value rule holds on every end of every range: max(model, bid), no spread on top', () => {
+  const rows = Object.values(snapshot);
+  const r3 = x => Math.round(x * 1000) / 1000;
+  let lifted = 0;
+  for (let i = 0; i < 300; i++) {
+    const row = rows[(i * 31) % rows.length];
+    const est = estimateHedonic(snapshotTraits(row), 0.2);
+    if (!est || !(est.on > 0)) continue;
+    const bid = r3(est.on * (0.3 + (i % 13) * 0.15));
+    const out = applyOfferFloor(est, bid, { scope: 'collection' });
+    assert.ok(Math.abs(out.off - r3(Math.max(est.off, bid))) < 0.0011, `#${row.tokenId} low end`);
+    assert.ok(Math.abs(out.on - r3(Math.max(est.on, bid))) < 0.0011, `#${row.tokenId} high end`);
+    if (bid > est.off) lifted++;
+  }
+  assert.ok(lifted > 50);
+});

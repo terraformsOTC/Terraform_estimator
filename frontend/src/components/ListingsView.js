@@ -74,7 +74,6 @@ export default function ListingsView({ data, loading, error, viewMode = 'list', 
   if (!data) return null;
 
   const { floor, totalListings, fetchedAt } = data;
-  const fetchedDate = fetchedAt ? new Date(fetchedAt).toLocaleTimeString() : null;
 
   // These listings come from OpenSea's orders API, which does not carry parcels
   // listed on Blur — verified against four OpenSea endpoints, none of which
@@ -91,7 +90,7 @@ export default function ListingsView({ data, loading, error, viewMode = 'list', 
   return (
     <div>
       <div className="mb-4 text-xs opacity-50">
-        {filtered ? `${matched.length} of ${totalListings} listings match` : `${totalListings} listings`} · floor {floor?.toFixed(3)} ETH · cached at {fetchedDate}
+        {filtered ? `${matched.length} of ${totalListings} listings match` : `${totalListings} listings`} · floor {floor?.toFixed(3)} ETH · cached at <span suppressHydrationWarning>{fetchedAt ? new Date(fetchedAt).toLocaleTimeString() : null}</span>
       </div>
 
       {hiddenBelow && (
