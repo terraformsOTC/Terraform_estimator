@@ -130,13 +130,20 @@ function Unlock({ onOpen }) {
   );
 }
 
-function Tile({ id, p, width, onZoom }) {
+function Tile({ id, p, width, onZoom, onPick, picked }) {
   return (
-    <div style={{ width, minWidth: 0, flexShrink: 0 }}>
+    <div
+      style={{
+        width, minWidth: 0, flexShrink: 0,
+        outline: picked ? '2px solid rgba(232,232,232,0.9)' : onPick ? '1px solid transparent' : undefined,
+        outlineOffset: 6,
+      }}
+    >
       <button
         type="button"
-        onClick={() => onZoom(id)}
-        aria-label={`Parcel ${id}, open`}
+        onClick={() => (onPick ? onPick(id) : onZoom(id))}
+        aria-label={onPick ? `Parcel ${id}, ${picked ? 'remove from' : 'add to'} your bundle` : `Parcel ${id}, open`}
+        aria-pressed={onPick ? picked : undefined}
         className="block p-0 m-0 bg-transparent border-none cursor-pointer"
       >
         <ParcelArt tokenId={id} width={width} height={Math.round((width * 400) / 277)} style={{ border: 'none' }} />
@@ -145,7 +152,15 @@ function Tile({ id, p, width, onZoom }) {
         <a href={`/?token=${id}`} target="_blank" rel="noopener noreferrer">{id}</a>
         {eth(p.est, 2)}
       </div>
-      <p className="text-xs opacity-75 mt-0.5 mb-0" style={{ overflowWrap: 'anywhere' }}>{traitLine(p)}</p>
+      <p className="text-xs opacity-75 mt-0.5 mb-0" style={{ overflowWrap: 'anywhere' }}>
+        {traitLine(p)}
+        {onPick && (
+          <>
+            {' '}
+            <button type="button" onClick={() => onZoom(id)} className="bg-transparent border-none p-0 cursor-pointer font-inherit text-xs" style={{ color: 'inherit' }}>[view]</button>
+          </>
+        )}
+      </p>
     </div>
   );
 }
@@ -318,6 +333,9 @@ function BuildYourOwn({ data, memberOf, onZoom }) {
   const ids = useMemo(() => [...custom.tokens].sort(byEstimate(data.parcels)), [custom, data]);
   const [picked, setPicked] = useState(() => new Set());
   const [copied, setCopied] = useState(false);
+  const [view, setView] = useState('cards');
+  const gallery = useRef(null);
+  const width = useTileWidth(gallery);
 
   useEffect(() => {
     try {
@@ -347,27 +365,50 @@ function BuildYourOwn({ data, memberOf, onZoom }) {
   };
   const cell = 'py-1.5 px-2 text-left font-normal';
 
+  const all = chosen.length === ids.length;
+  const viewLink = (v) => `bg-transparent border-none p-0 cursor-pointer font-inherit text-sm switch-option-link ${view === v ? 'switch-option-link--selected' : 'switch-option-link--unselected'}`;
+
   return (
     <section>
-      <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-        <h1 className="text-xl md:text-2xl font-normal m-0">{custom.name}</h1>
-        <div className="text-xl md:text-2xl">
-          <span className="text-sm opacity-50 mr-3">quote</span>
-          {quote == null ? <span className="opacity-40">–</span> : eth(quote, quoteDigits(quote))}
+      {/* The quote stays in view while they pick down a long page. */}
+      <div className="sticky top-0 z-10 bg-primary pt-2 pb-3" style={{ borderBottom: '1px solid rgba(232,232,232,0.08)' }}>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+          <h1 className="text-xl md:text-2xl font-normal m-0">{custom.name}</h1>
+          <div className="text-xl md:text-2xl">
+            <span className="text-sm opacity-50 mr-3">quote</span>
+            {quote == null ? <span className="opacity-40">–</span> : eth(quote, quoteDigits(quote))}
+          </div>
         </div>
+        <p className="text-sm opacity-60 mt-1 mb-0">
+          {chosen.length} of {ids.length} parcels picked
+          {' · '}
+          <button type="button" onClick={() => save(all ? new Set() : new Set(ids))} className="bg-transparent border-none p-0 cursor-pointer font-inherit text-sm" style={{ color: 'inherit' }}>{all ? '[clear]' : '[select all]'}</button>
+          {chosen.length > 0 && !all && (
+            <>
+              {' · '}
+              <button type="button" onClick={() => save(new Set())} className="bg-transparent border-none p-0 cursor-pointer font-inherit text-sm" style={{ color: 'inherit' }}>[clear]</button>
+            </>
+          )}
+          {chosen.length > 0 && (
+            <>
+              {' · '}
+              <button type="button" onClick={copy} className="bg-transparent border-none p-0 cursor-pointer font-inherit text-sm" style={{ color: 'inherit' }}>{copied ? '[copied]' : '[copy the list]'}</button>
+            </>
+          )}
+        </p>
       </div>
-      <p className="text-sm opacity-60 mt-1 mb-0">
-        {chosen.length} of {ids.length} parcels picked
-        {chosen.length > 0 && (
-          <>
-            {' · '}
-            <button type="button" onClick={() => save(new Set())} className="bg-transparent border-none p-0 cursor-pointer font-inherit text-sm" style={{ color: 'inherit' }}>[clear]</button>
-            {' · '}
-            <button type="button" onClick={copy} className="bg-transparent border-none p-0 cursor-pointer font-inherit text-sm" style={{ color: 'inherit' }}>{copied ? '[copied]' : '[copy the list]'}</button>
-          </>
-        )}
-      </p>
       {custom.lead && <p className="mt-5 mb-0 text-sm leading-relaxed">{custom.lead}</p>}
+      <div className="flex gap-4 text-sm mt-5">
+        <button type="button" onClick={() => setView('cards')} className={viewLink('cards')} style={{ color: 'inherit' }}>[cards]</button>
+        <button type="button" onClick={() => setView('list')} className={viewLink('list')} style={{ color: 'inherit' }}>[pick from a list]</button>
+      </div>
+      {/* Kept mounted (hidden in the list view) so its width stays measured. */}
+      <div ref={gallery} className="flex-wrap mt-8" style={{ display: view === 'cards' ? 'flex' : 'none', columnGap: GAP_X, rowGap: 28 }}>
+        {ids.map((id) => (
+          <Tile key={id} id={id} p={data.parcels[id]} width={width} onZoom={(z) => onZoom(z, ids)} onPick={toggle} picked={picked.has(id)} />
+        ))}
+      </div>
+      {view === 'list' && (
       <div className="overflow-x-auto mt-8">
         <table className="text-sm w-full" style={{ borderCollapse: 'collapse', minWidth: 640 }}>
           <thead>
@@ -416,6 +457,7 @@ function BuildYourOwn({ data, memberOf, onZoom }) {
           </tbody>
         </table>
       </div>
+      )}
     </section>
   );
 }

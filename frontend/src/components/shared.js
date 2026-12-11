@@ -95,8 +95,8 @@ function OfferSetLine({ pricingV2 }) {
   return (
     <>
       <p className="text-xs opacity-75 mt-1">
-        {whole ? 'set by' : 'low end set by'} the highest WETH offer {where}: {pricingV2.offerFloor.toFixed(3)} WETH
-        {src.maker && <>{' '}from <a href={`/?address=${src.maker}`}>{shortAddr(src.maker)}</a></>}
+        {whole ? 'set by' : 'low end set by'} the highest WETH offer {where}: {pricingV2.offerFloor.toFixed(2)} WETH
+        {src.maker && <>{' '}from <a href={`/?address=${src.maker}`}>{`${src.maker.slice(0, 4)}…${src.maker.slice(-3)}`}</a></>}
         {expires && `, expires ${expires}`}
       </p>
       <p className="text-xs opacity-55 mt-0.5">model value: {model}</p>
