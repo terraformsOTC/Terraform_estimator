@@ -219,7 +219,7 @@ function BundleView({ bundle, data, onZoom }) {
 function Compare({ data, memberOf, onZoom }) {
   const [sort, setSort] = useState('estimate');
   const ids = useMemo(() => {
-    const all = Object.keys(data.parcels).map(Number).sort(byEstimate(data.parcels));
+    const all = Object.keys(data.parcels).filter((id) => memberOf[id].length).map(Number).sort(byEstimate(data.parcels));
     if (sort === 'bundles') all.sort((a, b) => memberOf[b].length - memberOf[a].length);
     return all;
   }, [data, memberOf, sort]);
@@ -290,6 +290,130 @@ function Compare({ data, memberOf, onZoom }) {
               {data.bundles.map((b) => <td key={b.label} className={`${cell} text-center`}>{b.quote}</td>)}
             </tr>
           </tfoot>
+        </table>
+      </div>
+    </section>
+  );
+}
+
+// The buyer's own bundle (James, 2026-12-11): any parcel left in the seller's
+// wallets, picked one by one. The quote is the parcels' values together, on the
+// tiles' basis, with the same factor and rounding as the bundles' quotes
+// (nearest step; a tie goes up). The pick survives a reload in this tab.
+const PICK_STORE = 'bundles:pick';
+
+function customQuote(sum, factor, steps) {
+  const x = Math.round(sum * factor * 10000) / 10000;
+  const whole = Math.floor(x);
+  const grid = [...steps, 1].map((f) => whole + f);
+  const best = grid.reduce((b, g) => {
+    const d = Math.abs(g - x) - Math.abs(b - x);
+    return d < -1e-9 || (Math.abs(d) <= 1e-9 && g > b) ? g : b;
+  });
+  return Math.round(best * 100) / 100;
+}
+
+function BuildYourOwn({ data, memberOf, onZoom }) {
+  const { custom } = data;
+  const ids = useMemo(() => [...custom.tokens].sort(byEstimate(data.parcels)), [custom, data]);
+  const [picked, setPicked] = useState(() => new Set());
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(PICK_STORE) || '[]');
+      setPicked(new Set(saved.filter((id) => custom.tokens.includes(id))));
+    } catch { /* no storage */ }
+  }, [custom]);
+
+  const save = (next) => {
+    setPicked(next);
+    setCopied(false);
+    try { sessionStorage.setItem(PICK_STORE, JSON.stringify([...next])); } catch { /* ignore */ }
+  };
+  const toggle = (id) => {
+    const next = new Set(picked);
+    if (next.has(id)) next.delete(id); else next.add(id);
+    save(next);
+  };
+
+  const chosen = ids.filter((id) => picked.has(id));
+  const quote = chosen.length
+    ? customQuote(chosen.reduce((s, id) => s + data.parcels[id].est, 0), custom.factor, custom.steps)
+    : null;
+  const summary = `${custom.name}: ${chosen.map((id) => `#${id}`).join(', ')} (${chosen.length} parcels), quote ${quote} ETH`;
+  const copy = () => {
+    navigator.clipboard?.writeText(summary).then(() => setCopied(true)).catch(() => {});
+  };
+  const cell = 'py-1.5 px-2 text-left font-normal';
+
+  return (
+    <section>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
+        <h1 className="text-xl md:text-2xl font-normal m-0">{custom.name}</h1>
+        <div className="text-xl md:text-2xl">
+          <span className="text-sm opacity-50 mr-3">quote</span>
+          {quote == null ? <span className="opacity-40">–</span> : eth(quote, quoteDigits(quote))}
+        </div>
+      </div>
+      <p className="text-sm opacity-60 mt-1 mb-0">
+        {chosen.length} of {ids.length} parcels picked
+        {chosen.length > 0 && (
+          <>
+            {' · '}
+            <button type="button" onClick={() => save(new Set())} className="bg-transparent border-none p-0 cursor-pointer font-inherit text-sm" style={{ color: 'inherit' }}>[clear]</button>
+            {' · '}
+            <button type="button" onClick={copy} className="bg-transparent border-none p-0 cursor-pointer font-inherit text-sm" style={{ color: 'inherit' }}>{copied ? '[copied]' : '[copy the list]'}</button>
+          </>
+        )}
+      </p>
+      {custom.lead && <p className="mt-5 mb-0 text-sm leading-relaxed">{custom.lead}</p>}
+      <div className="overflow-x-auto mt-8">
+        <table className="text-sm w-full" style={{ borderCollapse: 'collapse', minWidth: 640 }}>
+          <thead>
+            <tr className="opacity-50 text-xs" style={{ borderBottom: '1px solid var(--border-color)' }}>
+              <th className={cell}>pick</th>
+              <th className={cell}>parcel</th>
+              <th className={cell}>traits</th>
+              <th className={cell}>special attribute</th>
+              <th className={`${cell} text-right`}>estimate</th>
+              <th className={cell}>in bundles</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ids.map((id) => {
+              const p = data.parcels[id];
+              const on = picked.has(id);
+              return (
+                <tr
+                  key={id}
+                  onClick={() => toggle(id)}
+                  aria-selected={on}
+                  className="cursor-pointer hover:bg-white/5"
+                  style={{ borderBottom: '1px solid rgba(232,232,232,0.06)', background: on ? 'rgba(232,232,232,0.08)' : undefined }}
+                >
+                  <td className={cell}>{on ? '[x]' : <span className="opacity-40">[ ]</span>}</td>
+                  <td className={cell}>
+                    <span className="inline-flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={(e) => { e.stopPropagation(); onZoom(id, ids); }}
+                        aria-label={`Parcel ${id}, open`}
+                        className="block p-0 m-0 bg-transparent border-none cursor-pointer"
+                      >
+                        <img src={parcelImage(id)} alt="" width={42} height={60} loading="lazy" style={{ display: 'block' }} />
+                      </button>
+                      {id}
+                    </span>
+                  </td>
+                  <td className={`${cell} opacity-75 whitespace-nowrap`}>{traitLine(p)}</td>
+                  <td className={`${cell} text-xs`}>{p.notes.join(' · ')}</td>
+                  <td className={`${cell} text-right`}>{p.est.toFixed(2)}</td>
+                  <td className={`${cell} text-xs opacity-60`}>{memberOf[id].join(' ')}</td>
+                </tr>
+              );
+            })}
+          </tbody>
         </table>
       </div>
     </section>
@@ -574,6 +698,7 @@ function Zoom({ ids, index, data, onMove, onClose }) {
 }
 
 const COMPARE = 'compare';
+const CUSTOM = 'build';
 const WELCOME = 'welcome';
 
 export default function BundlesPage() {
@@ -586,7 +711,8 @@ export default function BundlesPage() {
     setData(d);
     // Everyone lands on the welcome unless the link names a bundle.
     const want = decodeURIComponent(window.location.hash.slice(1));
-    setTab(d.bundles.some((b) => b.label === want) || want === COMPARE ? want : WELCOME);
+    const known = d.bundles.some((b) => b.label === want) || want === COMPARE || (want === CUSTOM && d.custom);
+    setTab(known ? want : WELCOME);
     setState('open');
   }, []);
 
@@ -652,7 +778,7 @@ export default function BundlesPage() {
         {state === 'open' && data && tab !== WELCOME && (
           <>
             <nav className="flex flex-wrap gap-x-5 gap-y-2 text-sm mb-10">
-              {[{ key: WELCOME, text: WELCOME }, ...data.bundles.map((b) => ({ key: b.label, text: `${b.label} ${b.tab}` })), { key: COMPARE, text: COMPARE }].map((t) => (
+              {[{ key: WELCOME, text: WELCOME }, ...data.bundles.map((b) => ({ key: b.label, text: `${b.label} ${b.tab}` })), ...(data.custom ? [{ key: CUSTOM, text: data.custom.tab }] : []), { key: COMPARE, text: COMPARE }].map((t) => (
                 <button
                   key={t.key}
                   type="button"
@@ -666,6 +792,7 @@ export default function BundlesPage() {
             </nav>
 
             {bundle && <BundleView bundle={bundle} data={data} onZoom={onZoom} />}
+            {tab === CUSTOM && data.custom && <BuildYourOwn data={data} memberOf={memberOf} onZoom={onZoom} />}
             {tab === COMPARE && <Compare data={data} memberOf={memberOf} onZoom={onZoom} />}
 
           </>
@@ -676,7 +803,7 @@ export default function BundlesPage() {
           <div className="pt-5 opacity-60 space-y-1" style={{ borderTop: '1px solid rgba(232,232,232,0.25)' }}>
           {tab !== WELCOME && (
             <p className="m-0">
-              Quotes are for each bundle as a whole. Last sales are marketplace sales in ETH or WETH up to {asOf}.
+              Quotes are for each bundle as a whole, and for a bundle you build as a whole. Last sales are marketplace sales in ETH or WETH up to {asOf}.
             </p>
           )}
           {data.disclaimer?.length > 0 && <p className="m-0">{data.disclaimer.join(' ')}</p>}
