@@ -42,15 +42,12 @@ export function HedonicEstimate({ pricingV2, fallback, floor, ethUsd, listing })
           floor: {floor} ETH{ethUsd ? ` / $${Math.round(floor * ethUsd).toLocaleString()}` : ''}
         </p>
       )}
-      {/* A standing WETH offer on this parcel lifted the estimate (never valued
-          below a bid it could be sold into: James, 2026-12-08). */}
-      {pricingV2?.offerFloorSource && pricingV2.offerFloorSource.scope !== 'collection' && (
-        <p className="text-xs opacity-55 mt-1">
-          best offer: {pricingV2.offerFloor.toFixed(3)} WETH
-          {pricingV2.offerFloorSource.scope === 'trait' && pricingV2.offerFloorSource.traits
-            ? ` (trait offer: ${pricingV2.offerFloorSource.traits})`
-            : ''}
-        </p>
+      {/* When a WETH offer sets the figure rather than the model (James's rule,
+          2026-12-08: max(model, highest bid)), say so, name the bidder and the
+          expiry, and show the model's own value under it (James, 2026-12-11):
+          anyone can bid on a parcel they own from another wallet to lift it. */}
+      {pricingV2?.modelOff != null && pricingV2.offerFloor != null && (
+        <OfferSetLine pricingV2={pricingV2} />
       )}
       {pricingV2?.grail?.sales?.length > 0 && (
         <p className="text-xs opacity-55 mt-1">
@@ -75,6 +72,35 @@ export function HedonicEstimate({ pricingV2, fallback, floor, ethUsd, listing })
       )}
       {listing !== undefined && <ListingRow listing={listing} />}
     </div>
+  );
+}
+
+const OFFER_SCOPE = {
+  item: 'on this parcel',
+  collection: 'on the collection',
+};
+
+function OfferSetLine({ pricingV2 }) {
+  const src = pricingV2.offerFloorSource || {};
+  const whole = pricingV2.off === pricingV2.on;
+  const where = src.scope === 'trait'
+    ? `on its trait${src.traits ? ` (${src.traits})` : ''}`
+    : OFFER_SCOPE[src.scope] ?? '';
+  const expires = src.expires
+    ? new Date(src.expires * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
+    : null;
+  const model = pricingV2.modelOff === pricingV2.modelOn
+    ? pricingV2.modelOn.toFixed(3)
+    : `${pricingV2.modelOff.toFixed(3)} – ${pricingV2.modelOn.toFixed(3)}`;
+  return (
+    <>
+      <p className="text-xs opacity-75 mt-1">
+        {whole ? 'set by' : 'low end set by'} the highest WETH offer {where}: {pricingV2.offerFloor.toFixed(3)} WETH
+        {src.maker && <>{' '}from <a href={`/?address=${src.maker}`}>{shortAddr(src.maker)}</a></>}
+        {expires && `, expires ${expires}`}
+      </p>
+      <p className="text-xs opacity-55 mt-0.5">model value: {model}</p>
+    </>
   );
 }
 
