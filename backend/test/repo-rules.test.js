@@ -1,4 +1,4 @@
-// Repo rules that used to live as prose in CLAUDE.md, checked instead of read.
+// Repo rules, checked instead of written down as prose for agents to read.
 // Each test names the rule and why it exists; a failure says what to fix.
 
 const test = require('node:test');
