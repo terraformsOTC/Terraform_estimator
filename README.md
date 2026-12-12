@@ -40,8 +40,20 @@ hook appends a live floor sample and commits it, then asks for the push to be ru
 
 ## Maintaining the model
 
-See `CLAUDE.md` for the moving parts and `sales database/fit_hedonic.py` for how the fit is chosen
-(its header records the backtest behind the current half-life and regularisation).
+Each module's header says what it does and records James's decisions behind it, in his words where
+he gave them (`backend/src/parcelOffers.js`, `grails.js`, `hedonicModel.js`, `saleBids.js` and so on).
+`sales database/fit_hedonic.py` says how the fit is chosen (its header records the backtest behind
+the current half-life and regularisation). Repo rules are checks, not prose: `backend/test/repo-rules.test.js`
+runs on every push.
+
+## Known issues
+
+1. **X/Y coords:** unminted parcels show `X3/Y4` in the subtitle and minted ones don't; they should match.
+2. **1-of-1 unminted parcels** aren't handled separately yet.
+3. **Thumbnail weight:** parcel SVGs reach browsers through the edge-cached `/img/:id` proxy, served
+   gzipped from memory. Still to do: raster thumbnails (the list view draws a ~30 KB 277x400 SVG into a
+   67x97 box, where a 2x WebP is ~2-4 KB), then `srcset`/`sizes` so list rows get the small asset. A
+   static pre-baked SVG set won't work: tokenURI changes on daydream, terraform and antenna.
 
 ## License
 
