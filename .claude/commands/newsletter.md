@@ -86,8 +86,13 @@ placeholder lines are the user's, keep them in place and never fill them in.
 
 **Title:** `# TF Weekly — [Month D] to [Month D]`
 
-**### Summary** — prose. Lead with the single most interesting thing that
-happened, then breadth (sales count and volume vs last week), then the floor.
+**Deck:** `## Word.` (one word and a full stop). When the week has a big event
+(an anniversary, a release), use a short headline for it instead ("Terraforms is turning 5").
+
+**### Summary** — prose. The user rewrites it in his own voice: draft two or three
+plain market sentences (volume vs last week, floor, where the activity was), then
+the week's event if there is one. Wallet forensics, rarity facts and estimator news
+go in the notes under the draft, not here.
 Percent changes are computed by hand against the previous week's note; the API
 returns no deltas.
 
@@ -104,6 +109,12 @@ Listings: N · Collectors: N
 `- [#id](https://terraformestimator.xyz/?token=id) — zone, biome N, [mode if not Terrain], [specialType], chroma, price ETH. One short clause of context.`
 Call out Origin Daydream/Terraform, 1of1s, biome 0, same-seller bulk sales, and
 anything that traded twice in the week.
+A bundle sale is one bullet with the order's total, then one indented bullet per parcel:
+```
+- 1.3 WETH bundle sale:
+  - [#984](https://terraformestimator.xyz/?token=984) — [HOME], biome 35, Hyper chroma
+  - [#3951](https://terraformestimator.xyz/?token=3951) — Zerinia, biome 34, Synchro, 1of1, Pulse chroma
+```
 
 `>>TF tiles image screengrab`
 
