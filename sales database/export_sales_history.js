@@ -33,7 +33,7 @@
 //           order, read from the chain by build_order_totals.js (OpenSea repeats
 //           the total on every leg for some orders and splits it evenly for
 //           others; order-totals.json says which). salesHistory.js splits the
-//           total between the parcels by our estimate of each (James, 2026-12-09).
+//           total between the parcels by our estimate of each (2026-12-09).
 
 const fs = require('fs');
 const path = require('path');

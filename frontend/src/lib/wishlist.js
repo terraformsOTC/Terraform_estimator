@@ -62,7 +62,7 @@ export async function authorizedAccounts() {
 }
 
 // A diagonal neighbour touches one of the collector's parcels only at a corner,
-// "less neighbourly" (James, 2026-12-07): a parcel whose every fill is one gets a
+// "less neighbourly" (2026-12-07): a parcel whose every fill is one gets a
 // hollow star and a dashed outline instead of the full mark.
 export const weakFill = fills => !!fills && fills.length > 0 && fills.every(f => f.weak);
 export const fillStar = fills => (weakFill(fills) ? '☆' : '★');

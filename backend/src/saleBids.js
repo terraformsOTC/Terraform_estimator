@@ -1,5 +1,5 @@
 // The best WETH offer standing on a parcel when it sold, so a sale is graded
-// against max(model, highest bid) as the site values parcels (James, 2026-12-08:
+// against max(model, highest bid) as the site values parcels (2026-12-08:
 // "yes feed it the intel history").
 //
 // Two sources, in order:

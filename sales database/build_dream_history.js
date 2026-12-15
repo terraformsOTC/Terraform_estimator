@@ -4,7 +4,7 @@
 // WHY: the sales DB knows each parcel's mode today (token_meta), not at the sale. A
 // parcel that sold in Terrain and was daydreamed later read as a Daydream sale at a
 // Terrain price, which taught the model that Daydream keeps more of a parcel's value
-// than it does (James, 2026-10-21: daydreaming a Terrain parcel destroys most of its
+// than it does (2026-10-21: daydreaming a Terrain parcel destroys most of its
 // biome's value). Terrain is one-way: a dreamed parcel moves between Daydream and
 // Terraform but never back. So one moment per parcel decides every sale's mode — its
 // first Daydreaming or Terraformed event — and views.sql reads it (parcel_dreams).

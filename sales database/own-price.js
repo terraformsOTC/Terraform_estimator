@@ -4,12 +4,12 @@
 // (`is_bundle`) a leg is when no other leg shares its price, when several sellers
 // share it (separate listings), or when it is under 1.5x the floor (a floor sweep
 // from one seller). Not: one seller repeating one price at >= 1.5x the floor —
-// a bundle order, whose total OpenSea repeats on every leg. James (2026-10-21):
+// a bundle order, whose total OpenSea repeats on every leg. 2026-10-21:
 // collectors buying listed parcels at their listed price is real data, however
 // the transaction was structured.
 const BUNDLE_MIN_FLOOR_MULTIPLE = 1.5;
 
-// Sales James has ruled out of the model, each with his reason
+// Sales the maintainer has ruled out of the model, each with his reason
 // (excluded-sales.json; fit_hedonic.py reads the same file). Rows need tx_hash
 // and token_id.
 const EXCLUDED = new Set(require('./excluded-sales.json').sales.map((s) => `${s.tx.toLowerCase()}|${s.tokenId}`));

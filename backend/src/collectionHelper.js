@@ -82,7 +82,7 @@ const target = {
   }),
 };
 
-// Neighbours of the group's parcels (James, 2026-12-07): each parcel touching one
+// Neighbours of the group's parcels (2026-12-07): each parcel touching one
 // of theirs on the same level is a goal of its own, met when they hold it. A
 // diagonal neighbour touches only at a corner — "less neighbourly" — so it is a
 // separate goal group, and its listings carry a weaker mark (`weak` on the fill).
@@ -137,7 +137,7 @@ const PRESETS = [
 const PRESET_BY_ID = new Map(PRESETS.map(p => [p.id, p]));
 class RubricError extends Error {}
 
-// Retired presets (James, 2026-10-21: "Every chroma" and "Every mode"). Saved
+// Retired presets (2026-10-21: "Every chroma" and "Every mode"). Saved
 // setups and old links still name them, so they are skipped, not refused.
 const RETIRED_PRESETS = new Set(['chroma', 'mode']);
 // Goals that moved (2026-10-21): Penthouse, Basement and Biome 0 left the trait

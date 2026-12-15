@@ -115,9 +115,9 @@ function SalesHeadline({ total, summary, floor, ethUsd, filtered }) {
 
 // A bundle order has one real price, its total. The row's price is this parcel's
 // share of it, split by our estimate of each parcel when it sold (salesHistory.js
-// allocateBundles; James, 2026-12-09), marked "≈"; the note names the parcels it
+// allocateBundles; 2026-12-09), marked "≈"; the note names the parcels it
 // sold with and gives the total. Long bundles name the first few. The count is on
-// the "total for N" line only (James, 2026-12-08: no "×N" after "bundle").
+// the "total for N" line only (2026-12-08: no "×N" after "bundle").
 const BUNDLE_NAMED = 3;
 function BundleNote({ legs, others, orderTotal }) {
   const named = others.slice(0, BUNDLE_NAMED);

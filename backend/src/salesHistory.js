@@ -153,7 +153,7 @@ function linkBundles(sales) {
 const BUNDLE_MIN_FLOOR_MULTIPLE = 1.5;
 
 /**
- * What each parcel in a bundle order fetched (James, 2026-12-09: "work out the
+ * What each parcel in a bundle order fetched (2026-12-09: "work out the
  * proportion of value of each parcel based on our estimates of what they are each
  * worth and then ascribe that proportion to the total bundle amount"). A bundle
  * has one real price, its total; it is split between the parcels in proportion to

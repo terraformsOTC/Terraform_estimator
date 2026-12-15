@@ -1,7 +1,7 @@
 'use strict';
 
 // ─── STANDING WETH OFFERS PER PARCEL ──────────────────────────────────────────
-// James's rule (2026-12-08): the Estimator never values a parcel below a WETH bid
+// The maintainer's rule (2026-12-08): the Estimator never values a parcel below a WETH bid
 // that stands on it. If someone bids 0.8 WETH on a parcel and the model thinks it
 // is worth 0.4, the model is wrong: the owner can take 0.8 today.
 //

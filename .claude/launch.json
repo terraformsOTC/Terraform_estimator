@@ -14,7 +14,7 @@
       "runtimeExecutable": "npm",
       "runtimeArgs": ["run", "dev"],
       "port": 3000,
-      "cwd": "/Users/jameseddington/Documents/Terraforms Estimator/frontend",
+      "cwd": "./frontend",
       "autoPort": false
     }
   ]

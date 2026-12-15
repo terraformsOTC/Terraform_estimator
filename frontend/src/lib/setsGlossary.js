@@ -8,12 +8,12 @@
 //
 // `size` is how many parcels complete the set. The list is in the order the sets
 // section of /traits renders: roughly easiest to hardest by size, except that Full
-// blade sits under Chess biomes (James, 2026-11-10) — the two glyph-themed sets
+// blade sits under Chess biomes (2026-11-10) — the two glyph-themed sets
 // together. The backend's SETS keep the same order, so the wallet's chips match.
 //
 // Colour is difficulty, which is NOT the same ordering — Grails needs only seven
 // parcels but two of them are a Plague and a Spine, so it sits early in the list
-// and yellow, with Full level, Full zone and Full biome (James, 2026-11-10/11). Green easy, blue
+// and yellow, with Full level, Full zone and Full biome (2026-11-10/11). Green easy, blue
 // medium, purple hard, yellow near-impossible.
 export const SETS_GLOSSARY = [
   { name: 'Binary biomes',  size:  3, color: '#34d399', description: 'One parcel from biomes 54, 58, and 89. These biomes all have binary 0/1 characters in their animations.' },

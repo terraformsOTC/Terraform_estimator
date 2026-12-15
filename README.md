@@ -40,7 +40,7 @@ hook appends a live floor sample and commits it, then asks for the push to be ru
 
 ## Maintaining the model
 
-Each module's header says what it does and records James's decisions behind it, in his words where
+Each module's header says what it does and records the decisions behind it, in the maintainer's words where
 he gave them (`backend/src/parcelOffers.js`, `grails.js`, `hedonicModel.js`, `saleBids.js` and so on).
 `sales database/fit_hedonic.py` says how the fit is chosen (its header records the backtest behind
 the current half-life and regularisation). Repo rules are checks, not prose: `backend/test/repo-rules.test.js`

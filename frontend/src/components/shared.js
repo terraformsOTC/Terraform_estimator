@@ -42,9 +42,9 @@ export function HedonicEstimate({ pricingV2, fallback, floor, ethUsd, listing })
           floor: {floor} ETH{ethUsd ? ` / $${Math.round(floor * ethUsd).toLocaleString('en-US')}` : ''}
         </p>
       )}
-      {/* When a WETH offer sets the figure rather than the model (James's rule,
+      {/* When a WETH offer sets the figure rather than the model (the rule of
           2026-12-08: max(model, highest bid)), say so, name the bidder and the
-          expiry, and show the model's own value under it (James, 2026-12-11):
+          expiry, and show the model's own value under it (2026-12-11):
           anyone can bid on a parcel they own from another wallet to lift it. */}
       {pricingV2?.modelOff != null && pricingV2.offerFloor != null && (
         <OfferSetLine pricingV2={pricingV2} />

@@ -215,7 +215,7 @@ const SETS = {
     attainability: "Easy",
     bottleneck: "biome 39",
   },
-  // James, 2026-11-10. A parcel's blade (0-26) rides on its traits as `blade`
+  // 2026-11-10. A parcel's blade (0-26) rides on its traits as `blade`
   // (server.js bladeIndexOf); origins and X/Y-seeds have none. Blades are drawn
   // only on Daydream and Terraform parcels (v2 renderer), latent on Terrain.
   "Full blade": {

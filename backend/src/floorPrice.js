@@ -1,5 +1,5 @@
 // The live collection floor, with a fallback source, retry backoff and an age limit
-// (security scan finding 3, fixed at James's request 2026-11-12).
+// (security scan finding 3, fixed at the maintainer's request 2026-11-12).
 //
 // Before: when an Alchemy refresh failed, the last floor stayed "live" forever (no age
 // limit), and every request retried Alchemy with a 5 s timeout, so an outage slowed

@@ -1,4 +1,4 @@
-// James's rule (2026-12-08): no parcel is valued below a WETH bid standing on it.
+// The maintainer's rule (2026-12-08): no parcel is valued below a WETH bid standing on it.
 // These pin down which offers count, and that the floor lifts the estimate.
 const test = require('node:test');
 const assert = require('node:assert');
@@ -91,7 +91,7 @@ test('a bid above the model is the value; a bid inside the range lifts only the 
   const bid = Math.round((est.on * 2) * 1000) / 1000;
   const lifted = applyOfferFloor(est, bid, { scope: 'item', maker: '0xa' });
   assert.strictEqual(lifted.off, bid);
-  assert.strictEqual(lifted.on, bid); // the bid itself, no spread added (James, 2026-12-08)
+  assert.strictEqual(lifted.on, bid); // the bid itself, no spread added (2026-12-08)
   const mid = Math.round(((est.off + est.on) / 2) * 1000) / 1000;
   const inside = applyOfferFloor(est, mid, { scope: 'trait' });
   assert.strictEqual(inside.off, mid);
@@ -138,7 +138,7 @@ test('a sale is graded against the bid on its parcel when that is above the coll
   assert.strictEqual(withBid.estimate, 0.9);
 });
 
-// James's rule as an invariant (2026-12-08): "if model value higher than highest WETH
+// The maintainer's rule as an invariant (2026-12-08): "if model value higher than highest WETH
 // bid, model value; if WETH bid is higher than model value, state WETH bid value".
 // Each end of the range is max(model, bid), with nothing added on top.
 test('the value rule holds on every end of every range: max(model, bid), no spread on top', () => {

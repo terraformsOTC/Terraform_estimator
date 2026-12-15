@@ -195,7 +195,7 @@ node build_floor_index.js >/dev/null || fail "build_floor_index"
 # The site's sales page serves every sale from this export. Not fatal: a failed
 # export leaves yesterday's file in place, which beats blocking the model refit.
 # What the buyer paid for each bundle order, from the chain (OpenSea repeats the
-# order total on every leg for some orders and splits it for others; James,
+# order total on every leg for some orders and splits it for others;
 # 2026-12-09). Reads only new orders. Not fatal: an order not read yet falls back
 # to the exchange's convention in the export.
 echo "[refit] 3a/7 bundle order totals"
@@ -206,7 +206,7 @@ node export_sales_history.js || echo "[refit] WARNING: sales history export fail
 
 # The best bid on each parcel when it sold, from the bidding bot's intel collector
 # on this machine (since 2026-10-28), so /sales grades a sale against max(model,
-# highest bid) as the site values parcels (James, 2026-12-08). Not fatal.
+# highest bid) as the site values parcels (2026-12-08). Not fatal.
 echo "[refit] 3b2/7 bids standing at each sale"
 node export_sale_bids.js || echo "[refit] WARNING: sale bids not exported — keeping the previous file"
 
@@ -227,7 +227,7 @@ node -e "require('better-sqlite3')('terraforms_sales.db').exec(require('fs').rea
 node build_priors.js >/dev/null || fail "build_priors"
 
 # The ultra-rare types (seeds, Godmode, Lith0, Plague, levels 1/20) are valued from
-# their own latest sale (James, 2026-12-08; backend/src/grails.js), so a new sale
+# their own latest sale (2026-12-08; backend/src/grails.js), so a new sale
 # of one moves its whole group the night it lands. Needs the views (floor index and
 # mode at each sale). Not fatal: a failure keeps the previous anchors.
 echo "[refit] 4b/7 rare-type anchors (latest sale of each)"

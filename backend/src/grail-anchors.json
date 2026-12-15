@@ -1,5 +1,5 @@
 {
-  "rule": "James, 2026-12-08/09: the average of the last salesPerGroup sales since salesSince, each moved by sale x (1 - floorShare + floorShare x floor now / floor then). See backend/src/grails.js.",
+  "rule": "2026-12-08/09: the average of the last salesPerGroup sales since salesSince, each moved by sale x (1 - floorShare + floorShare x floor now / floor then). See backend/src/grails.js.",
   "floorShare": 0.1,
   "salesPerGroup": 3,
   "salesSince": "2023-01-01",

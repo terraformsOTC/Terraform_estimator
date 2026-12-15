@@ -311,7 +311,7 @@ function currentTopOffer() {
 }
 
 // ─── STANDING OFFERS ON EACH PARCEL ───────────────────────────────────────────
-// James's rule (2026-12-08): no parcel is valued below a WETH bid standing on it.
+// The maintainer's rule (2026-12-08): no parcel is valued below a WETH bid standing on it.
 // The collection bid above covers every parcel; this adds offers on the parcel
 // itself and trait offers that cover it (parcelOffers.js has the details). The
 // whole offer book is one paged OpenSea read (~14 pages, ~7 s in Dec 2026) every
@@ -885,7 +885,7 @@ function ensNamesFromCache(addresses) {
 // Fetches every active listing (paginate until exhausted), scores each against
 // the pricing model, and returns the full dataset so the frontend can sort/filter.
 //
-// Two layers (James, 2026-12-09: #2896 read "listed at 0.202, -7.3%" on /listings
+// Two layers (2026-12-09: #2896 read "listed at 0.202, -7.3%" on /listings
 // while its page said listed at 0.216 against 0.183-0.214). The OpenSea fetch is
 // cached 5 minutes: some sellers reprice every minute (#2896's lowered 0.0003 a
 // minute, then jumped 0.2012 -> 0.2162), and at 30 minutes the feed showed prices
@@ -1603,7 +1603,7 @@ const { walletTokenIds } = require('./walletTokens');
 
 // The name to show for a wallet: its primary ENS name, or else the name that
 // was typed for it — which just resolved to this address, so it is a true name
-// for the wallet even when no reverse record is set (secure.jwpe.eth, say).
+// for the wallet even when no reverse record is set (vault.example.eth, say).
 function walletDisplayName(ensMap, w) {
   return ensMap[w.address.toLowerCase()] || (ethers.isAddress(w.input) ? null : w.input.toLowerCase());
 }
@@ -1650,7 +1650,7 @@ async function resolveWalletInput(input) {
 }
 
 // GET /wallet/:address — one wallet, or up to MAX_AGGREGATE_WALLETS separated by
-// commas (/wallet/jwpe.eth,secure.jwpe.eth), viewed as if one entity held every
+// commas (/wallet/example.eth,vault.example.eth), viewed as if one entity held every
 // parcel: one grid, one set of totals, and sets detected across all of them.
 app.get('/wallet/:address', async (req, res) => {
   try {
@@ -2143,7 +2143,7 @@ function setMembers(def) {
 // A Daydream parcel's canvas is blank until someone paints on it, so it shows no
 // blade on its own; a Terraform parcel's committed heightmap raises its cells.
 // The examples are therefore Terraform parcels on v2 with a heavily raised canvas
-// (James asked for Daydream on 2026-11-10; measured in the animation, #564 and
+// (the maintainer asked for Daydream on 2026-11-10; measured in the animation, #564 and
 // #205 showed nothing). Pinned per blade (index 0-26), each checked in headless
 // Chrome on 2026-11-10: 542-1,024 of 1,024 cells raised, Flow except blade 8
 // (#600, Pulse; its only Flow candidates had flat canvases).

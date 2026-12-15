@@ -266,7 +266,7 @@ test('catalog supply counts each value by mode', () => {
   assert.equal(supply.blade.length + supply.glyph.length, 27 + 28);
 });
 
-// Neighbours (James, 2026-12-07): real positions from parcel-constants.json and
+// Neighbours (2026-12-07): real positions from parcel-constants.json and
 // minted-traits.json. #7800 (level 13) has 912, 1509, 4362 and 9387 beside it and
 // 240, 2510, 2661 and 5720 at its corners; 2661 and 5720 are also beside 912.
 test('neighbours: beside and diagonal are separate goals, and beside wins', () => {

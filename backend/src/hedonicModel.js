@@ -43,7 +43,7 @@ const { grailGroupOf, grailValue, FLOOR_SHARE: GRAIL_FLOOR_SHARE } = require('./
 let GRAIL_ANCHORS = {};
 try { GRAIL_ANCHORS = require('./grail-anchors.json').groups || {}; } catch { GRAIL_ANCHORS = {}; }
 
-// Levels 2 and 19 are one value (James, 2026-12-08: "Level 1 and Level 20 should be
+// Levels 2 and 19 are one value (2026-12-08: "Level 1 and Level 20 should be
 // treated exactly the same ... This applies to level 2 and 19 as well"). Level 2 is
 // always Kairo and level 19 always Alto, so the pair shares one zone x level
 // premium, the geometric mean of the two the fit gives (1.62x each on 2026-12-08;
@@ -67,26 +67,26 @@ const MIRROR_LEVELS = {
 // than v1 premiums stacked on the fit, Daydream/Terraform parcels get a fitted
 // discount on their biome premium, and the fit runs at half-life 180d / alpha 3.
 // Chosen by a rolling-origin backtest — see HALF_LIFE_D in fit_hedonic.py.
-// 2.3.0 (2026-10-20, James): level 20, Dread and biome 39 lean on their own
+// 2.3.0 (2026-10-20): level 20, Dread and biome 39 lean on their own
 // recent sales rather than v1's hand-set numbers (SALES_ANCHORED in
 // fit_hedonic.py, which lists every trait approved since), Lith0 and Plague are priced from their own sales, Y-Seeds are
 // valued as X-Seeds, Spine adds nothing on a level-20 (penthouse) parcel, and the
 // fit takes sweep legs at their own price (9k more sales).
-// 2.3.1 (2026-10-20, James): First Earth, Avidana, biome 17 and the Biome 0 Flow
+// 2.3.1 (2026-10-20): First Earth, Avidana, biome 17 and the Biome 0 Flow
 // and Matrix badges move to their own sales too — the five whose sales sat above v1.
-// 2.3.2 (2026-10-21, James): level 20 is priced by its own recent sales alone (the
+// 2.3.2 (2026-10-21): level 20 is priced by its own recent sales alone (the
 // two May 2026 sales; SALES_ONLY in fit_hedonic.py), and its sales above 40x the
 // floor count.
-// 2.3.3 (2026-10-21, James): biomes 74, 77, 78 and 81 set to what their two latest
+// 2.3.3 (2026-10-21): biomes 74, 77, 78 and 81 set to what their two latest
 // sales say, Plague's floor multiple lowered in line with its sales, Godmode
 // priced from its sales instead of v1 (45x the floor, ask side), two bids he knows
 // were accepted far under value left out (excluded-sales.json), every visual trait
 // (Mesa, gm, Matrix, Heartbeat, Synchro, Lith0-like) a tag only, and each sale read
 // in the mode the parcel was in when it sold (build_dream_history.js).
-// 2.4.0 (2026-12-08, James): the ultra-rare types (seeds, Godmode, Lith0, Plague,
+// 2.4.0 (2026-12-08): the ultra-rare types (seeds, Godmode, Lith0, Plague,
 // levels 1 and 20) are valued from their own latest sale in ETH, 90% pinned to it,
 // instead of as floor multiples (grails.js); levels 2 and 19 share one premium.
-// 2.4.1 (2026-12-09, James): the average of their last 3 sales instead of the
+// 2.4.1 (2026-12-09): the average of their last 3 sales instead of the
 // latest alone; a parcel the buyer gave as well counts toward the price (#1955).
 const HEDONIC_MODEL_VERSION = '2.4.2';
 
@@ -97,7 +97,7 @@ const HEDONIC_MODEL_VERSION = '2.4.2';
 // premiums layered onto the standard formula.
 const TIER2_SPECIALS = new Set(['X-Seed', 'Y-Seed', 'Lith0', 'Plague']);
 const SPECIAL_MULTIPLES = coeffs.special_multiples || {};
-// Y-Seeds are valued as X-Seeds (James, 2026-10-20); v1 put them 17% above.
+// Y-Seeds are valued as X-Seeds (2026-10-20); v1 put them 17% above.
 const V1_PRICED_AS = { 'Y-Seed': 'X-Seed' };
 
 const MODE_GROUP = {
@@ -123,7 +123,7 @@ const FLOOR_CALIBRATION = coeffs.floor_calibration?.value ?? 1;
 const ASK_PREMIUM = coeffs.ask_premium?.value ?? 1;
 
 /**
- * THE RULE FOR ESTIMATOR VALUES (James, 2026-12-08): if the model value is higher
+ * THE RULE FOR ESTIMATOR VALUES (2026-12-08): if the model value is higher
  * than the highest WETH bid, show the model value; if the WETH bid is higher, show
  * the WETH bid. Applied to each end of the range: off = max(model off, bid),
  * on = max(model on, bid). A parcel with a 0.85 bid and a model of 0.26-0.31
@@ -138,7 +138,7 @@ const ASK_PREMIUM = coeffs.ask_premium?.value ?? 1;
  *
  * Until 2026-12-08 the ask end went to bid x ASK_PREMIUM instead (the model's own
  * bid-to-ask spread), which put the figure above both the model and the bid;
- * James's rule replaced that the same day. The bidding bot's ceilings
+ * The maintainer's rule replaced that the same day. The bidding bot's ceilings
  * (~/ops/bidding/ceilings.js) still use that older basis until he says otherwise.
  */
 function applyOfferFloor(estimate, offer, source) {
@@ -162,7 +162,7 @@ function applyOfferFloor(estimate, offer, source) {
  *  applied on a definition the model did not fit is worse than no badge at all. */
 function badgeFlags(traits) {
   // The visual traits (Mesa, gm, Matrix, Heartbeat, Synchro, Lith0-like) are tags
-  // only since 2026-10-21 (James): no premium in the model. Biome 0 Flow is a
+  // only since 2026-10-21: no premium in the model. Biome 0 Flow is a
   // biome-and-chroma effect and stays.
   return {
     biome0_flow: String(traits.biome) === '0' && traits.chroma === 'Flow',
@@ -230,7 +230,7 @@ function subModelMultiple(modelKey, traits) {
     const v = fitted[key] ?? V1_FLAG_PREMIUMS[key];
     mult *= v; push(`${label}${fitted[key] == null ? ' (v1 prior)' : ''}`, v);
   };
-  // Penthouse outranks Spine (James, 2026-10-20): on level 20 the Spine flag adds
+  // Penthouse outranks Spine (2026-10-20): on level 20 the Spine flag adds
   // nothing, as the fit treats it (fit_hedonic.py load_records).
   if (traits.specialType === 'Spine' && Number(traits.level) !== 20) flag('spine', 'spine');
   if (traits.isOneOfOne) flag('one_of_one', '1of1');
