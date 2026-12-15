@@ -10,7 +10,7 @@
 // quantile of transacted prices tracks the listing floor while resisting outliers.
 //
 // Clean = every parcel bought at its own listed price, sweep legs included
-// (own-price.js, the fit's rule; the maintainer, 2026-10-21) — a floor sweep is the floor
+// (own-price.js, the fit's rule; 2026-10-21) — a floor sweep is the floor
 // trading. Only bundle orders, whose total sits on every leg, stay out. Their test
 // needs a floor (one seller repeating one price under 1.5x it is a floor sweep),
 // so the index is built twice: from single sales first, then with the sweep legs

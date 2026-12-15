@@ -160,7 +160,7 @@ test('bidAt — the bid standing then: nearest earlier sample that has one, 72h 
 // #850, 2026-10-20: in "best terrain parcels listed" at 0.2809354, -10.2% against
 // the displayed 0.313 (a 0.27 bid lifting the estimate). It sold at that price and
 // the feed read +4.8%, measured against the ask before the offer floor.
-// Since 2026-12-08 a bid sets the value only where it is above the model (the maintainer's
+// Since 2026-12-08 a bid sets the value only where it is above the model (the
 // rule: max(model, bid), no spread added), and a 0.27 bid no longer binds on #850's
 // 0.277 ask, so the case uses a 0.30 bid: the property under test is the same.
 const T850 = {

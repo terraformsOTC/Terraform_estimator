@@ -3,8 +3,8 @@
 // A parcel sits on a level, in an x/y cell of that level's grid, fixed at mint:
 // x/y from parcel-constants.json, the level from minted-traits.json. Two parcels
 // are neighbours when their cells touch on the same level. Beside = they share an
-// edge (up to 4); diagonal = they touch only at a corner (up to 4), which the maintainer
-// calls "less neighbourly" (2026-12-07), so the two are kept apart everywhere.
+// edge (up to 4); diagonal = they touch only at a corner (up to 4), which is
+// "less neighbourly" (2026-12-07), so the two are kept apart everywhere.
 // Each level has its own grid, so nothing above or below counts.
 
 const SIDES = [[1, 0], [-1, 0], [0, 1], [0, -1]];

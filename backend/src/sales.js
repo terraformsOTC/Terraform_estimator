@@ -72,7 +72,7 @@ const PREMIUM_OVER_FLOOR = 0.05;
 // own sale disagreed. #850 sat in "best terrain parcels listed" at 0.2809, -10.2%
 // against the 0.313 the site displayed (0.27 bid x the ask premium); it sold at
 // that price and the feed read +4.8%, against 0.268, the ask before the offer
-// floor. the maintainer, 2026-10-20: the displayed figure is the yardstick.
+// floor. 2026-10-20: the displayed figure is the yardstick.
 function decideBasis({ salePrice, saleFloor, estimate }) {
   const isPremium = saleFloor > 0 && estimate > 0
     ? estimate > saleFloor * (1 + PREMIUM_OVER_FLOOR)

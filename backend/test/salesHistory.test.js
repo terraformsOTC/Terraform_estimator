@@ -68,7 +68,7 @@ test('sale size: at least min, at most max, in ETH, with facets and totals to ma
   assert.deepStrictEqual(parseFilters({ min: 'x', max: '-1' }), {});  // nonsense is ignored
 });
 
-test("a bundle order's total is split by our estimate of each parcel (the maintainer, 2026-12-09)", () => {
+test("a bundle order's total is split by our estimate of each parcel (2026-12-09)", () => {
   const r = make().query({});
   const bundle = r.sales.filter((s) => s.kind === 'bundle');
   assert.strictEqual(bundle.length, 2);

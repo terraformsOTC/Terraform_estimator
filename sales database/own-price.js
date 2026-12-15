@@ -4,7 +4,7 @@
 // (`is_bundle`) a leg is when no other leg shares its price, when several sellers
 // share it (separate listings), or when it is under 1.5x the floor (a floor sweep
 // from one seller). Not: one seller repeating one price at >= 1.5x the floor —
-// a bundle order, whose total OpenSea repeats on every leg. the maintainer (2026-10-21):
+// a bundle order, whose total OpenSea repeats on every leg. 2026-10-21:
 // collectors buying listed parcels at their listed price is real data, however
 // the transaction was structured.
 const BUNDLE_MIN_FLOOR_MULTIPLE = 1.5;

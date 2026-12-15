@@ -1,5 +1,5 @@
 // build_grail_anchors.js — the last 3 sales of each ultra-rare type, whose average
-// sets its value (the maintainer, 2026-12-08 and 12-09; see backend/src/grails.js).
+// sets its value (2026-12-08 and 12-09; see backend/src/grails.js).
 //
 // Writes backend/src/grail-anchors.json. Run nightly by ops/daily-refit.sh after
 // the views (it needs each sale's floor index and mode at the time). Prints each
@@ -34,7 +34,7 @@ db.close();
 
 // Parcels a buyer gave as well as ETH, valued by the model at the sale's floor index
 // on the same side as the sale, and added to its price.
-//   #1955 (Godmode), 2026-06-12: 11 ETH plus #2451, a biome-0 Blossom parcel. the maintainer,
+//   #1955 (Godmode), 2026-06-12: 11 ETH plus #2451, a biome-0 Blossom parcel.
 //   2026-12-09: "The value of the godmode was the ETH it traded for plus the value of
 //   that biome 0 Blossom parcel." (#2451's last owner, 0x37e1…c226, bought #1955.)
 const SWAPS = [
@@ -68,7 +68,7 @@ const recentSkips = skipped.filter((s) => s.date >= '2025-01-01');
 for (const s of recentSkips) console.log(`[grails] skipped ${s.group} #${s.tokenId} ${s.price} on ${s.date}: ${s.why}`);
 
 const out = {
-  rule: 'the maintainer, 2026-12-08/09: the average of the last salesPerGroup sales since salesSince, each moved by sale x (1 - floorShare + floorShare x floor now / floor then). See backend/src/grails.js.',
+  rule: '2026-12-08/09: the average of the last salesPerGroup sales since salesSince, each moved by sale x (1 - floorShare + floorShare x floor now / floor then). See backend/src/grails.js.',
   floorShare: FLOOR_SHARE,
   salesPerGroup: SALES_PER_GROUP,
   salesSince: SALES_SINCE,

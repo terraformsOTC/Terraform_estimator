@@ -1,7 +1,7 @@
 // export_sale_bids.js — for every sale since the bid record began, the best WETH
 // offer standing on that parcel when it sold (an offer on the parcel itself, or a
 // trait offer covering it), so /sales grades each sale against the figure the
-// value rule gives: max(model, highest bid) (the maintainer, 2026-12-08: "yes feed it the
+// value rule gives: max(model, highest bid) (2026-12-08: "yes feed it the
 // intel history").
 //
 // The record is the bidding bot's intel collector on this machine

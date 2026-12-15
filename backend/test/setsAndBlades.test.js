@@ -1,4 +1,4 @@
-// Wallet set chips (detectSets members) and the blade filter (the maintainer, 2026-11-10).
+// Wallet set chips (detectSets members) and the blade filter (2026-11-10).
 const test = require('node:test');
 const assert = require('node:assert');
 const { detectSets } = require('../src/pricingModel');

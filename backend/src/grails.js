@@ -1,11 +1,11 @@
 // The ultra-rare parcel types, valued from their own last 3 sales in ETH.
 //
-// the maintainer, 2026-12-09: "Yes last 3 sales for rare type pricing is better." Tested out
+// 2026-12-09: "Yes last 3 sales for rare type pricing is better." Tested out
 // of sample on 15 rare sales over 3 years, each from the sales before it, the latest
 // sale alone missed by a median 30% and the average of the last 3 by 21%. Each of the
 // 3 sales is moved as below, and the value is their average.
 //
-// the maintainer, 2026-12-08: "For these ultra rare parcel types, the latest sale is the
+// 2026-12-08: "For these ultra rare parcel types, the latest sale is the
 // only thing that really matters. We should pin 90% of the value to the latest
 // ETH sale." Until then each was a multiple of the live floor (X-Seed 15x, Godmode
 // 60x, ...), so when the floor halved (0.44 in mid-2025 to 0.20) every one of them
@@ -17,12 +17,12 @@
 // on the floor-index basis the fit uses (the live floor x floor_calibration).
 //
 // The groups, and how a parcel in one relates to the parcel that last sold:
-// - Seed: X-Seeds and Y-Seeds together (Y-Seeds valued as X-Seeds, the maintainer
+// - Seed: X-Seeds and Y-Seeds together (Y-Seeds valued as X-Seeds,
 //   2026-10-20). v1's seed structure stays: the zone tier (1x-2.5x) on Terrain and
 //   Origin parcels, Daydream/Terraform at 0.72 with no zone tier. A Mythical-zone
 //   X-Seed is 2.5x the price a Floor-zone one sold for.
 // - Godmode, Lith0, Plague: one value for every parcel of the type.
-// - Level 1/20: one value for all 26 (the maintainer: "Level 1 parcels have the same value
+// - Level 1/20: one value for all 26 ("Level 1 parcels have the same value
 //   as level 20 even though we have no sales, and vice versa").
 // Level 2/19 are not here: they trade as ordinary parcels (112 of them, 0.23-0.55
 // most sales) and stay on the model, with one premium for both levels
@@ -33,7 +33,7 @@
 
 const { estimatePrice } = require('./pricingModel');
 
-// Share of the value that still follows the floor (the maintainer: 90% pinned to the sale).
+// Share of the value that still follows the floor (90% pinned to the sale).
 const FLOOR_SHARE = 0.1;
 
 // A sale under this many floors is not a price for one of these parcels (a mistake
@@ -47,7 +47,7 @@ const GROUPS = ['Godmode', 'Plague', 'Lith0', 'Seed', 'Level 1/20'];
 const SALES_PER_GROUP = 3;
 
 // Sales before this date are left out: 2021-22 prices belong to a market that is
-// gone (the maintainer, 2026-12-09, on Plague's 135 and 95.55 of Dec 2022: "ignore the bull
+// gone (2026-12-09, on Plague's 135 and 95.55 of Dec 2022: "ignore the bull
 // market prices"). A group can then have fewer than SALES_PER_GROUP sales; with
 // none, it falls back to the model.
 const SALES_SINCE = '2023-01-01';

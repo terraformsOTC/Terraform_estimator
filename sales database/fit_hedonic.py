@@ -66,7 +66,7 @@ OUT = os.path.join(HERE, 'pricing-v2-coeffs.json')
 # sales (H=270, a=1); the maintainer chose to keep every purchase (see SWEEP_MODEL).
 HALF_LIFE_D = float(os.environ.get('HALF_LIFE_DAYS', 180))
 # Recency for a trait's OWN sales (sales_anchors, special_multiples), separate from
-# the fit's: the approved rare traits follow their recent sales (the maintainer), while the
+# the fit's: the approved rare traits follow their recent sales, while the
 # fit's half-life is about the stability of the whole model's shape. At 270 the
 # anchors would lean on older sales and undo the approved moves (Dread 7.2x ->
 # 4.1x, biome 39 3.0x -> 2.0x).
@@ -140,7 +140,7 @@ OVERRIDE_SPECIALS = {'Godmode', 'Plague', 'X-Seed', 'Y-Seed', 'Lith0'}
 # Godmode is not in special-tokens.json: snapshotTraits.js lists it. MUST match.
 GODMODE_IDS = {83, 124, 1955}
 # Traits whose prior is their own recency-weighted sales (sales_anchors) rather
-# than v1's hand-set multiplier. the maintainer reviews them trait by trait (the audit's
+# than v1's hand-set multiplier. The maintainer reviews them trait by trait (the audit's
 # sales_implied against v1_prior) and approves; every other trait stays on its v1
 # prior until he has. ANCHOR_SALES=0 reproduces the all-v1 fit.
 #   2026-10-20  level 20, Dread, biome 39
@@ -156,21 +156,21 @@ SALES_ANCHORED = {
 }
 ANCHOR_SALES = os.environ.get('ANCHOR_SALES', '1') != '0'
 # Anchored traits priced by their own sales alone: the anchor with no share left on
-# the ridge fit, read with its own half-life (days). Level 20 (the maintainer, 2026-10-21):
+# the ridge fit, read with its own half-life (days). Level 20 (2026-10-21):
 # the two May 2026 sales (#7508 at 7.7 ETH, #6339 at 8.5) are the penthouse
 # market. Their anchor sat at 23.4x, and n/(n+K) still left 9% on the ridge's
 # 15.7x, a read of the same dozen sales shrunk toward no premium.
-# 2026-11-04 (the maintainer): half-life 90 -> 180 days, the same as the other anchors. The
+# 2026-11-04: half-life 90 -> 180 days, the same as the other anchors. The
 # May pair still carries 96% of the weight, so the premium only moved 26.19x ->
 # 25.88x; the difference is that a new sale displaces them less quickly.
 SALES_ONLY = {('level', '20'): 180.0}
 ANCHOR_ROUNDS = 4
 # Tier-2 types priced at a floor multiple from their own sales (special_
 # multiples; Godmode since 2026-10-21). X-Seed keeps v1's price, and
-# hedonicModel.js values Y-Seeds as X-Seeds (the maintainer, 2026-10-20).
+# hedonicModel.js values Y-Seeds as X-Seeds (2026-10-20).
 SALES_PRICED_SPECIALS = {'Lith0', 'Plague', 'Godmode'}
 # Premiums the maintainer has set outright, overriding both the fit and any prior.
-# Rare biomes, set to what their two latest sales say (the maintainer, 2026-10-21, from
+# Rare biomes, set to what their two latest sales say (2026-10-21, from
 # the rare-trait check: each sale against today's model on its day). Biome 74
 # 11.9x (the blend gave 6.65x), 81 5.44x (4.27x), 77 6.38x (5.05x), 78 5.60x
 # (4.54x). Biomes 76 and 79 stay where they are.
@@ -178,7 +178,7 @@ FIXED_PREMIUMS = {('biome', '74'): 11.9, ('biome', '81'): 5.44, ('biome', '77'):
 # Tier-2 floor multiples the maintainer has set over what the type's sales give. Plague
 # (2026-10-21): in line with its two latest sales (#1239 at 50 ETH, Dec 2024;
 # #4649 at 135, Dec 2022), 10% under the 81.2x the median of all seven gave.
-# Godmode (the maintainer, 2026-10-23): 60x the floor on the ask side, so the site reads
+# Godmode (2026-10-23): 60x the floor on the ask side, so the site reads
 # 13-14 ETH (13.48 at floor 0.2809 and calibration 0.80; the multiple applies to
 # the calibrated floor, so 45x had been showing ~10.1). Its two latest sales: #83
 # at 14 ETH, Oct 2025; #1955's June 2026 deal, 11 ETH plus #2451 (Blossom zone,
@@ -200,12 +200,12 @@ EXCLUDED_SALES = {(e['tx'].lower(), int(e['tokenId']))
 # shares that price, when several sellers share it (separate listings), or when
 # it is under 1.5x the day's floor (a floor sweep from one seller; a bundle
 # order's total would be far above that) — the same test export_sales_history.js
-# uses to tell sweeps from bundles on the /sales page. the maintainer, 2026-10-20: these
+# uses to tell sweeps from bundles on the /sales page. 2026-10-20: these
 # are clear data points and belong in the model. INCLUDE_SWEEPS=0 drops them.
 INCLUDE_SWEEPS = os.environ.get('INCLUDE_SWEEPS', '1') != '0'
 BUNDLE_MIN_FLOOR_MULTIPLE = 1.5
 # How sweep legs enter the fit. 'pool' (default): every leg bought at its own
-# listed price, as a single sale. the maintainer (2026-10-21): collectors buying listed
+# listed price, as a single sale. 2026-10-21: collectors buying listed
 # parcels at their listed price is real data, however the transaction was
 # structured, and belongs in the model even where the backtest scores it a little
 # worse (two-parcel carts only, 'pairs', scored 0.3pp better on single sales;
@@ -237,7 +237,7 @@ S0_MIN, S0_MAX = 1703376000, 1705190399     # MUST match snapshotTraits.js
 # over their sale prices (#4363, a biome-0 Daydream, quoted ~1.1 ETH, sold 0.65).
 DDTF_BIOME_INTERACTION = os.environ.get('DDTF_BIOME', '1') != '0'
 # Plausible floor-multiple band; outside = data error / uncaught wash -> drop.
-# Level 20 has no upper bound (the maintainer, 2026-10-21): penthouses at 52x and 62x the
+# Level 20 has no upper bound (2026-10-21): penthouses at 52x and 62x the
 # floor (#6698 at 15 ETH, #5825 at 17.99) were real sales.
 MULT_LO, MULT_HI = 0.25, 40.0
 UNCAPPED_LEVELS = {20}
@@ -318,7 +318,7 @@ def load_records(mt, override_ids, flags):
             'mystery': m['mysteryValue'],
             'one_of_one': tid in flags['one_of_one'],
             's0': is_s0(m),
-            # Penthouse outranks Spine (the maintainer, 2026-10-20): on a level-20 parcel the
+            # Penthouse outranks Spine (2026-10-20): on a level-20 parcel the
             # Spine flag adds nothing, and the sale counts toward the penthouse.
             'spine': tid in flags['spine'] and lvl != 20,
             'sweep': bool(bundle),
@@ -344,7 +344,7 @@ def load_records(mt, override_ids, flags):
 
 def badges(r):
     """The badges the model prices: Biome 0 Flow only, a biome-and-chroma
-    effect. The visual traits left the model 2026-10-21 (the maintainer: complexity for no
+    effect. The visual traits left the model 2026-10-21 (complexity for no
     reliable signal) — Mesa, gm and Matrix, then Heartbeat; like Lith0-like and
     Synchro they stay tags on the site, their parcels valued as plain parcels of
     their zone, biome and chroma."""
@@ -656,7 +656,7 @@ def sales_anchors(recs, mult, premium, half_life=None):
 
     These replace v1's hand-set multipliers as the priors (shrink_to_priors), so a
     trait with too few sales for the fit to trust lands on its own recent sales
-    (the maintainer, 2026-10-20: trust the objective sales data, however scarce). The fit
+    (2026-10-20: trust the objective sales data, however scarce). The fit
     itself can't do this: ridge pulls a premium resting on a few sales toward
     none, and the recency weights make old sales of a rare trait nearly
     weightless — so before this, level 20's two May 2026 sales at ~27x the floor

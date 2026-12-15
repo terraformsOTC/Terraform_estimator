@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-// The public download of the Terraforms sales history (the maintainer, 2026-10-29: an
+// The public download of the Terraforms sales history (2026-10-29: an
 // open-source ethos — anyone can pull the raw data and run their own models).
 //
 //   node export_sales_dataset.js                    # sales through the end of last month
@@ -35,7 +35,7 @@ const MANIFEST = path.join(OUT_DIR, 'sales-dataset.json');
 const FLOOR_HISTORY = path.join(SRC_DIR, 'floor-history.json');
 const README = path.join(OUT_DIR, 'sales-dataset-README.txt');
 const REPO_URL = 'https://github.com/terraformsOTC/Terraform_estimator';
-// The data is CC0 (the maintainer, 2026-10-29: open data; the code is AGPL-3.0-or-later).
+// The data is CC0 (2026-10-29: open data; the code is AGPL-3.0-or-later).
 const LICENSE = {
   id: 'CC0-1.0',
   name: 'Creative Commons Zero v1.0 Universal (public domain dedication)',
@@ -58,7 +58,7 @@ const COLUMNS = [
   ['order_total', 'kind=bundle only: what the buyer paid for the whole order, read from the transaction (build_order_totals.js; from the release through 2026-12); empty otherwise'],
 ];
 
-// The market file (the maintainer, 2026-12-01: the bid data belongs in the open data). Every sample of the floor
+// The market file (2026-12-01: the bid data belongs in the open data). Every sample of the floor
 // history: the listing floor, and since 2026-09-23 the top collection-wide WETH bid beside it.
 const MARKET_COLUMNS = [
   ['sample_time_utc', 'when the sample was taken, ISO 8601 UTC'],

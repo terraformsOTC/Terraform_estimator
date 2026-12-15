@@ -61,7 +61,7 @@ const TILE_MIN = 190;
 const MAX_COLS = 6;
 
 // The tiles fill the gallery's width: as many columns as fit at TILE_MIN or
-// wider, at most six (the maintainer, 2026-12-08), at least two on a phone. Measured
+// wider, at most six (2026-12-08), at least two on a phone. Measured
 // from the gallery itself (the site's rem is 16.8px, so padding in rem doesn't
 // add up to round pixels).
 function useTileWidth(ref) {
@@ -311,7 +311,7 @@ function Compare({ data, memberOf, onZoom }) {
   );
 }
 
-// The buyer's own bundle (the maintainer, 2026-12-11): any parcel left in the seller's
+// The buyer's own bundle (2026-12-11): any parcel left in the seller's
 // wallets, picked one by one. The quote is the parcels' values together, on the
 // tiles' basis, with the same factor and rounding as the bundles' quotes
 // (nearest step; a tie goes up). The pick survives a reload in this tab.
@@ -600,7 +600,7 @@ function linked(text, links) {
 // sets the text's width and so the text's height, so this finds the narrowest
 // width at which the parcel reaches the text's bottom, in one pass; it re-runs
 // only when the page's width changes (or the font loads), never on its own
-// result. The note sits below the parcel (the maintainer, 2026-12-08).
+// result. The note sits below the parcel (2026-12-08).
 function useHeroBeside(textRef, figRef, rowRef) {
   useLayoutEffect(() => {
     const text = textRef.current;
@@ -653,7 +653,7 @@ function Welcome({ data, onEnter }) {
     <section>
       <h1 className="text-xl md:text-2xl font-normal mt-0 mb-6">{w.title}</h1>
       <div ref={row} className="flex flex-col gap-8 md:flex-row md:gap-12 md:items-start">
-        {/* Text size locked at text-sm (the maintainer, 2026-12-08): the parcel is sized to the text, never the other way. */}
+        {/* Text size locked at text-sm (2026-12-08): the parcel is sized to the text, never the other way. */}
         <div ref={text} className="min-w-0 flex-1 text-sm leading-relaxed space-y-4">
           {w.paragraphs.map((para, i) => <p key={i} className="m-0">{linked(para, w.links)}</p>)}
         </div>
@@ -796,7 +796,7 @@ export default function BundlesPage() {
 
   return (
     <div className="content-wrapper">
-      {/* The site's name only: no menu or wallet on this page (the maintainer, 2026-12-08). */}
+      {/* The site's name only: no menu or wallet on this page (2026-12-08). */}
       <header className="z-10 px-6 py-4 md:py-6 md:mb-6 mb-3 bg-primary">
         <div className="flex items-center whitespace-nowrap" style={{ minHeight: '36px' }}>
           <a className="no-underline max-[359px]:text-sm" href="/">[terraform estimator]</a>
@@ -806,7 +806,7 @@ export default function BundlesPage() {
         <div className="mb-8">
           <span className="text-[1.35rem] md:text-[1.6875rem]">
             {/* The page's name only, no "Estimate /" crumb, and the same before and
-                after the unlock (the maintainer, 2026-12-08). */}
+                after the unlock (2026-12-08). */}
             <span>[private sale offer]</span>
           </span>
         </div>

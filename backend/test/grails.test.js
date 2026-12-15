@@ -1,4 +1,4 @@
-// The ultra-rare types valued from their latest sale (the maintainer, 2026-12-08; grails.js).
+// The ultra-rare types valued from their latest sale (2026-12-08; grails.js).
 const test = require('node:test');
 const assert = require('node:assert');
 const { grailGroupOf, grailValue, pickGrailAnchors, relativeFactor, FLOOR_SHARE } = require('../src/grails');
