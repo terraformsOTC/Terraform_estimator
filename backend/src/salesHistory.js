@@ -428,7 +428,12 @@ function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHisto
     };
   }
 
-  return { query, volumes, size: () => historySales().length };
+  /** Every buyer and seller, most recent sale first. */
+  function wallets() {
+    return [...new Set(historySales().flatMap((s) => [s.seller, s.winner]).filter(Boolean))];
+  }
+
+  return { query, volumes, wallets, size: () => historySales().length };
 }
 
 const VOLUME_WINDOWS = [

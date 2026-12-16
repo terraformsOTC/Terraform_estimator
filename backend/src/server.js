@@ -798,88 +798,18 @@ async function resolveListingTraits(items, logTag = '[traits]') {
   return resolved;
 }
 
-// ─── Reverse ENS resolution (address → primary name) ──────────────────────────
-// Labels the From/To (sales) and Owner (listings) columns. lookupAddress
-// forward-verifies — the resolved name must itself resolve back to the address —
-// so results are spoof-safe. Cached 6h keyed by lowercased address; a null
-// (wallet has no primary ENS) is cached too, so the majority of nameless wallets
-// aren't re-queried on every recompute. Bounded concurrency keeps the cold-cache
-// fan-out gentle on the public RPC; any failure/timeout just falls back to the
-// raw address on the frontend.
-const ensNameCache = new Map(); // lc address → { name: string|null, ts }
-const ENS_NAME_TTL_MS = 6 * 60 * 60 * 1000;
-const ENS_LOOKUP_CONCURRENCY = 6;
-const ENS_CACHE_MAX = 20_000;
-
-async function resolveEnsNames(addresses) {
-  const now = Date.now();
-  const out = {};       // lc address → name|null
-  const misses = [];
-  for (const raw of addresses || []) {
-    if (!raw) continue;
-    const addr = raw.toLowerCase();
-    if (addr in out) continue;
-    const hit = ensNameCache.get(addr);
-    if (hit && now - hit.ts < ENS_NAME_TTL_MS) {
-      out[addr] = hit.name;
-    } else {
-      out[addr] = null;   // provisional — overwritten below if the lookup resolves
-      misses.push(addr);
-    }
-  }
-  if (misses.length === 0) return out;
-
-  const { provider } = getProvider();
-  for (let i = 0; i < misses.length; i += ENS_LOOKUP_CONCURRENCY) {
-    const batch = misses.slice(i, i + ENS_LOOKUP_CONCURRENCY);
-    const settled = await Promise.allSettled(
-      batch.map(a => withTimeout(provider.lookupAddress(a), 8_000))
-    );
-    settled.forEach((r, j) => {
-      const addr = batch[j];
-      const name = r.status === 'fulfilled' ? (r.value || null) : null;
-      ensNameCache.set(addr, { name, ts: now });
-      out[addr] = name;
-    });
-  }
-  // /wallet accepts any address, so the cache is bounded: holders and traders
-  // number a few thousand; past 20k entries the oldest go first.
-  if (ensNameCache.size > ENS_CACHE_MAX) {
-    for (const k of ensNameCache.keys()) {
-      ensNameCache.delete(k);
-      if (ensNameCache.size <= ENS_CACHE_MAX * 0.9) break;
-    }
-  }
-  return out;
-}
-
-// Cache-first ENS for pages of the sales history: answer from the cache at once
-// and resolve misses in the background, so paging through thousands of sales
-// never waits on hundreds of reverse lookups. Names fill in on the next load.
-// The pending cap bounds background RPC however fast someone pages.
-const ENS_BACKGROUND_MAX = 300;
-const ensPending = new Set();
-function ensNamesFromCache(addresses) {
-  const now = Date.now();
-  const out = {};
-  const misses = [];
-  for (const raw of addresses || []) {
-    if (!raw) continue;
-    const addr = raw.toLowerCase();
-    if (addr in out) continue;
-    const hit = ensNameCache.get(addr);
-    if (hit && now - hit.ts < ENS_NAME_TTL_MS) { out[addr] = hit.name; continue; }
-    out[addr] = null;
-    if (!ensPending.has(addr) && ensPending.size < ENS_BACKGROUND_MAX) misses.push(addr);
-  }
-  if (misses.length) {
-    for (const a of misses) ensPending.add(a);
-    resolveEnsNames(misses)
-      .catch(() => {})
-      .finally(() => { for (const a of misses) ensPending.delete(a); });
-  }
-  return out;
-}
+// ─── Wallet names (address → ENS name, else OpenSea username) ─────────────────
+// Labels the From/To (sales) and Owner (listings) columns: walletNames.js.
+// lookupAddress forward-verifies — the resolved name must itself resolve back to
+// the address — so ENS names are spoof-safe. /sales shows both kinds; the other
+// pages show ENS only, through resolveEnsNames.
+const { createWalletNames, openSeaNameFetcher, namesHandoffHandler, receiveNames } = require('./walletNames');
+const walletNames = createWalletNames({
+  lookupEns: (a) => withTimeout(getProvider().provider.lookupAddress(a), 8_000),
+  fetchOpenSeaName: openSeaNameFetcher(OPENSEA_API_KEY),
+});
+const resolveEnsNames = walletNames.resolveEns;
+app.get('/internal/names-handoff', namesHandoffHandler({ walletNames, token: HANDOFF_TOKEN }));
 
 // ─── ALL LISTINGS ─────────────────────────────────────────────────────────────
 // Fetches every active listing (paginate until exhausted), scores each against
@@ -1138,7 +1068,13 @@ const salesResource = createCachedResource({
     floorAt,
     offerAt: (ts) => bidAt(FLOOR_HISTORY, ts),
     parcelBidAt: saleBidFor,
-    resolveEns: resolveEnsNames,
+    // names() queues OpenSea for the new buyers and sellers now, so a fresh sale
+    // reaches /sales with its names instead of waiting for someone to open the page.
+    resolveEns: async (addresses) => {
+      const ens = await resolveEnsNames(addresses);
+      walletNames.names(addresses);
+      return ens;
+    },
     topOffer: currentTopOffer,
     limit: 50,
   }),
@@ -1209,10 +1145,14 @@ app.get('/sales-history', async (req, res) => {
       salesResource.get().catch(() => {});
     }
     const result = salesHistory.query(req.query, live);
-    const ens = ensNamesFromCache(result.sales.flatMap(s => [s.seller, s.winner]));
+    const names = walletNames.names(result.sales.flatMap(s => [s.seller, s.winner]));
     for (const s of result.sales) {
-      s.sellerEns = s.seller ? ens[s.seller.toLowerCase()] || null : null;
-      s.winnerEns = s.winner ? ens[s.winner.toLowerCase()] || null : null;
+      const seller = s.seller ? names[s.seller.toLowerCase()] : null;
+      const winner = s.winner ? names[s.winner.toLowerCase()] : null;
+      s.sellerEns = seller?.ens ?? null;
+      s.sellerOpenSea = seller?.openSea ?? null;
+      s.winnerEns = winner?.ens ?? null;
+      s.winnerOpenSea = winner?.openSea ?? null;
     }
     const { price: floor, isLive: floorIsLive } = await getFloorPrice();
     res.set('Cache-Control', force ? 'no-store' : FEED_CACHE_CONTROL);
@@ -1612,7 +1552,7 @@ function walletDisplayName(ensMap, w) {
 // name they're given, and the helper re-asks after each edit, so without it the
 // same names cost several RPC calls each time. A resolved name is kept 10 min
 // (a name can be repointed, so not long); a name with no address 2 min. Lookups
-// that fail or time out are not cached. Bounded like ensNameCache.
+// that fail or time out are not cached. Bounded, as walletNames.js is.
 const ensAddressCache = new Map(); // lc name -> { address: string|null, ts }
 const ENS_ADDRESS_TTL_MS = 10 * 60 * 1000;
 const ENS_ADDRESS_MISS_TTL_MS = 2 * 60 * 1000;
@@ -2348,6 +2288,8 @@ app.get('/health', async (_req, res) => {
       sales: salesResource.stats(),
     },
     parcels: { ...parcelStore.stats(), handoff: parcelHandoff },
+    // wallets = looked up so far; waiting = still to ask OpenSea (walletNames.js).
+    names: walletNames.stats(),
     data: {
       mintedTraitsSnapshot: MINTED_TRAITS_SNAPSHOT ? MINTED_TRAITS_SNAPSHOT.size : 0,
       parcelConstants: Object.keys(PARCEL_CONSTANTS).length,
@@ -2905,11 +2847,12 @@ const PORT = process.env.PORT || 3001;
 (async () => {
 // Before listening: the warm store from the instance being replaced, if one answers
 // (RENDER_EXTERNAL_URL is Render's own variable; HANDOFF_URL overrides it for tests).
-parcelHandoff = await receiveHandoff({
-  store: parcelStore,
-  url: process.env.HANDOFF_URL || process.env.RENDER_EXTERNAL_URL,
-  token: HANDOFF_TOKEN,
-});
+// The wallet names come across the same way.
+const handoffUrl = process.env.HANDOFF_URL || process.env.RENDER_EXTERNAL_URL;
+[parcelHandoff] = await Promise.all([
+  receiveHandoff({ store: parcelStore, url: handoffUrl, token: HANDOFF_TOKEN }),
+  receiveNames({ walletNames, url: handoffUrl, token: HANDOFF_TOKEN }),
+]);
 app.listen(PORT, async () => {
   console.log(`Terraform Estimator API on port ${PORT}`);
   // Warm the collection-bid cache so the first estimate served is already floored
@@ -2937,7 +2880,10 @@ app.listen(PORT, async () => {
         console.warn(`[startup] ${label} warm-up failed (fills on first request): ${err.message}`);
       }
     }
-  })();
+    // Then the names of everyone who ever bought or sold, newest first. Nearly all
+    // arrive with the handoff; a cold start takes a few hours at OpenSea's pace.
+    await walletNames.fill(salesHistory.wallets());
+  })().catch(err => console.warn(`[startup] warm-up stopped: ${err.message}`));
   // Fill the parcel store with whatever the handoff didn't bring (all of it after a
   // cold start: ~51 min at this pace, measured 2026-12-07; requests for parcels not
   // yet held are read on demand meanwhile), then keep it current: re-read a parcel

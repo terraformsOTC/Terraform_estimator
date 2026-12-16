@@ -393,18 +393,19 @@ export function shortAddr(a) {
 }
 
 // From / To (sales) and Owner (listings). Shows the ENS name when the backend
-// reverse-resolved one, else a truncated address. Links to the estimator's
-// wallet view (/?address=…).
-export function WalletLink({ address, ens, opacity = 0.9 }) {
+// reverse-resolved one, else the OpenSea username where the page passes one, else
+// a truncated address. Links to the estimator's wallet view (/?address=…).
+// An OpenSea username is chosen freely, not verified, so the tooltip names it as one.
+export function WalletLink({ address, ens, openSea, opacity = 0.9 }) {
   if (!address) return <span className="opacity-30">—</span>;
   return (
     <a
       href={`/?address=${address}`}
       className="no-underline hover:underline whitespace-nowrap"
       style={{ opacity }}
-      title={address}
+      title={!ens && openSea ? `${openSea} on OpenSea, ${address}` : address}
     >
-      {ens || shortAddr(address)}
+      {ens || openSea || shortAddr(address)}
     </a>
   );
 }
