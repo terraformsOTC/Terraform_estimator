@@ -186,6 +186,11 @@ node --env-file="$ENV_FILE" backend/scripts/crosscheck-indexer.js || echo "[refi
 cd "$SALES"
 echo "[refit] 2/7 catchup + enrich"
 node catchup.js      || fail "catchup"
+# The same sales as the sales bot, read from the chain by the same rules: adds what
+# OpenSea missed, and the sales paid partly in parcels, which it never lists
+# (2026-12-16). Not fatal: the next run re-reads from where this one stopped.
+node chain_sales.js  || echo "[refit] WARNING: chain sales not read — sales since the last run come from OpenSea alone"
+node chain_sales.js --check || echo "[refit] WARNING: the sales bot and the site disagree about a sale (MISMATCH lines above)"
 node enrich_tokens.js || fail "enrich_tokens"
 node enrich_usd.js   || fail "enrich_usd"
 

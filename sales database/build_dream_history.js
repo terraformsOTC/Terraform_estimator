@@ -15,7 +15,8 @@
 // scanned after that. History needs an archive RPC: publicnode refuses historical
 // getLogs, so the default is Pocket, which ArtGod's gap repair was qualified on
 // (2026-10-19: it errors on unseen blocks rather than answering []). DREAM_RPC_URL
-// overrides it.
+// overrides it. MEV Blocker (10,000 blocks a call) and dRPC (100 blocks of logs, but
+// any receipt or header) stand in when Pocket refuses.
 //
 // Checks itself before writing: every non-origin parcel in Daydream or Terraform in
 // today's snapshot (backend/src/minted-traits.json) must have an event, and no
@@ -30,7 +31,7 @@ const path = require('path');
 const HERE = __dirname;
 const DB_PATH = path.join(HERE, process.env.DB_PATH || 'terraforms_sales.db');
 const SNAPSHOT = path.join(HERE, '..', 'backend', 'src', 'minted-traits.json');
-const RPCS = (process.env.DREAM_RPC_URLS || process.env.DREAM_RPC_URL || 'https://eth.api.pocket.network,https://eth.drpc.org')
+const RPCS = (process.env.DREAM_RPC_URLS || process.env.DREAM_RPC_URL || 'https://eth.api.pocket.network,https://rpc.mevblocker.io,https://eth.drpc.org')
   .split(',')
   .map((u) => u.trim())
   .filter(Boolean);
@@ -59,7 +60,7 @@ function isRateLimitError(err) {
 
 function isRangeTooWideError(err) {
   if (!err || isRateLimitError(err)) return false;
-  return /block range|query returned more|more than \d+|max results|response size|range.*exceed|limit exceeded|too many (results|logs|blocks)/i.test(err.message || '');
+  return /block range|query returned more|more than \d+|max results|response size|range.*exceed|exceeds .*range|narrow the request|ranges over|limit exceeded|too many (results|logs|blocks)/i.test(err.message || '');
 }
 
 async function rpcOnce(url, body) {
@@ -105,7 +106,9 @@ async function rpc(body, attempt = 1) {
 const call = async (method, params) => (await rpc({ jsonrpc: '2.0', id: 1, method, params })).result;
 const hex = (n) => '0x' + n.toString(16);
 
-async function scan(from, to) {
+// Every matching log in a block range, in provider-sized windows. chain_sales.js
+// reads its Transfers through this too.
+async function scan(from, to, topics = [Object.keys(TOPICS)], label = 'dreams') {
   const logs = [];
   let span = MAX_SPAN, streak = 0, requests = 0, lastReport = Date.now();
   const t0 = Date.now();
@@ -114,7 +117,7 @@ async function scan(from, to) {
     let batch;
     requests++;
     try {
-      batch = await call('eth_getLogs', [{ address: TERRAFORMS, topics: [Object.keys(TOPICS)], fromBlock: hex(start), toBlock: hex(end) }]);
+      batch = await call('eth_getLogs', [{ address: TERRAFORMS, topics, fromBlock: hex(start), toBlock: hex(end) }]);
     } catch (err) {
       // Backends have different getLogs caps: narrow on a range/size refusal,
       // widen again after a run of answers.
@@ -128,7 +131,7 @@ async function scan(from, to) {
     if (Date.now() - lastReport > 30000) {
       lastReport = Date.now();
       const done = (start - from) / (to - from + 1);
-      console.log(`[dreams] ${(done * 100).toFixed(0)}% (block ${start}), ${logs.length} events, ${requests} requests, span ${span}, ${((Date.now() - t0) / 1000).toFixed(0)}s`);
+      console.log(`[${label}] ${(done * 100).toFixed(0)}% (block ${start}), ${logs.length} events, ${requests} requests, span ${span}, ${((Date.now() - t0) / 1000).toFixed(0)}s`);
     }
     await sleep(PACE_MS);
   }
@@ -227,4 +230,4 @@ if (require.main === module) {
   main().catch((err) => { console.error(`[dreams] failed: ${err.message}`); process.exit(1); });
 }
 
-module.exports = { isRateLimitError, isRangeTooWideError };
+module.exports = { isRateLimitError, isRangeTooWideError, RPCS, rpcOnce, rpc, call, scan, timestamps, CONFIRMATIONS, PACE_MS };

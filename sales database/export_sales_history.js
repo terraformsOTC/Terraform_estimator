@@ -34,6 +34,18 @@
 //           the total on every leg for some orders and splits it evenly for
 //           others; order-totals.json says which). salesHistory.js splits the
 //           total between the parcels by our estimate of each (2026-12-09).
+//
+// Since 2026-08-11 each sale is the one chain_sales.js read from the chain by the
+// sales bot's rules: the gross price, what one order sold together (no guessing from
+// the price), and the parcels a buyer gave on top of the cash, which OpenSea does not
+// report as a sale at all. `deal` holds what the other columns cannot say:
+//   side       'ask' | 'bid', only where the currency does not give it (a listing
+//              priced in WETH)
+//   paid       parcels the buyer gave as well, [ids]
+//   paidOther  how many NFTs of other collections the buyer gave
+//   others     how many NFTs of other collections were sold in the same order
+//   order      which order of the transaction a bundle belongs to
+// `chain.block` is the last block read: the server follows the chain from there.
 
 const fs = require('fs');
 const path = require('path');
@@ -58,6 +70,38 @@ const BUNDLE_MIN_FLOOR_MULTIPLE = 1.5;
 const ORDER_TOTALS = (() => { try { return require('./order-totals.json'); } catch { return {}; } })();
 const conventionOf = (tx, date) => ORDER_TOTALS[tx]?.convention || (date < '2022-07-01' ? 'total' : 'item');
 
+const BLUR_POOL = '0x0000000000a39bb272e79075ade125fd351887ac';
+
+/** chain_sales.js's sales, keyed "tx:tokenId", and the last block it read. */
+function readChain(db) {
+  try {
+    return {
+      onChain: new Map(db.prepare("SELECT * FROM chain_sales WHERE currency <> '' AND price > 0").all().map((c) => [`${c.tx_hash}:${c.token_id}`, c])),
+      chainBlock: db.prepare("SELECT last_block FROM chain_scan_state WHERE name = 'sales'").get()?.last_block ?? null,
+    };
+  } catch { return { onChain: new Map(), chainBlock: null }; }   // never run on this DB
+}
+
+/** The row of a sale read from the chain: kind, legs, price per leg, total and deal. */
+function chainShape(c, currency, txLegs) {
+  const ids = JSON.parse(c.bundle_ids);
+  const paid = JSON.parse(c.paid_ids);
+  const together = ids.length + c.bundle_other;
+  const deal = {};
+  if (c.side !== (currency === 0 ? 'ask' : 'bid')) deal.side = c.side;
+  if (paid.length) deal.paid = paid;
+  if (c.paid_other) deal.paidOther = c.paid_other;
+  if (c.bundle_other) deal.others = c.bundle_other;
+  if (together > 1) deal.order = c.log_index;
+  return {
+    kind: together > 1 ? 2 : txLegs > 1 ? 1 : 0,
+    legs: together > 1 ? together : txLegs,
+    price: c.price / together,
+    total: together > 1 ? c.price : null,
+    deal: Object.keys(deal).length ? deal : null,
+  };
+}
+
 function main() {
   const db = new Database(DB_PATH, { readonly: true });
   const floorIndex = new Map(
@@ -73,8 +117,23 @@ function main() {
       AND is_wash = 0
       AND price_native > 0
     ORDER BY event_unix, tx_hash, token_id
-  `).all().filter((r) => r.token in CURRENCY);
+  `).all().filter((r) => r.token in CURRENCY).map((r) => ({ ...r, tx_hash: r.tx_hash.toLowerCase() }));
+  const { onChain, chainBlock } = readChain(db);
   db.close();
+  for (const r of rows) {
+    const c = onChain.get(`${r.tx_hash}:${r.token_id}`);
+    if (!c) continue;
+    onChain.delete(`${r.tx_hash}:${r.token_id}`);
+    Object.assign(r, { chain: c, buyer: c.buyer || r.buyer, seller: c.seller || r.seller });
+  }
+  // What is left, OpenSea does not call a sale: part of the price was parcels.
+  for (const c of onChain.values()) {
+    rows.push({
+      tx_hash: c.tx_hash, token_id: c.token_id, event_unix: c.unix, event_ts: new Date(c.unix * 1000).toISOString(),
+      token: c.market === 'blur' && c.side === 'bid' ? BLUR_POOL : c.payment_token, buyer: c.buyer, seller: c.seller, chain: c,
+    });
+  }
+  rows.sort((a, b) => a.event_unix - b.event_unix || (a.tx_hash < b.tx_hash ? -1 : a.tx_hash > b.tx_hash ? 1 : a.token_id - b.token_id));
 
   // Per-transaction shape, to tell a bundle order from a sweep.
   const byTx = new Map();
@@ -96,19 +155,23 @@ function main() {
   const lines = rows.map((r) => {
     const t = byTx.get(r.tx_hash);
     const legs = t.tokens.size;
-    let kind = 0;
-    if (legs > 1) {
+    const shape = r.chain ? chainShape(r.chain, CURRENCY[r.token], legs) : null;
+    let kind = shape?.kind ?? 0;
+    if (!shape && legs > 1) {
       const floor = floorIndex.get(r.event_ts.slice(0, 10));
       const oneOrder = t.prices.size === 1 && t.buyers.size === 1 && t.sellers.size === 1;
       kind = oneOrder && floor > 0 && r.price_native >= BUNDLE_MIN_FLOOR_MULTIPLE * floor ? 2 : 1;
     }
     counts[KINDS[kind]]++;
     const row = [
-      r.event_unix, r.token_id, Number(r.price_native.toFixed(8)), CURRENCY[r.token],
-      legs, kind, addr(r.buyer), addr(r.seller), r.tx_hash.toLowerCase(),
+      r.event_unix, r.token_id, Number((shape?.price ?? r.price_native).toFixed(8)), CURRENCY[r.token],
+      shape?.legs ?? legs, kind, addr(r.buyer), addr(r.seller), r.tx_hash,
     ];
-    if (kind === 2) {
-      const total = conventionOf(r.tx_hash.toLowerCase(), r.event_ts.slice(0, 10)) === 'total' ? r.price_native : r.price_native * legs;
+    if (shape) {
+      if (shape.total != null || shape.deal) row.push(shape.total == null ? null : Number(shape.total.toFixed(8)));
+      if (shape.deal) row.push(shape.deal);
+    } else if (kind === 2) {
+      const total = conventionOf(r.tx_hash, r.event_ts.slice(0, 10)) === 'total' ? r.price_native : r.price_native * legs;
       row.push(Number(total.toFixed(8)));
     }
     return JSON.stringify(row);
@@ -118,7 +181,8 @@ function main() {
     version: 1,
     exportedAt: new Date().toISOString(),
     source: 'sales database/terraforms_sales.db via export_sales_history.js',
-    columns: ['unix', 'tokenId', 'price', 'currency', 'legs', 'kind', 'buyer', 'seller', 'tx', 'total'],
+    columns: ['unix', 'tokenId', 'price', 'currency', 'legs', 'kind', 'buyer', 'seller', 'tx', 'total', 'deal'],
+    chain: { block: chainBlock },
     currencies: CURRENCIES,
     kinds: KINDS,
   };
