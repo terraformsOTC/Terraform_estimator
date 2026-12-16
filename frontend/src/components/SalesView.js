@@ -179,7 +179,7 @@ function BundleOutline({ edge }) {
 }
 
 function SaleRow({ sale, bundleEdge }) {
-  const { tokenId, traits, pricing, salePrice, currency, basis, reference, vsReference, closingDate, seller, winner, sellerEns, winnerEns, kind, legs, bundleWith, orderTotal, priceInferred } = sale;
+  const { tokenId, traits, pricing, salePrice, currency, basis, reference, vsReference, closingDate, seller, winner, sellerEns, winnerEns, sellerOpenSea, winnerOpenSea, kind, legs, bundleWith, orderTotal, priceInferred } = sale;
   // The column next to the percentage is the number the percentage was measured
   // against, and it is labelled with which basis that was. The row must state
   // one comparison, not two — showing a reference the figure was not computed
@@ -231,10 +231,10 @@ function SaleRow({ sale, bundleEdge }) {
         <PropertyStack traits={traits} pricing={pricing} />
       </td>
       <td className="py-3 pr-4 hidden lg:table-cell text-xs">
-        <WalletLink address={seller} ens={sellerEns} />
+        <WalletLink address={seller} ens={sellerEns} openSea={sellerOpenSea} />
       </td>
       <td className="py-3 pr-4 hidden lg:table-cell text-xs">
-        <WalletLink address={winner} ens={winnerEns} />
+        <WalletLink address={winner} ens={winnerEns} openSea={winnerOpenSea} />
       </td>
       {/* Relative to the viewer's clock: the server's cached HTML said it earlier. */}
       <td className="py-3 pr-4 hidden sm:table-cell text-xs opacity-55 whitespace-nowrap" suppressHydrationWarning>
