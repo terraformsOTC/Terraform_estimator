@@ -86,6 +86,8 @@ sales database/*
 # What each bundle order really fetched, read from the chain (nightly).
 !sales database/build_order_totals.js
 !sales database/order-totals.json
+# The same sales the sales bot posts, read from the chain by its rules (nightly).
+!sales database/chain_sales.js
 
 # Misc
 .DS_Store

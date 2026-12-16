@@ -30,7 +30,23 @@ const rows = db.prepare(`
   FROM v_model_sales
   ORDER BY event_unix
 `).all();
+// Sales paid partly in parcels are not in `sales` (OpenSea lists them as transfers;
+// chain_sales.js reads them). They count here like any other, the parcels valued below.
+let partExchanges = [];
+try {
+  partExchanges = db.prepare(`
+    SELECT c.tx_hash, c.token_id, c.unix AS event_unix, strftime('%Y-%m-%dT%H:%M:%S.000Z', c.unix, 'unixepoch') AS event_ts,
+           c.price AS price_native, upper(c.side) AS side,
+           (SELECT floor_eth FROM floor_index_daily WHERE day <= date(c.unix, 'unixepoch') ORDER BY day DESC LIMIT 1) AS floor_at_sale, m.mode, m.zone,
+           0 AS is_wash, 0 AS is_bundle, c.seller, c.paid_ids
+    FROM chain_sales c
+    LEFT JOIN token_meta m ON m.token_id = c.token_id
+    WHERE c.paid_ids <> '[]' AND c.paid_other = 0 AND c.bundle_other = 0 AND json_array_length(c.bundle_ids) = 1
+  `).all();
+} catch { /* chain_sales.js has never run on this DB */ }
 db.close();
+rows.push(...partExchanges);
+rows.sort((a, b) => a.event_unix - b.event_unix);
 
 // Parcels a buyer gave as well as ETH, valued by the model at the sale's floor index
 // on the same side as the sale, and added to its price.
@@ -40,6 +56,8 @@ db.close();
 const SWAPS = [
   { tx: '0xe163d6bdef5d3266b9693c86b317a5886236da42bd47d1d511c713e0f7cfa2d4', forToken: 1955, tokenId: 2451,
     note: 'the buyer also gave #2451 (biome 0 Blossom)' },
+  ...partExchanges.filter((p) => groupOf(Number(p.token_id))).flatMap((p) => JSON.parse(p.paid_ids).map((tokenId) => (
+    { tx: p.tx_hash, forToken: p.token_id, tokenId, note: `the buyer also gave #${tokenId}` }))),
 ];
 const extras = {};
 for (const s of SWAPS) {
@@ -48,7 +66,9 @@ for (const s of SWAPS) {
   if (!row || !t) { console.log(`[grails] swap ${s.tx.slice(0, 10)}: sale or #${s.tokenId} not found, left out`); continue; }
   const e = estimateHedonic(t, Number(row.floor_at_sale), { floorBasis: 'index' });
   const value = Math.round((row.side === 'ASK' ? e.on : e.off) * 1000) / 1000;
-  extras[s.tx] = { forToken: s.forToken, tokenId: s.tokenId, value, note: s.note };
+  // several parcels given for one: their values add up under the first one's name
+  if (extras[s.tx]) { extras[s.tx].value = Math.round((extras[s.tx].value + value) * 1000) / 1000; extras[s.tx].note += `; ${s.note}`; }
+  else extras[s.tx] = { forToken: s.forToken, tokenId: s.tokenId, value, note: s.note };
   console.log(`[grails] swap: #${s.forToken} ${row.price_native} ETH + #${s.tokenId} valued ${value} at floor index ${row.floor_at_sale} (${row.side})`);
 }
 

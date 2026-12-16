@@ -113,25 +113,51 @@ function SalesHeadline({ total, summary, floor, ethUsd, filtered }) {
   );
 }
 
-// A bundle order has one real price, its total. The row's price is this parcel's
-// share of it, split by our estimate of each parcel when it sold (salesHistory.js
-// allocateBundles; 2026-12-09), marked "≈"; the note names the parcels it
-// sold with and gives the total. Long bundles name the first few. The count is on
-// the "total for N" line only (2026-12-08: no "×N" after "bundle").
-const BUNDLE_NAMED = 3;
-function BundleNote({ legs, others, orderTotal }) {
-  const named = others.slice(0, BUNDLE_NAMED);
-  const rest = others.length - named.length;
-  const title = `Sold together in one order${others.length ? ` with ${others.map((id) => `#${id}`).join(', ')}` : ''}`
-    + `${orderTotal > 0 ? ` for ${orderTotal.toFixed(3)} in all` : ''}. `
-    + 'The price shown is this parcel’s share, split by our estimate of each parcel when it sold.';
+// Up to 4 decimals without trailing zeros, as the sales bot writes a price.
+const formatEth = (n) => String(Number(n.toFixed(4)));
+
+const NAMED = 3;
+function ParcelList({ ids }) {
+  const named = ids.slice(0, NAMED);
+  return named.map((id, i) => (
+    <span key={id}>{i ? ', ' : ''}<a href={`/?token=${id}`}>#{id}</a></span>
+  ));
+}
+
+// The price line the sales bot posts (2026-12-16: the two say the same about a sale):
+// "11.5 WETH + #2440 (take-bid)". The parcels a buyer gave on top of the cash are part
+// of the price; take-ask is a listing bought, take-bid an offer accepted.
+function PriceLine({ sale }) {
+  const { displayPrice, currency, side, paidWith } = sale;
+  const ids = paidWith?.tokenIds || [];
+  const more = ids.length - NAMED;
+  const others = paidWith?.otherNfts || 0;
+  return (
+    <>
+      <span className="whitespace-nowrap">{formatEth(displayPrice ?? sale.salePrice)} {currency}</span>
+      {ids.length > 0 && <span className="whitespace-nowrap"> + <ParcelList ids={ids} />{more > 0 && `, ${more} more`}</span>}
+      {others > 0 && <span className="whitespace-nowrap"> + {others} other NFT{others === 1 ? '' : 's'}</span>}
+      {side && (
+        <span className="block text-xs opacity-50" title={side === 'bid' ? 'the seller accepted an offer' : 'the buyer took a listing'}>
+          take-{side}
+        </span>
+      )}
+    </>
+  );
+}
+
+// A bundle order has one real price, its total, shown on every parcel in it. This
+// parcel's share is ours: the total split by our estimate of each parcel when it sold
+// (salesHistory.js allocateBundles; 2026-12-09).
+function BundleNote({ legs, others, share, inferred }) {
+  const rest = others.length - NAMED;
+  const title = `Sold together in one order${others.length ? ` with ${others.map((id) => `#${id}`).join(', ')}` : ''}. `
+    + 'The price is for the whole order. The share is our split of it, by our estimate of each parcel when it sold.';
   return (
     <span className="block text-xs opacity-50" title={title}>
-      bundle
-      {named.length > 0 && <> with {named.map((id, i) => (
-        <span key={id}>{i ? ', ' : ''}<a href={`/?token=${id}`}>#{id}</a></span>
-      ))}{rest > 0 && ` +${rest}`}</>}
-      <span className="block opacity-70">{orderTotal > 0 ? `${orderTotal.toFixed(3)} ` : ''}total for {legs}</span>
+      bundle of {legs}
+      {others.length > 0 && <> with <ParcelList ids={others} />{rest > 0 && `, ${rest} more`}</>}
+      {inferred && <span className="block opacity-70">this parcel ≈ {formatEth(share)}</span>}
     </span>
   );
 }
@@ -179,7 +205,7 @@ function BundleOutline({ edge }) {
 }
 
 function SaleRow({ sale, bundleEdge }) {
-  const { tokenId, traits, pricing, salePrice, currency, basis, reference, vsReference, closingDate, seller, winner, sellerEns, winnerEns, sellerOpenSea, winnerOpenSea, kind, legs, bundleWith, orderTotal, priceInferred } = sale;
+  const { tokenId, traits, pricing, salePrice, basis, reference, vsReference, closingDate, seller, winner, sellerEns, winnerEns, sellerOpenSea, winnerOpenSea, kind, legs, bundleWith, priceInferred, paidWith, paidValue, position, antennaOn } = sale;
   // The column next to the percentage is the number the percentage was measured
   // against, and it is labelled with which basis that was. The row must state
   // one comparison, not two — showing a reference the figure was not computed
@@ -200,13 +226,9 @@ function SaleRow({ sale, bundleEdge }) {
         </a>
       </td>
       <td className="py-3 pr-4">
-        <span className="flex items-center gap-1 whitespace-nowrap">
-          <EthIcon width={8} height={13} />
-          {priceInferred ? '≈' : ''}{salePrice.toFixed(3)}
-          {currency === 'WETH' && <span className="text-xs opacity-40 ml-0.5">w</span>}
-        </span>
+        <PriceLine sale={sale} />
         {kind === 'bundle' && (
-          <BundleNote legs={legs} others={bundleWith || []} orderTotal={orderTotal} />
+          <BundleNote legs={legs} others={bundleWith || []} share={salePrice} inferred={priceInferred} />
         )}
       </td>
       <td
@@ -228,7 +250,7 @@ function SaleRow({ sale, bundleEdge }) {
         </a>
       </td>
       <td className="py-3 pr-4">
-        <PropertyStack traits={traits} pricing={pricing} />
+        <PropertyStack traits={traits} pricing={pricing} position={position} antennaOn={antennaOn} showMode />
       </td>
       <td className="py-3 pr-4 hidden lg:table-cell text-xs">
         <WalletLink address={seller} ens={sellerEns} openSea={sellerOpenSea} />
@@ -251,6 +273,7 @@ function SaleRow({ sale, bundleEdge }) {
         <span
           className="text-xs px-1 font-medium whitespace-nowrap"
           style={{ color: errColor, border: `1px solid ${errColor}`, opacity: 0.9 }}
+          title={paidWith && paidValue > 0 ? `cash plus ${formatEth(paidValue)} ETH, our estimate of the parcels given` : undefined}
         >
           {errLabel}
         </span>

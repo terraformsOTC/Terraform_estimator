@@ -161,7 +161,7 @@ function wordAsTokenId(hex) {
 
 /**
  * Which parcels a batch of logs touched: changed (re-read tokenURI), antenna,
- * transferred, and `transfers` in log order with the new owner of each.
+ * transferred, and `transfers` in log order with the new owner and transaction of each.
  */
 function parcelIdsFromLogs(logs) {
   const changed = new Set(), antenna = new Set(), transferred = new Set();
@@ -172,7 +172,7 @@ function parcelIdsFromLogs(logs) {
       const id = wordAsTokenId(log.topics[3]);
       if (id) {
         transferred.add(id);
-        transfers.push({ tokenId: id, from: ethers.getAddress('0x' + log.topics[1].slice(26)), to: ethers.getAddress('0x' + log.topics[2].slice(26)) });
+        transfers.push({ tokenId: id, from: ethers.getAddress('0x' + log.topics[1].slice(26)), to: ethers.getAddress('0x' + log.topics[2].slice(26)), txHash: log.transactionHash });
       }
     } else if (t0 === TOPIC.daydreaming || t0 === TOPIC.terraformed) {
       const id = wordAsTokenId(log.data);

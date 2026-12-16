@@ -1115,8 +1115,10 @@ app.get('/sales', async (req, res) => {
 
 // ─── SALES HISTORY ────────────────────────────────────────────────────────────
 // Every sale since mint, exported nightly from the maintainer's sales DB (see
-// salesHistory.js), plus live sales newer than the export. Filterable by mode,
-// chroma, level, zone and biome; paged newest first.
+// salesHistory.js), plus the sales since the export: read from the chain within a
+// minute, by the sales bot's rules (chainSales.js), or from OpenSea's feed above until
+// the chain has been read. Filterable by mode, chroma, level, zone and biome; paged
+// newest first.
 //
 // Its own path, not /sales/history: app.use('/sales', feedLimiter) would also
 // match that, and a filter panel sends a request per click.
@@ -1124,8 +1126,12 @@ const { createSalesHistory } = require('./salesHistory');
 function loadOptionalJson(name) {
   try { return require(`./${name}`); } catch { return null; }
 }
+const { createChainFeed } = require('./chainSales');
+const salesExport = loadOptionalJson('sales-history.json');
+const chainFeed = createChainFeed({ provider: () => getProvider().provider });
 const salesHistory = createSalesHistory({
-  history: loadOptionalJson('sales-history.json'),
+  history: salesExport,
+  chainSales: chainFeed.sales,
   floorIndex: loadOptionalJson('floor-index.json'),
   getSnapshotTraits,
   floorHistory: () => FLOOR_HISTORY,
@@ -1153,6 +1159,9 @@ app.get('/sales-history', async (req, res) => {
       s.sellerOpenSea = seller?.openSea ?? null;
       s.winnerEns = winner?.ens ?? null;
       s.winnerOpenSea = winner?.openSea ?? null;
+      const [, x, y] = PARCEL_CONSTANTS[s.tokenId] || [];
+      s.position = Number.isInteger(x) && Number.isInteger(y) ? [x, y] : null;
+      s.antennaOn = (antennaOverrides.get(s.tokenId) ?? MINTED_TRAITS_SNAPSHOT?.get(s.tokenId))?.antennaOn === true;
     }
     const { price: floor, isLive: floorIsLive } = await getFloorPrice();
     res.set('Cache-Control', force ? 'no-store' : FEED_CACHE_CONTROL);
@@ -2286,6 +2295,7 @@ app.get('/health', async (_req, res) => {
     feeds: {
       listings: listingsResource.stats(),
       sales: salesResource.stats(),
+      chainSales: chainFeed.stats(),
     },
     parcels: { ...parcelStore.stats(), handoff: parcelHandoff },
     // wallets = looked up so far; waiting = still to ask OpenSea (walletNames.js).
@@ -2389,28 +2399,19 @@ async function buildWeeklyReportData() {
   // feed. Full pagination + the dedup in fetchOpenSeaListings gives the true count
   // and the true (cheapest) floor. Snapshot traits cover all 9911 minted parcels,
   // so scoring the larger set adds no RPC cost.
-  // computeRecentSales limit matches what /sales already uses.
-  // Sales is load-bearing — anything else can degrade gracefully.
-  const [salesRes, listingsRes, collectorsRes, ethUsdRes] = await Promise.allSettled([
-    computeRecentSales({
-      apiKey: OPENSEA_API_KEY,
-      fetchWithRetry,
-      getParcelTraits,
-      getFloorPrice,
-      floorAt,
-      // Same offer floor as /sales, so a sale's over/under figure does not
-      // change depending on which surface reports it.
-      offerAt: (ts) => bidAt(FLOOR_HISTORY, ts),
-      parcelBidAt: saleBidFor,
-      topOffer: currentTopOffer,
-    }),
+  // Sales are the sales page's own rows for the week, so the two cannot disagree. They
+  // are load-bearing — anything else can degrade gracefully.
+  const [salesRes, floorRes, listingsRes, collectorsRes, ethUsdRes] = await Promise.allSettled([
+    // OpenSea's feed is only needed while the chain feed is not ready.
+    (async () => salesHistory.since(Math.floor(sevenDaysAgo / 1000), chainFeed.sales().ready ? null : await salesResource.get()))(),
+    getFloorPrice(),
     fetchOpenSeaListings(),
     fetchCollectorsCount(),
     fetchEthUsdPrice(),
   ]);
 
   if (salesRes.status === 'rejected') throw salesRes.reason;
-  const salesResult = salesRes.value;
+  const weeklySales = salesRes.value;
   const listingsRaw = listingsRes.status === 'fulfilled' ? listingsRes.value : [];
   const collectors  = collectorsRes.status === 'fulfilled' ? collectorsRes.value : null;
   const ethUsd      = ethUsdRes.status === 'fulfilled' ? ethUsdRes.value : null;
@@ -2423,17 +2424,11 @@ async function buildWeeklyReportData() {
   // feed misses the cheapest parcels entirely and reads the floor high.
   // Measured 2026-09-14: listings scan 0.2100 against a true floor of 0.2052.
   // Falls back to the cheapest visible listing only if Alchemy is unavailable.
-  const floor = salesResult.floor ?? listingsRaw[0]?.listedPrice;
-  const floorIsLive = salesResult.floorIsLive;
+  const floor = floorRes.value?.price ?? listingsRaw[0]?.listedPrice;
+  const floorIsLive = floorRes.value?.isLive ?? false;
 
   // ── Weekly sales (past 7 days only) ──
-  // closingDate from OpenSea is a Unix timestamp in seconds — convert to ms for Date comparison.
-  const sevenDaysAgoMs = sevenDaysAgo.getTime();
-  const weeklySales = salesResult.sales.filter(s => {
-    if (!s.closingDate) return false;
-    const ms = typeof s.closingDate === 'number' ? s.closingDate * 1000 : new Date(s.closingDate).getTime();
-    return ms >= sevenDaysAgoMs;
-  });
+  // A sale paid partly in parcels counts its cash.
   const weekly_sales_count = weeklySales.length;
   const weekly_volume_eth =
     Math.round(
@@ -2452,6 +2447,7 @@ async function buildWeeklyReportData() {
       chroma: s.traits?.chroma ?? null,
       specialType: s.traits?.specialType ?? null,
       price_eth: s.salePrice,
+      also_paid_parcels: s.paidWith?.tokenIds ?? [],
       // Exactly what /sales shows for this sale: the reference decideBasis chose
       // (the ask-side estimate, or the floor for a plain parcel that sold below
       // it) and the sale measured against it. What a parcel is worth is what it
@@ -2461,7 +2457,7 @@ async function buildWeeklyReportData() {
       // side — the newsletter and the site then disagreed about the same sale, and
       // a parcel dumped into a bid read as fairly priced. Before that it was v1.
       estimated_value_eth: s.reference ?? null,
-      price_to_estimate_ratio: s.reference > 0 ? Math.round((s.salePrice / s.reference) * 100) / 100 : null,
+      price_to_estimate_ratio: typeof s.vsReference === 'number' ? Math.round((1 + s.vsReference) * 100) / 100 : null,
       comparison_basis: s.basis ?? null,
       buyer_wallet: s.winner,
       seller_wallet: s.seller,
@@ -2916,9 +2912,17 @@ app.listen(PORT, async () => {
       }
       for (const id of transferred) ownerCache.delete(id);
       for (const t of transfers) ownerIndex.applyTransfer(t.tokenId, t.to);
+      chainFeed.add(transfers.map(t => t.txHash)).then(() => {
+        // names for the new buyers and sellers, so a sale reaches /sales with them
+        walletNames.names(chainFeed.sales().sales.flatMap(s => [s.seller, s.buyer]).filter(Boolean));
+      });
     },
-    onGap: () => parcelStore.warm({ concurrency: 2, delayMs: 400, force: true }),
+    onGap: () => {
+      parcelStore.warm({ concurrency: 2, delayMs: 400, force: true });
+      chainFeed.start(salesExport?.chain?.block + 1);
+    },
   });
+  chainFeed.start(salesExport?.chain?.block + 1);
   if (!process.env.ALCHEMY_API_KEY) console.warn('[startup] ALCHEMY_API_KEY not set — floor price will use hardcoded fallback');
   if (!process.env.OPENSEA_API_KEY) console.warn('[startup] OPENSEA_API_KEY not set — listings and sales feeds disabled');
   try {

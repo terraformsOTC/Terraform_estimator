@@ -4,7 +4,13 @@
 // nightly (sales database/export_sales_history.js) to sales-history.json, with the
 // daily floor index beside it, and commits both. This module loads the export,
 // prices each sale with today's model at the floor in force when it sold, and
-// merges in live OpenSea sales newer than the export.
+// merges in the sales newer than the export: read from the chain (chainSales.js), or
+// OpenSea's live feed until the chain has been read.
+//
+// The sales bot posts the same sales and says the same about each (2026-12-16), so a
+// row carries what its post does: `displayPrice` (the whole order's cash), the
+// currency, `side` (take-ask: a listing was taken; take-bid: an offer was),
+// `bundleWith`, and `paidWith`, the parcels the buyer gave as well as the cash.
 //
 // Pricing a past sale:
 //   - the live listing floor from floor-history.json when a reading exists within
@@ -104,13 +110,14 @@ function facets(sales, filters) {
  * Totals over the whole filtered set, not just the page. A bundle order's legs
  * carry their shares of its total (allocateBundles), so they add up to it in the
  * volume; their shares are inferred, so they stay out of the over/under averages.
+ * So does a sale paid partly in parcels, whose volume is its cash.
  */
 function summarize(sales) {
   let volume = 0;
   const vs = { floor: [], estimate: [] };
   for (const s of sales) {
     volume += s.salePrice;
-    if (s.kind === 'bundle') continue;
+    if (s.kind === 'bundle' || s.paidWith) continue;
     if (typeof s.vsReference === 'number' && vs[s.basis]) vs[s.basis].push(s.vsReference);
   }
   const stat = (xs) => {
@@ -133,21 +140,32 @@ function summarize(sales) {
   };
 }
 
+// The legs of each bundle order. One transaction can settle two of them.
+function bundles(sales) {
+  const byOrder = new Map();
+  for (const s of sales) {
+    if (s.kind !== 'bundle' || !s.txHash) continue;
+    const key = `${s.txHash}:${s.orderIndex ?? ''}`;
+    if (!byOrder.has(key)) byOrder.set(key, []);
+    byOrder.get(key).push(s);
+  }
+  return [...byOrder.values()];
+}
+
 // Each leg of a bundle order names the other parcels in it, so a row can say
 // what it sold together with.
 function linkBundles(sales) {
-  const byTx = new Map();
-  for (const s of sales) {
-    if (s.kind !== 'bundle' || !s.txHash) continue;
-    if (!byTx.has(s.txHash)) byTx.set(s.txHash, []);
-    byTx.get(s.txHash).push(s.tokenId);
-  }
-  for (const s of sales) {
-    if (s.kind === 'bundle' && byTx.has(s.txHash)) {
-      s.bundleWith = byTx.get(s.txHash).filter((id) => id !== s.tokenId).sort((a, b) => a - b);
-    }
+  for (const legs of bundles(sales)) {
+    const ids = legs.map((s) => s.tokenId).sort((a, b) => a - b);
+    for (const s of legs) s.bundleWith = ids.filter((id) => id !== s.tokenId);
   }
 }
+
+// A taken listing pays in ETH, an accepted offer in WETH or Blur Pool ETH; the
+// export says so where a sale is the exception.
+const sideOf = (currency) => (currency === 'ETH' ? 'ask' : 'bid');
+// The bot calls Blur Pool ETH what it is worth: ETH.
+const displayCurrency = (currency) => (currency === 'BETH' ? 'ETH' : currency);
 
 // export_sales_history.js's rule, for live sales newer than the export.
 const BUNDLE_MIN_FLOOR_MULTIPLE = 1.5;
@@ -166,22 +184,23 @@ const BUNDLE_MIN_FLOOR_MULTIPLE = 1.5;
  * the order's, against the sum of the estimates.
  */
 function allocateBundles(sales) {
-  const byTx = new Map();
-  for (const s of sales) {
-    if (s.kind !== 'bundle' || !s.txHash || !(s.orderTotal > 0)) continue;
-    if (!byTx.has(s.txHash)) byTx.set(s.txHash, []);
-    byTx.get(s.txHash).push(s);
-  }
-  for (const legs of byTx.values()) {
+  for (const legs of bundles(sales)) {
     const total = legs[0].orderTotal;
+    if (!(total > 0)) continue;
+    // Other collections' NFTs in the order took some of the money; how much is unknown.
+    if (legs[0].otherNfts) {
+      for (const s of legs) { s.salePrice = Math.round((total / legs.length) * 1e6) / 1e6; s.priceInferred = true; }
+      continue;
+    }
     const weighed = legs.every((s) => s.estimate > 0);
     const sum = weighed ? legs.reduce((a, s) => a + s.estimate, 0) : legs.length;
     for (const s of legs) {
-      s.salePrice = Math.round((total * (weighed ? s.estimate : 1) / sum) * 1e6) / 1e6;
+      const share = (weighed ? s.estimate : 1) / sum;
+      s.salePrice = Math.round(total * share * 1e6) / 1e6;
       s.priceInferred = true;
       s.basis = null; s.reference = null; s.vsReference = null;
-      if (s.estimate > 0 && s.floorAtSale > 0) {
-        const { basis, reference, vsReference } = decideBasis({ salePrice: s.salePrice, saleFloor: s.floorAtSale, estimate: s.estimate });
+      if (s.estimate > 0 && s.floorAtSale > 0 && s.paidValue !== null) {
+        const { basis, reference, vsReference } = decideBasis({ salePrice: s.salePrice + (s.paidValue || 0) * share, saleFloor: s.floorAtSale, estimate: s.estimate });
         s.basis = basis; s.reference = reference; s.vsReference = vsReference;
       }
     }
@@ -193,8 +212,9 @@ function allocateBundles(sales) {
  * @param floorIndex   parsed floor-index.json, or null
  * @param getSnapshotTraits  (tokenId) -> traits | null
  * @param floorHistory () -> the live [{ts, floor}] history, sorted
+ * @param chainSales   () -> createChainFeed's sales(), or absent
  */
-function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHistory, parcelBidAt }) {
+function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHistory, parcelBidAt, chainSales }) {
   const days = floorIndex?.days || {};
   const dayKeys = Object.keys(days).sort();
 
@@ -256,14 +276,52 @@ function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHisto
         estimateHedonic(traits, floor, { floorBasis: live != null ? 'live' : 'index' }),
         parcelBid && !(parcelBid.price <= (collectionBid ?? 0)) ? parcelBid.price : collectionBid);
       sale.estimate = est.on;
-      if (sale.kind !== 'bundle') {
+      if (sale.paidWith) sale.paidValue = paidValue(sale, floor, live != null ? 'live' : 'index');
+      if (sale.kind !== 'bundle' && sale.paidValue !== null) {
         const { basis, reference, vsReference } = decideBasis({
-          salePrice: sale.salePrice, saleFloor: floor, estimate: est.on,
+          salePrice: sale.salePrice + (sale.paidValue || 0), saleFloor: floor, estimate: est.on,
         });
         sale.basis = basis; sale.reference = reference; sale.vsReference = vsReference;
       }
     } catch { /* unpriceable: left without an estimate */ }
     return sale;
+  }
+
+  // What the parcels a buyer gave were worth when they changed hands: our estimate of
+  // each, added to the cash to grade the sale (2026-12-09, on #1955: "the ETH it
+  // traded for plus the value of that biome 0 Blossom parcel"). Null when some of it
+  // has no estimate (another collection's NFT): the sale is then not graded.
+  function paidValue(sale, floor, floorBasis) {
+    if (sale.paidWith.otherNfts) return null;
+    let sum = 0;
+    for (const id of sale.paidWith.tokenIds) {
+      const { traits } = tokenFacts(id);
+      if (!traits) return null;
+      sum += estimateHedonic(traits, floor, { floorBasis })[sale.side === 'bid' ? 'off' : 'on'];
+    }
+    return Math.round(sum * 1e6) / 1e6;
+  }
+
+  // The fields every row has, whichever source it came from.
+  function shape({ txHash, tokenId, price, currency, side, unix, seller, buyer, legs, kind, orderTotal, orderIndex, others, paid, paidOther, source }) {
+    return {
+      eventId: `${txHash}:${tokenId}`,
+      txHash,
+      tokenId,
+      salePrice: price,
+      displayPrice: kind === 'bundle' ? orderTotal : price,
+      currency: displayCurrency(currency),
+      side: side || sideOf(currency),
+      closingDate: unix,
+      seller, winner: buyer,
+      legs, kind,
+      orderTotal: kind === 'bundle' ? orderTotal : undefined,
+      orderIndex,
+      otherNfts: others || undefined,
+      paidWith: paid?.length || paidOther ? { tokenIds: paid || [], otherNfts: paidOther || 0 } : undefined,
+      basis: null, reference: null, vsReference: null, estimate: null,
+      source,
+    };
   }
 
   // Built on first use, newest first.
@@ -278,25 +336,20 @@ function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHisto
     historyRows = new Array(rows.length);
     historyKeys = new Set();
     for (let i = 0; i < rows.length; i++) {
-      const [unix, tokenId, price, cur, legs, kind, buyer, seller, tx, total] = rows[i];
+      const [unix, tokenId, price, cur, legs, kindIndex, buyer, seller, tx, total, deal] = rows[i];
+      const kind = kinds[kindIndex] || 'single';
       historyKeys.add(`${tx}:${tokenId}`);
-      historyRows[rows.length - 1 - i] = priceSale({
-        eventId: `${tx}:${tokenId}`,
-        txHash: tx,
-        tokenId,
-        salePrice: price,
+      historyRows[rows.length - 1 - i] = priceSale(shape({
+        txHash: tx, tokenId, price, unix, legs, kind,
         currency: currencies[cur] || 'ETH',
-        closingDate: unix,
         seller: addrs[seller] || null,
-        winner: addrs[buyer] || null,
-        legs,
-        kind: kinds[kind] || 'single',
+        buyer: addrs[buyer] || null,
         // A bundle's total (export_sales_history.js); an export from before the
         // column carried the total on every leg.
-        orderTotal: kinds[kind] === 'bundle' ? (total ?? price) : undefined,
-        basis: null, reference: null, vsReference: null, estimate: null,
+        orderTotal: total ?? price,
+        side: deal?.side, orderIndex: deal?.order, others: deal?.others, paid: deal?.paid, paidOther: deal?.paidOther,
         source: 'history',
-      });
+      }));
     }
     linkBundles(historyRows);
     allocateBundles(historyRows);
@@ -330,13 +383,35 @@ function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHisto
         // repeats its total, from the chain.
         if (bundle) s.orderTotal = legs.reduce((a, x) => a + x.salePrice, 0);
       }
+      if (bundle) for (const s of legs) s.displayPrice = s.orderTotal;
     }
     linkBundles(sales);
     allocateBundles(sales);
     return sales;
   }
 
-  // Live sales newer than the export, reshaped to the history row.
+  // Sales the chain feed has read since the export.
+  function fromChain(sales) {
+    const perTx = new Map();
+    for (const s of sales) perTx.set(s.txHash, (perTx.get(s.txHash) || 0) + 1);
+    const rows = sales.map((s) => {
+      const together = s.bundleTokenIds.length + s.bundleOtherNfts;
+      return priceSale(shape({
+        txHash: s.txHash, tokenId: s.tokenId, unix: s.unix, seller: s.seller, buyer: s.buyer,
+        price: s.price, currency: s.currency, side: s.side,
+        legs: together > 1 ? together : perTx.get(s.txHash),
+        kind: together > 1 ? 'bundle' : perTx.get(s.txHash) > 1 ? 'sweep' : 'single',
+        orderTotal: s.price, orderIndex: together > 1 ? s.logIndex : undefined, others: s.bundleOtherNfts,
+        paid: s.paidTokenIds, paidOther: s.paidOtherNfts,
+        source: 'live',
+      }));
+    });
+    linkBundles(rows);
+    allocateBundles(rows);
+    return rows;
+  }
+
+  // OpenSea's live sales newer than the export, reshaped to the history row.
   function fromLive(s) {
     const v2 = s.pricingV2;
     return {
@@ -344,7 +419,9 @@ function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHisto
       txHash: s.txHash || null,
       tokenId: s.tokenId,
       salePrice: s.salePrice,
-      currency: s.currency,
+      displayPrice: s.salePrice,
+      currency: displayCurrency(s.currency),
+      side: sideOf(s.currency),
       closingDate: s.closingDate,
       seller: s.seller,
       winner: s.winner,
@@ -359,22 +436,38 @@ function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHisto
     };
   }
 
-  let merged = { liveAt: undefined, sales: null, liveAdded: 0 };
+  // The export's order, reversed: newest first, with the legs of one transaction
+  // together (the page boxes a bundle's rows).
+  const newestFirst = (a, b) => b.closingDate - a.closingDate || String(b.txHash).localeCompare(String(a.txHash)) || b.tokenId - a.tokenId;
+
+  let merged = { key: undefined, sales: null, liveAdded: 0 };
   function allSales(live) {
     const base = historySales();
-    const liveAt = live?.fetchedAt ?? null;
-    if (merged.sales && merged.liveAt === liveAt) return merged;
-    const newest = base.length ? base[0].closingDate : 0;
-    const extra = (live?.sales || [])
-      .filter((s) => ETH_LIKE.has(s.currency) && !(s.txHash && historyKeys.has(`${s.txHash}:${s.tokenId}`)))
-      // Anything at or before the export's newest sale is already in it or was
-      // dropped from it on purpose (a self-trade, say); only newer sales merge.
-      .filter((s) => s.closingDate > newest)
-      .map(fromLive)
-      // Legs of one transaction stay together (the page boxes a bundle's rows).
-      .sort((a, b) => b.closingDate - a.closingDate || String(a.txHash).localeCompare(String(b.txHash)) || a.tokenId - b.tokenId);
-    classifyLive(extra);
-    merged = { liveAt, sales: extra.length ? [...extra, ...base] : base, liveAdded: extra.length };
+    // The chain feed reads every parcel transfer since the export, by the rules the
+    // sales bot posts by, so once it is ready it is the whole answer; OpenSea's feed
+    // stands in until then.
+    const chain = chainSales?.();
+    const key = chain?.ready ? `chain ${chain.version}` : `opensea ${live?.fetchedAt ?? null}`;
+    if (merged.sales && merged.key === key) return merged;
+    const inHistory = (s) => s.txHash && historyKeys.has(`${s.txHash}:${s.tokenId}`);
+    let extra;
+    if (chain?.ready) {
+      extra = fromChain(chain.sales.filter((s) => s.currency && !inHistory(s))).sort(newestFirst);
+    } else {
+      const newest = base.length ? base[0].closingDate : 0;
+      extra = (live?.sales || [])
+        .filter((s) => ETH_LIKE.has(s.currency) && !inHistory(s))
+        // Anything at or before the export's newest sale is already in it or was
+        // dropped from it on purpose (a self-trade, say); only newer sales merge.
+        .filter((s) => s.closingDate > newest)
+        .map(fromLive)
+        .sort(newestFirst);
+      classifyLive(extra);
+    }
+    // A sale the export missed can be older than its newest one.
+    const all = extra.length ? [...extra, ...base] : base;
+    if (extra.length && extra[extra.length - 1].closingDate < base[0]?.closingDate) all.sort(newestFirst);
+    merged = { key, sales: all, liveAdded: extra.length };
     return merged;
   }
 
@@ -433,7 +526,12 @@ function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHisto
     return [...new Set(historySales().flatMap((s) => [s.seller, s.winner]).filter(Boolean))];
   }
 
-  return { query, volumes, wallets, size: () => historySales().length };
+  /** Every sale since a moment, newest first. */
+  function since(unix, live = null) {
+    return allSales(live).sales.filter((s) => s.closingDate >= unix);
+  }
+
+  return { query, volumes, since, wallets, size: () => historySales().length };
 }
 
 const VOLUME_WINDOWS = [

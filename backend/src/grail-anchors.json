@@ -4,7 +4,7 @@
   "salesPerGroup": 3,
   "salesSince": "2023-01-01",
   "minFloorMultiple": 2,
-  "builtThrough": "2026-12-14T19:01:23.000Z",
+  "builtThrough": "2026-12-16T21:27:23.000Z",
   "groups": {
     "Seed": {
       "group": "Seed",
@@ -93,6 +93,24 @@
       "sales": [
         {
           "tokenId": 1955,
+          "date": "2026-12-16",
+          "ts": 1797456443,
+          "price": 11.791,
+          "side": "BID",
+          "floorIndex": 0.1808,
+          "zone": "Alto",
+          "mode": "Origin Terraform",
+          "tx": "0x991afc4e735d7a0c1eba45e1bbf7155208c60995a1ba1af1c9e9404cb9545594",
+          "paid": 11.5,
+          "extra": {
+            "tokenId": 2440,
+            "value": 0.291,
+            "note": "the buyer also gave #2440"
+          },
+          "level": 17
+        },
+        {
+          "tokenId": 1955,
           "date": "2026-06-12",
           "ts": 1781304467,
           "price": 12.092,
@@ -120,18 +138,6 @@
           "mode": "Origin Daydream",
           "tx": "0x997ab777c0fd25224191c79527efb1d54eb73e8e10c24b13c4a2b0d0a70413fb",
           "level": 11
-        },
-        {
-          "tokenId": 1955,
-          "date": "2024-05-24",
-          "ts": 1716591071,
-          "price": 12,
-          "side": "BID",
-          "floorIndex": 0.73,
-          "zone": "Alto",
-          "mode": "Origin Terraform",
-          "tx": "0xcf4dc918fa90da142414f436b2d29912279812a74c54affe03722d0f95f228f6",
-          "level": 17
         }
       ]
     },

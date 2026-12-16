@@ -47,7 +47,7 @@ const COLUMNS = [
   ['sale_time_utc', 'when the sale settled, ISO 8601 UTC'],
   ['unix', 'the same, as a Unix timestamp (seconds)'],
   ['token_id', 'the parcel, 1-9911'],
-  ['price', 'sale price in the currency column, as OpenSea reports it for this parcel. For kind=bundle it is not what this parcel sold for: OpenSea repeats the order total on every parcel for some orders and splits it evenly for others — use order_total'],
+  ['price', 'cash price in the currency column. Where paid_parcels is not empty the buyer gave those parcels as well, so it is only part of what was paid. For kind=bundle it is not what this parcel sold for: some orders repeat the order total on every parcel and others split it evenly — use order_total'],
   ['currency', 'ETH (a listing was bought), WETH (an offer was accepted) or BETH (Blur pool ETH, an accepted Blur bid)'],
   ['kind', 'single (one parcel in the transaction), sweep (several parcels, each its own order at its own price) or bundle (one order for several parcels)'],
   ['legs', 'parcels in the same transaction'],
@@ -56,6 +56,7 @@ const COLUMNS = [
   ['tx_hash', 'the Ethereum transaction'],
   ['floor_index_eth', "the estimator's daily floor index for that day (12th percentile of clean single-parcel sales over a trailing 14+ day window) — derived, not raw; empty where the index has no value"],
   ['order_total', 'kind=bundle only: what the buyer paid for the whole order, read from the transaction (build_order_totals.js; from the release through 2026-12); empty otherwise'],
+  ['paid_parcels', 'parcels the buyer gave on top of the cash, as token ids separated by spaces (read from the chain; from the release through 2026-12); empty for an ordinary sale'],
 ];
 
 // The market file (2026-12-01: the bid data belongs in the open data). Every sample of the floor
@@ -127,6 +128,7 @@ function main() {
       r[col.legs], sales.addresses[r[col.buyer]], sales.addresses[r[col.seller]], r[col.tx],
       f == null ? '' : f,
       col.total != null && r[col.total] != null ? r[col.total] : '',
+      (r[col.deal]?.paid || []).join(' '),
     ]);
     if (first === null) first = iso;
     last = iso;
@@ -193,7 +195,8 @@ function main() {
     'The same checksum is in sales-dataset.json, committed to the public repository, so you can check it',
     `against a source other than the website: ${REPO_URL}/commits/main/frontend/public/data/sales-dataset.json`,
     '',
-    'Source: on-chain sales collected from the OpenSea API (sales database/ in the repository).',
+    'Source: on-chain sales collected from the OpenSea API, and since August 2026 from the chain itself',
+    '(sales database/ in the repository).',
     '',
     `License: ${LICENSE.name}, ${LICENSE.url} (full text in ${LICENSE.file}).`,
     'To the extent possible under law, the publisher waives all copyright and related rights in this data:',

@@ -414,7 +414,9 @@ export function WalletLink({ address, ens, openSea, opacity = 0.9 }) {
 // tinted by rarity category (zone/biome/level); special + auto badges (godmode,
 // plague, basement, biome0, …) — and the mystery outlier flag for listings —
 // wrap underneath so no rarity signal is lost in the compact layout.
-export function PropertyStack({ traits, pricing, showMystery = false, opacity = 0.85 }) {
+// position, antennaOn and showMode are for the sales table, which says what the sales
+// bot's post says: "17 at {2, 7}", "Daydream Flow [A]". An origin has its own badge.
+export function PropertyStack({ traits, pricing, showMystery = false, opacity = 0.85, position = null, antennaOn = false, showMode = false }) {
   const { zone, biome, level, chroma, mode, specialType } = traits || {};
   const { zoneCategory, biomeCategory } = pricing || {};
   const levelCategory = getLevelCategory(level);
@@ -434,10 +436,10 @@ export function PropertyStack({ traits, pricing, showMystery = false, opacity = 
   return (
     <div className="flex flex-col gap-2">
       <div className="flex flex-col gap-0.5 text-xs leading-tight">
-        <Row k="L" color={catColor(levelCategory)}>{level}</Row>
+        <Row k="L" color={catColor(levelCategory)}>{level}{position && ` at {${position[0]}, ${position[1]}}`}</Row>
         <Row k="Z" color={catColor(zoneCategory)}>{zone}</Row>
         <Row k="B" color={catColor(biomeCategory)}>{biome}</Row>
-        <Row k="C">{chroma || 'Flow'}</Row>
+        <Row k="C">{showMode && mode && !mode.startsWith('Origin') ? `${mode} ` : ''}{chroma || 'Flow'}{antennaOn && <span title="antenna on"> [A]</span>}</Row>
       </div>
       {showBadgeRow && (
         <div className="flex items-center gap-1 flex-wrap">
