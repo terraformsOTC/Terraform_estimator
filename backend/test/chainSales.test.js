@@ -176,6 +176,12 @@ test('a provider that caps its batches is answered in slices, not read as a bloc
   } finally {
     global.fetch = real;
   }
+  // an answer that is not a list, or holds a refusal, goes to the next provider
+  for (const answer of [{ message: 'busy' }, [{ id: 0, result: 1 }], [{ id: 0, result: 1 }, { id: 1, error: { message: 'busy' } }]]) {
+    global.fetch = async () => new Response(JSON.stringify(answer));
+    await assert.rejects(rpcOnce('https://odd.invalid', [{ id: 0 }, { id: 1 }]), /busy|answered with/);
+  }
+  global.fetch = real;
   assert.equal(isRangeTooWideError(new Error(refusal)), false);
   assert.equal(isRangeTooWideError(new Error('query returned more than 10000 results')), true);
 });

@@ -72,28 +72,15 @@ function toSalesRow(s) {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Some backends answer null for a receipt others have: ask each in turn.
-async function oneReceipt(tx) {
-  const { RPCS, rpcOnce } = require('./build_dream_history');
-  for (let i = 0; i < RPCS.length * 4; i++) {
-    try {
-      const { result } = await rpcOnce(RPCS[i % RPCS.length], { jsonrpc: '2.0', id: 1, method: 'eth_getTransactionReceipt', params: [tx] });
-      if (result) return result;
-    } catch { /* the next one */ }
-    await sleep(500 * (1 + Math.floor(i / RPCS.length)));
-  }
-  throw new Error(`no RPC has the receipt of ${tx}`);
-}
-
 async function readSales(txs) {
-  const { rpc, timestamps, PACE_MS } = require('./build_dream_history');
+  const { rpc, askEach, timestamps, PACE_MS } = require('./build_dream_history');
   const found = [];
   for (let i = 0; i < txs.length; i += RECEIPTS_PER_CALL) {
     const chunk = txs.slice(i, i + RECEIPTS_PER_CALL);
     const res = await rpc(chunk.map((tx, id) => ({ jsonrpc: '2.0', id, method: 'eth_getTransactionReceipt', params: [tx] })));
-    const receipts = new Map((Array.isArray(res) ? res : []).map((r) => [r.id, r.result]));
+    const receipts = new Map(res.map((r) => [r.id, r.result]));
     for (let id = 0; id < chunk.length; id++) {
-      const receipt = receipts.get(id) || await oneReceipt(chunk[id]);
+      const receipt = receipts.get(id) || await askEach('eth_getTransactionReceipt', [chunk[id]]);
       for (const s of salesInReceipt(receipt)) {
         if (s.seller !== s.buyer) found.push({ ...s, block: Number(receipt.blockNumber) });
       }
