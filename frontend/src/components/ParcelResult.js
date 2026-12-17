@@ -4,7 +4,7 @@ import { CATEGORY_COLORS, SpecialBadge, headlineBadges, AutoBadgeStack, hasBadge
 import { ParcelGlyphRows, useAnimationHeight } from './ParcelGlyphRows';
 
 export default function ParcelResult({ parcel, ethUsd }) {
-  const { tokenId, traits, pricing, pricingV2, listing, owner } = parcel;
+  const { tokenId, traits, pricing, pricingV2, evidence, listing, owner } = parcel;
   const { zone, biome, level, chroma, mode, specialType, isOneOfOne, isGodmode, isS0, isLith0like, isGm, mysteryValue, mysteryOutlier, seed, x, y } = traits;
   const { estimatedValue, floor, zoneCategory, biomeCategory, isSpecial } = pricing;
 
@@ -26,6 +26,7 @@ export default function ParcelResult({ parcel, ethUsd }) {
       <div ref={columnRef} className="flex flex-col gap-4 flex-1">
         <HedonicEstimate
           pricingV2={pricingV2}
+          evidence={evidence}
           fallback={estimatedValue}
           floor={floor}
           ethUsd={ethUsd}

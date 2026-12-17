@@ -239,6 +239,34 @@ function subModelMultiple(modelKey, traits) {
   return { multiple: mult, parts };
 }
 
+// How far an estimate has typically been from the sale, by the number of sales behind
+// the parcel's least-sold trait. Measured 2026-12-17 on 3,316 single sales since October
+// 2024, each priced by a model fitted only on earlier sales: the median miss was 8.8%.
+const TYPICAL_MISS = [
+  { under: 60, miss: 0.25 },        // 86 sales
+  { under: 120, miss: 0.21 },       // 322
+  { under: 200, miss: 0.14 },       // 517
+  { under: Infinity, miss: 0.07 },  // 2,391
+];
+const FEW_SALES = 120;
+const SALES_BY_TRAIT = new Map((coeffs.money_sword_off?.prior_audit || []).map((a) => [`${a.kind} ${a.name}`, a.n]));
+
+/**
+ * What an estimate rests on, for the parcel page: how many sales each of the parcel's
+ * traits has had, fewest first, and how far such estimates typically miss. Null for the
+ * rare types, which are priced from their own sales (they name them), and for a parcel
+ * on the reference zone and biome, which have the most sales of all and no count here.
+ */
+function evidenceFor(traits) {
+  if (!traits || isTier2(traits) || (grailGroupOf(traits) && GRAIL_ANCHORS[grailGroupOf(traits)])) return null;
+  const sales = [['zone', traits.zone], ['biome', traits.biome], ['level', traits.level]]
+    .map(([kind, name]) => ({ kind, name: String(name), n: SALES_BY_TRAIT.get(`${kind} ${name}`) }))
+    .filter((s) => s.n != null)
+    .sort((a, b) => a.n - b.n);
+  if (!sales.length) return null;
+  return { sales, few: sales[0].n < FEW_SALES, typicalMiss: TYPICAL_MISS.find((m) => sales[0].n < m.under).miss };
+}
+
 function isTier2(traits) {
   return Boolean(traits.isGodmode) || TIER2_SPECIALS.has(traits.specialType);
 }
@@ -362,6 +390,7 @@ function estimateHedonic(traits, floor, opts = {}) {
 
 module.exports = {
   estimateHedonic,
+  evidenceFor,
   applyOfferFloor,
   isTier2,
   ASK_PREMIUM,

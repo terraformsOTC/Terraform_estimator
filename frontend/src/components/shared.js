@@ -18,12 +18,13 @@ export const parcelImage = (tokenId) => `/img/${tokenId}`;
 // are valued from the average of their own last 3 sales (tier 'grail', since
 // 2026-12-08; 3 sales since 12-09), and the line under the figure names them. Tier-2 is the older fallback for a type with no
 // usable sale: one number, rendered as one.
+const GRAIL_MISS = '28%';   // 15 sales since 2023, each priced from the 3 before it (2026-12-17); half were within 12%
 const GRAIL_NAMES = { Seed: 'X/Y-Seed', 'Level 1/20': 'level 1/20' };
 const saleDate = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
 });
 
-export function HedonicEstimate({ pricingV2, fallback, floor, ethUsd, listing }) {
+export function HedonicEstimate({ pricingV2, evidence, fallback, floor, ethUsd, listing }) {
   const collapsed = !pricingV2 || pricingV2.tier === 'tier2' || pricingV2.off === pricingV2.on;
   const low = pricingV2 ? pricingV2.off : fallback;
   const high = pricingV2 ? pricingV2.on : fallback;
@@ -65,6 +66,10 @@ export function HedonicEstimate({ pricingV2, fallback, floor, ethUsd, listing })
           ))}
         </p>
       )}
+      {pricingV2?.grail?.sales?.length > 0 && (
+        <p className="text-xs opacity-75 mt-1">few sales behind it. <MissLink>Average miss: {GRAIL_MISS}</MissLink></p>
+      )}
+      {evidence && <EvidenceLine evidence={evidence} />}
       {collapsed && pricingV2?.tierReason && (
         <p className="text-xs opacity-45 mt-1">
           {pricingV2.tierReason} — not enough sales data to give a high confidence price estimate.
@@ -72,6 +77,27 @@ export function HedonicEstimate({ pricingV2, fallback, floor, ethUsd, listing })
       )}
       {listing !== undefined && <ListingRow listing={listing} />}
     </div>
+  );
+}
+
+// How many sales an estimate rests on, trait by trait, and how far estimates with that
+// much behind them have typically been from the sale (hedonicModel.js evidenceFor).
+function EvidenceLine({ evidence }) {
+  const { sales, few, typicalMiss } = evidence;
+  const count = ({ kind, name, n }) => `${n.toLocaleString('en-US')} ${kind === 'zone' ? `in ${name}` : kind === 'biome' ? `in B${name}` : `on L${name}`}`;
+  return (
+    <p className={`text-xs mt-1 ${few ? 'opacity-75' : 'opacity-55'}`}>
+      {few ? 'few sales behind it' : 'sales behind it'}: {sales.map(count).join(', ')}.{' '}
+      <MissLink>Typical miss: {Math.round(typicalMiss * 100)}%</MissLink>
+    </p>
+  );
+}
+
+function MissLink({ children }) {
+  return (
+    <a href="/methodology#accuracy" className="whitespace-nowrap" title="how far past estimates with this much behind them were from the sale price">
+      {children}
+    </a>
   );
 }
 
