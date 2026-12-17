@@ -111,6 +111,15 @@ async function post(url, body) {
     err.rpc = json.error;
     throw err;
   }
+  // a batch is answered by a list, whole and without refusals, or by the next provider
+  if (Array.isArray(body)) {
+    const refused = Array.isArray(json) && json.find((r) => r.error);
+    if (!Array.isArray(json) || json.length !== body.length || refused) {
+      const err = new Error(refused ? refused.error.message || JSON.stringify(refused.error) : `batch of ${body.length} answered with ${JSON.stringify(json).slice(0, 120)}`);
+      err.rpc = refused?.error;
+      throw err;
+    }
+  }
   return json;
 }
 
@@ -128,6 +137,18 @@ async function rpc(body, attempt = 1) {
   const delay = lastErr?.retryAfterMs || (isRateLimitError(lastErr) ? Math.min(2000 * 2 ** (attempt - 1), 32000) : 1000 * attempt);
   await sleep(delay);
   return rpc(body, attempt + 1);
+}
+
+// Some backends answer null for a receipt or a block that others have: ask each in turn.
+async function askEach(method, params) {
+  for (let i = 0; i < RPCS.length * 4; i++) {
+    try {
+      const { result } = await rpcOnce(RPCS[i % RPCS.length], { jsonrpc: '2.0', id: 1, method, params });
+      if (result) return result;
+    } catch { /* the next one */ }
+    await sleep(500 * (1 + Math.floor(i / RPCS.length)));
+  }
+  throw new Error(`no RPC answers ${method} ${params[0]}`);
 }
 
 const call = async (method, params) => (await rpc({ jsonrpc: '2.0', id: 1, method, params })).result;
@@ -171,8 +192,8 @@ async function timestamps(blocks) {
     const chunk = blocks.slice(i, i + 50);
     const res = await rpc(chunk.map((b, j) => ({ jsonrpc: '2.0', id: j, method: 'eth_getBlockByNumber', params: [hex(b), false] })));
     for (const r of res) {
-      if (!r.result) throw new Error(`block ${chunk[r.id]}: ${JSON.stringify(r.error)}`);
-      out.set(chunk[r.id], parseInt(r.result.timestamp, 16));
+      const block = r.result || await askEach('eth_getBlockByNumber', [hex(chunk[r.id]), false]);
+      out.set(chunk[r.id], parseInt(block.timestamp, 16));
     }
     await sleep(PACE_MS);
   }
@@ -257,4 +278,4 @@ if (require.main === module) {
   main().catch((err) => { console.error(`[dreams] failed: ${err.message}`); process.exit(1); });
 }
 
-module.exports = { isRateLimitError, isRangeTooWideError, RPCS, rpcOnce, rpc, call, scan, timestamps, CONFIRMATIONS, PACE_MS };
+module.exports = { isRateLimitError, isRangeTooWideError, RPCS, rpcOnce, rpc, askEach, call, scan, timestamps, CONFIRMATIONS, PACE_MS };
