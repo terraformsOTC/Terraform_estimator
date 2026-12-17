@@ -1,6 +1,6 @@
 {
 "version":1,
-"exportedAt":"2026-12-16T03:20:18.134Z",
+"exportedAt":"2026-12-17T03:20:20.777Z",
 "source":"sales database/terraforms_sales.db via export_sales_history.js",
 "columns":["unix","tokenId","price","currency","legs","kind","buyer","seller","tx","total"],
 "currencies":["ETH","WETH","BETH"],
