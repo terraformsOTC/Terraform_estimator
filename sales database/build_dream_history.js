@@ -59,11 +59,38 @@ function isRateLimitError(err) {
 }
 
 function isRangeTooWideError(err) {
-  if (!err || isRateLimitError(err)) return false;
+  if (!err || isRateLimitError(err) || batchLimitIn(err)) return false;
   return /block range|query returned more|more than \d+|max results|response size|range.*exceed|exceeds .*range|narrow the request|ranges over|limit exceeded|too many (results|logs|blocks)/i.test(err.message || '');
 }
 
+// dRPC's free plan refuses a batch of more than 3 requests (2026-12-17). A refusal
+// that names its limit is answered in slices of that size, and remembered.
+const batchLimits = new Map();
+function batchLimitIn(err) {
+  return Number(/batch of more than (\d+) requests/i.exec(err?.message || '')?.[1]) || 0;
+}
+
 async function rpcOnce(url, body) {
+  const limit = Array.isArray(body) ? batchLimits.get(url) : 0;
+  if (limit && body.length > limit) {
+    const out = [];
+    for (let i = 0; i < body.length; i += limit) {
+      if (i) await sleep(PACE_MS);
+      out.push(...await post(url, body.slice(i, i + limit)));
+    }
+    return out;
+  }
+  try {
+    return await post(url, body);
+  } catch (err) {
+    const max = batchLimitIn(err);
+    if (!max || !Array.isArray(body) || body.length <= max) throw err;
+    batchLimits.set(url, max);
+    return rpcOnce(url, body);
+  }
+}
+
+async function post(url, body) {
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },

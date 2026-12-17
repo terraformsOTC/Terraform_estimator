@@ -156,3 +156,26 @@ test('a listing priced in WETH stays a taken listing, and Blur ETH reads as ETH'
   ]).query({}).sales;
   assert.deepStrictEqual(sales.map((s) => [s.currency, s.side]), [['ETH', 'bid'], ['WETH', 'ask']]);
 });
+
+test('a provider that caps its batches is answered in slices, not read as a block-range refusal', async () => {
+  const { rpcOnce, isRangeTooWideError } = require('../../sales database/build_dream_history');
+  const refusal = 'Batch of more than 3 requests are not allowed on free plan';
+  const sizes = [];
+  const real = global.fetch;
+  global.fetch = async (url, { body }) => {
+    const batch = JSON.parse(body);
+    sizes.push(batch.length);
+    if (batch.length > 3) return new Response(JSON.stringify([{ id: 0, error: { message: refusal, code: 31 } }]), { status: 400 });
+    return new Response(JSON.stringify(batch.map(({ id }) => ({ id, result: id * 10 }))));
+  };
+  try {
+    const batch = Array.from({ length: 7 }, (_, id) => ({ jsonrpc: '2.0', id, method: 'm', params: [] }));
+    const out = await rpcOnce('https://capped.invalid', batch);
+    assert.deepEqual(out.map((r) => r.result), [0, 10, 20, 30, 40, 50, 60]);
+    assert.deepEqual(sizes, [7, 3, 3, 1]);
+  } finally {
+    global.fetch = real;
+  }
+  assert.equal(isRangeTooWideError(new Error(refusal)), false);
+  assert.equal(isRangeTooWideError(new Error('query returned more than 10000 results')), true);
+});
