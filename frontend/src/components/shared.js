@@ -396,14 +396,15 @@ export function shortAddr(a) {
 // reverse-resolved one, else the OpenSea username where the page passes one, else
 // a truncated address. Links to the estimator's wallet view (/?address=…).
 // An OpenSea username is chosen freely, not verified, so the tooltip names it as one.
-export function WalletLink({ address, ens, openSea, opacity = 0.9 }) {
+// `fit` cuts a long name to its column (sales); the tooltip has it whole.
+export function WalletLink({ address, ens, openSea, opacity = 0.9, fit = false }) {
   if (!address) return <span className="opacity-30">—</span>;
   return (
     <a
       href={`/?address=${address}`}
-      className="no-underline hover:underline whitespace-nowrap"
+      className={`no-underline hover:underline whitespace-nowrap${fit ? ' inline-block max-w-[8.5rem] min-[1180px]:max-w-full overflow-x-clip text-ellipsis align-baseline' : ''}`}
       style={{ opacity }}
-      title={!ens && openSea ? `${openSea} on OpenSea, ${address}` : address}
+      title={[ens, openSea && !ens && `${openSea} on OpenSea`, address].filter(Boolean).join(', ')}
     >
       {ens || openSea || shortAddr(address)}
     </a>

@@ -62,17 +62,17 @@ export default function SalesView({ data, rows, loading, loadingMore, error, eth
       ) : (
         <>
           <div className="overflow-x-auto">
-            <table className="text-sm border-collapse w-full min-w-[620px]">
+            <table className="text-sm border-collapse w-full sm:min-w-[620px] min-[1180px]:table-fixed">
               <thead>
                 <tr className="text-xs opacity-50 uppercase tracking-widest text-left">
-                  <th className="pb-3 pr-4 font-normal">id</th>
-                  <th className="pb-3 pr-4 font-normal">price</th>
-                  <th className="pb-3 pr-4 font-normal hidden sm:table-cell">image</th>
-                  <th className="pb-3 pr-4 font-normal">properties</th>
-                  <th className="pb-3 pr-4 font-normal hidden lg:table-cell">from</th>
-                  <th className="pb-3 pr-4 font-normal hidden lg:table-cell">to</th>
-                  <th className="pb-3 pr-4 font-normal hidden sm:table-cell">time</th>
-                  <th className="pb-3 pr-4 font-normal hidden md:table-cell">vs</th>
+                  <th className="pb-3 pr-4 font-normal min-[1180px]:w-[6%]">id</th>
+                  <th className="pb-3 pr-4 font-normal min-[1180px]:w-[12.5%]">price</th>
+                  <th className="pb-3 pr-4 font-normal hidden sm:table-cell min-[1180px]:w-[8%]">image</th>
+                  <th className="pb-3 pr-4 font-normal min-[1180px]:w-[17.5%]">properties</th>
+                  <th className="pb-3 pr-4 font-normal hidden lg:table-cell min-[1180px]:w-[13%]">from</th>
+                  <th className="pb-3 pr-4 font-normal hidden lg:table-cell min-[1180px]:w-[13%]">to</th>
+                  <th className="pb-3 pr-4 font-normal hidden sm:table-cell min-[1180px]:w-[7.5%]">time</th>
+                  <th className="pb-3 pr-4 font-normal hidden md:table-cell min-[1180px]:w-[9.5%]">vs</th>
                   <th className="pb-3 pr-4 font-normal">diff</th>
                   <th className="pb-3 font-normal hidden sm:table-cell">market</th>
                 </tr>
@@ -120,7 +120,7 @@ const NAMED = 3;
 function ParcelList({ ids }) {
   const named = ids.slice(0, NAMED);
   return named.map((id, i) => (
-    <span key={id}>{i ? ', ' : ''}<a href={`/?token=${id}`}>#{id}</a></span>
+    <span key={id}>{i ? ', ' : ''}<a className="whitespace-nowrap" href={`/?token=${id}`}>#{id}</a></span>
   ));
 }
 
@@ -136,7 +136,7 @@ function PriceLine({ sale }) {
   return (
     <>
       <span className="whitespace-nowrap">{formatEth(displayPrice ?? sale.salePrice)} {currency}</span>
-      {ids.length > 0 && <span className="block whitespace-nowrap">+ <ParcelList ids={ids} />{more > 0 && `, ${more} more`}</span>}
+      {ids.length > 0 && <span className="block">+ <ParcelList ids={ids} />{more > 0 && `, ${more} more`}</span>}
       {others > 0 && <span className="block whitespace-nowrap">+ {others} other NFT{others === 1 ? '' : 's'}</span>}
       {side && (
         <span className="block text-xs opacity-50" title={side === 'bid' ? 'the seller accepted an offer' : 'the buyer took a listing'}>
@@ -158,7 +158,7 @@ function BundleNote({ legs, others, share, inferred }) {
     <span className="block text-xs opacity-50" title={title}>
       bundle of {legs}
       {others.length > 0 && <> with <ParcelList ids={others} />{rest > 0 && `, ${rest} more`}</>}
-      {inferred && <span className="block opacity-70">this parcel ≈ {formatEth(share)}</span>}
+      {inferred && <span className="block opacity-70">this parcel ≈{'\u00a0'}{formatEth(share)}</span>}
     </span>
   );
 }
@@ -172,6 +172,10 @@ function bundleEdge(sales, i) {
   return { top: !same(sales[i - 1]), bottom: !same(sales[i + 1]) };
 }
 
+// Every cell starts on the same line (2026-12-17): the text cells share the first
+// line's baseline, and the picture's top edge sits at the top of its capitals.
+const CELL = 'py-4 pr-4 align-baseline';
+const THUMB_TOP = 21;   // px from the row's top edge to the picture: py-4, then to the capitals
 const THUMB_W = 67;
 const THUMB_H = 97;
 const BUNDLE_LINE = '2px solid rgba(232,232,232,0.55)';
@@ -180,11 +184,10 @@ const BUNDLE_PAD = 8;   // px from a thumbnail to the outside of the outline, ev
 // Drawn round the thumbnail itself rather than as the cell's borders, so it sits
 // the same distance from the image on all four sides instead of following the
 // column's width. The thumbnail is at the cell's left edge (pl-0: a browser's
-// default 1px cell padding made the left gap 2px wider), centred vertically
-// (py-3 above and below); the sides run the full row height so consecutive legs
-// join, and the top and bottom close at the first and last leg on the page.
+// default 1px cell padding made the left gap 2px wider) and THUMB_TOP down; the
+// sides run the full row height so consecutive legs join, and the top and bottom
+// close at the first and last leg on the page.
 function BundleOutline({ edge }) {
-  const closed = `calc(50% - ${THUMB_H / 2 + BUNDLE_PAD}px)`;
   return (
     <span
       aria-hidden="true"
@@ -194,8 +197,8 @@ function BundleOutline({ edge }) {
         boxSizing: 'border-box',
         left: -BUNDLE_PAD,
         width: THUMB_W + 2 * BUNDLE_PAD,
-        top: edge.top ? closed : 0,
-        bottom: edge.bottom ? closed : 0,
+        top: edge.top ? THUMB_TOP - BUNDLE_PAD : 0,
+        bottom: edge.bottom ? `calc(100% - ${THUMB_TOP + THUMB_H + BUNDLE_PAD}px)` : 0,
         borderLeft: BUNDLE_LINE,
         borderRight: BUNDLE_LINE,
         borderTop: edge.top ? BUNDLE_LINE : 'none',
@@ -221,21 +224,21 @@ function SaleRow({ sale, bundleEdge }) {
       className="border-b"
       style={{ borderColor: 'rgba(232,232,232,0.08)' }}
     >
-      <td className="py-3 pr-4">
+      <td className={CELL}>
         <a href={`/?token=${tokenId}`} className="no-underline opacity-90">
           #{tokenId}
         </a>
       </td>
-      <td className="py-3 pr-4">
+      <td className={CELL}>
         <PriceLine sale={sale} />
         {kind === 'bundle' && (
           <BundleNote legs={legs} others={bundleWith || []} share={salePrice} inferred={priceInferred} />
         )}
       </td>
       <td
-        className="py-3 pr-4 pl-0 hidden sm:table-cell"
+        className="pb-4 pr-4 pl-0 align-top hidden sm:table-cell"
         title={bundleEdge ? 'sold together in one bundle' : undefined}
-        style={bundleEdge ? { position: 'relative' } : undefined}
+        style={{ paddingTop: THUMB_TOP, position: bundleEdge ? 'relative' : undefined }}
       >
         {bundleEdge && <BundleOutline edge={bundleEdge} />}
         <a href={`/?token=${tokenId}`}>
@@ -250,27 +253,27 @@ function SaleRow({ sale, bundleEdge }) {
           />
         </a>
       </td>
-      <td className="py-3 pr-4">
+      <td className={CELL}>
         <PropertyStack traits={traits} pricing={pricing} position={position} antennaOn={antennaOn} showMode />
       </td>
-      <td className="py-3 pr-4 hidden lg:table-cell text-xs">
-        <WalletLink address={seller} ens={sellerEns} openSea={sellerOpenSea} />
+      <td className={`${CELL} hidden lg:table-cell text-xs`}>
+        <WalletLink address={seller} ens={sellerEns} openSea={sellerOpenSea} fit />
       </td>
-      <td className="py-3 pr-4 hidden lg:table-cell text-xs">
-        <WalletLink address={winner} ens={winnerEns} openSea={winnerOpenSea} />
+      <td className={`${CELL} hidden lg:table-cell text-xs`}>
+        <WalletLink address={winner} ens={winnerEns} openSea={winnerOpenSea} fit />
       </td>
       {/* Relative to the viewer's clock: the server's cached HTML said it earlier. */}
-      <td className="py-3 pr-4 hidden sm:table-cell text-xs opacity-55 whitespace-nowrap" suppressHydrationWarning>
+      <td className={`${CELL} hidden sm:table-cell text-xs opacity-55 whitespace-nowrap`} suppressHydrationWarning>
         {formatWhen(closingDate)}
       </td>
-      <td className="py-3 pr-4 hidden md:table-cell">
-        <span className="flex items-center gap-1 whitespace-nowrap opacity-70">
-          <EthIcon width={8} height={13} />
+      <td className={`${CELL} hidden md:table-cell`}>
+        <span className="flex items-baseline gap-1 whitespace-nowrap opacity-70">
+          <span className="self-center"><EthIcon width={8} height={13} /></span>
           {reference != null ? reference.toFixed(3) : '—'}
           {basis && <span className="text-xs opacity-50 ml-0.5">{basis === 'floor' ? 'floor' : 'est'}</span>}
         </span>
       </td>
-      <td className="py-3 pr-4">
+      <td className={CELL}>
         <span
           className="text-xs px-1 font-medium whitespace-nowrap"
           style={{ color: errColor, border: `1px solid ${errColor}`, opacity: 0.9 }}
@@ -279,7 +282,7 @@ function SaleRow({ sale, bundleEdge }) {
           {errLabel}
         </span>
       </td>
-      <td className="py-3 hidden sm:table-cell">
+      <td className="py-4 align-baseline hidden sm:table-cell">
         <a
           href={`${OPENSEA_BASE}/${tokenId}`}
           target="_blank"
