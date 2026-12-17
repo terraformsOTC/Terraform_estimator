@@ -126,7 +126,8 @@ function ParcelList({ ids }) {
 
 // The price line the sales bot posts (2026-12-16: the two say the same about a sale):
 // "11.5 WETH + #2440 (take-bid)". The parcels a buyer gave on top of the cash are part
-// of the price; take-ask is a listing bought, take-bid an offer accepted.
+// of the price, on a line of their own so they don't widen the table (2026-12-17);
+// take-ask is a listing bought, take-bid an offer accepted.
 function PriceLine({ sale }) {
   const { displayPrice, currency, side, paidWith } = sale;
   const ids = paidWith?.tokenIds || [];
@@ -135,8 +136,8 @@ function PriceLine({ sale }) {
   return (
     <>
       <span className="whitespace-nowrap">{formatEth(displayPrice ?? sale.salePrice)} {currency}</span>
-      {ids.length > 0 && <span className="whitespace-nowrap"> + <ParcelList ids={ids} />{more > 0 && `, ${more} more`}</span>}
-      {others > 0 && <span className="whitespace-nowrap"> + {others} other NFT{others === 1 ? '' : 's'}</span>}
+      {ids.length > 0 && <span className="block whitespace-nowrap">+ <ParcelList ids={ids} />{more > 0 && `, ${more} more`}</span>}
+      {others > 0 && <span className="block whitespace-nowrap">+ {others} other NFT{others === 1 ? '' : 's'}</span>}
       {side && (
         <span className="block text-xs opacity-50" title={side === 'bid' ? 'the seller accepted an offer' : 'the buyer took a listing'}>
           take-{side}
