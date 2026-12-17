@@ -10,7 +10,7 @@ const { estimatePrice, detectSets, SETS, FLOOR_PRICE_ETH } = require('./pricingM
 const { bladeOf } = require('./collectionHelper');
 // Shadow model: computed alongside v1 and returned, but not what the UI shows.
 // See hedonicModel.js and "sales database/MODELING.md".
-const { estimateHedonic, applyOfferFloor, HEDONIC_MODEL_VERSION } = require('./hedonicModel');
+const { estimateHedonic, applyOfferFloor, evidenceFor, HEDONIC_MODEL_VERSION } = require('./hedonicModel');
 const parcelOffers = require('./parcelOffers');
 // The best bid on a parcel when it sold, for grading sales (saleBids.js): the
 // nightly export from the intel collector, then this server's own offer reads.
@@ -1534,7 +1534,7 @@ app.get('/estimate/:tokenId', async (req, res) => {
     const owner = ownerAddress ? { address: ownerAddress, ens: ownerEns } : null;
 
     res.setHeader('Cache-Control', PRICE_CACHE_CONTROL);
-    res.json({ tokenId, traits, pricing, pricingV2, listing, owner, floorIsLive });
+    res.json({ tokenId, traits, pricing, pricingV2, evidence: evidenceFor(traits), listing, owner, floorIsLive });
   } catch (err) {
     console.error(`[estimate] ${req.params.tokenId}:`, err.message);
     res.status(500).json({ error: 'Failed to fetch parcel data.' });
@@ -1857,7 +1857,7 @@ async function resolveUnminted(parcel, res) {
   const pricingV2 = safeHedonic(traits, floor);
   const animData = UNMINTED_ANIM_LOOKUP.get(`${parcel.level}/${parcel.x}/${parcel.y}`) || null;
   res.setHeader('Cache-Control', PRICE_CACHE_CONTROL);
-  res.json({ traits, pricing, pricingV2, floorIsLive, animData });
+  res.json({ traits, pricing, pricingV2, evidence: evidenceFor(traits), floorIsLive, animData });
 }
 
 // GET /unminted/search?id=N  — lookup by sequential id (1–1193)

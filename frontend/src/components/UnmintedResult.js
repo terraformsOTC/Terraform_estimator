@@ -5,7 +5,7 @@ import TerraformAnimation from './TerraformAnimation';
 import { ParcelGlyphRows, useAnimationHeight } from './ParcelGlyphRows';
 
 export default function UnmintedResult({ parcel, ethUsd }) {
-  const { traits, pricing, pricingV2, animData } = parcel;
+  const { traits, pricing, pricingV2, evidence, animData } = parcel;
   const { id, level, x, y, biome, zone, chroma, seed, mysteryValue, mysteryOutlier, specialType } = traits;
   const { estimatedValue, floor, zoneCategory, biomeCategory, isSpecial } = pricing;
 
@@ -26,6 +26,7 @@ export default function UnmintedResult({ parcel, ethUsd }) {
         <div>
           <HedonicEstimate
             pricingV2={pricingV2}
+            evidence={evidence}
             fallback={estimatedValue}
             floor={floor}
             ethUsd={ethUsd}

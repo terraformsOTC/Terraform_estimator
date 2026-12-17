@@ -50,10 +50,10 @@ export default function MethodologyPage() {
               sold. Working in floor multiples means the answers stay meaningful as the market moves.
             </p>
             <p>
-              Recent sales count for more — the weighting halves every 60 days. Traits with few sales are
-              pulled toward a hand-tuned prior, so one unusual trade cannot set a rare zone&apos;s price.
-              Godmode, Plague, X &amp; Y seeds, and Lith0 parcels have too few sales to fit and thus
-              display a single number as value estimate.
+              Recent sales count for more: the weighting halves every 180 days. Traits with few sales are
+              pulled toward a prior, so one unusual trade cannot set a rare zone&apos;s price. Godmode,
+              Plague, X &amp; Y seeds, Lith0 and levels 1 and 20 have too few sales to fit. Each is valued
+              from the average of its own last 3 sales, which the parcel&apos;s page names.
             </p>
           </Q>
 
@@ -61,7 +61,7 @@ export default function MethodologyPage() {
             <p>
               A parcel is worth two things depending on how it sells. Accepting a standing offer nets
               less than listing it and waiting for a buyer. The model measures that gap rather than
-              guessing it; currently about 12%.
+              guessing it; currently about 18%.
             </p>
             <p>
               The low end is roughly what an offer nets, the high end what a listing sells for. Both are
@@ -72,8 +72,13 @@ export default function MethodologyPage() {
 
           <Q id="accuracy" q="How accurate is it?">
             <p>
-              Median error against recent settled sales is around 11%. The model is least reliable for
-              very rare zones, special parcel types, and any trait that hasn&apos;t traded recently.
+              Tested on every single-parcel sale since October 2024, each priced using only the sales
+              before it, the typical miss is 9%. It depends on how often a parcel&apos;s rarest trait has
+              sold: 7% with 200 sales or more, 14% with 120 to 200, 21% with 60 to 120, and 25% with
+              fewer. Each parcel&apos;s page says how many sales its estimate rests on.
+            </p>
+            <p>
+              The types valued from their own last 3 sales miss by 28% on average.
             </p>
           </Q>
 

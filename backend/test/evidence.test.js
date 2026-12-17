@@ -1,0 +1,29 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { evidenceFor } = require('../src/hedonicModel');
+
+const plain = { zone: 'Alto', biome: 56, level: 10, chroma: 'Flow', mode: 'Terrain' };
+
+test('an estimate names the sales behind each trait, fewest first, and the miss to expect', () => {
+  const e = evidenceFor(plain);
+  assert.deepEqual(e.sales.map((s) => s.kind).sort(), ['biome', 'zone']);
+  assert.ok(e.sales[0].n <= e.sales[1].n);
+  assert.equal(e.few, e.sales[0].n < 120);
+  assert.ok(e.typicalMiss > 0 && e.typicalMiss < 0.3);
+});
+
+test('a rare zone is said to rest on few sales, with a wider miss than a common one', () => {
+  const rare = evidenceFor({ ...plain, zone: 'Aetherking' });
+  assert.equal(rare.few, true);
+  assert.equal(rare.sales[0].name, 'Aetherking');
+  assert.ok(rare.typicalMiss > evidenceFor(plain).typicalMiss);
+});
+
+test('rare types name their own sales instead, and unknown or reference traits say nothing', () => {
+  assert.equal(evidenceFor({ ...plain, isGodmode: true }), null);
+  assert.equal(evidenceFor({ ...plain, level: 20 }), null);
+  assert.equal(evidenceFor({ ...plain, zone: 'Holo', biome: 46 }), null);
+  assert.equal(evidenceFor(null), null);
+});
