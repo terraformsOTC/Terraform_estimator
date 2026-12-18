@@ -24,6 +24,17 @@
 // - Godmode, Lith0, Plague: one value for every parcel of the type.
 // - Level 1/20: one value for all 26 ("Level 1 parcels have the same value
 //   as level 20 even though we have no sales, and vice versa").
+// - Biome 0 Flow (2026-12-18): biome-0 Flow parcels in Terrain mode in a Rare or
+//   Mythical zone (trait-tiers.json), nine parcels, one value for all. The model
+//   multiplies the zone's premium by biome 0's and Flow's, which these parcels don't
+//   follow: it read the Rare-zone ones at 1.7-2.1 ETH against 2026 sales of 2.8 and
+//   6.0 and standing offers of 3.5-5.0, and the Mythical-zone one (Dread) at 9.8
+//   against an offer of 5.0 ("this is closer to the market reality at the moment";
+//   Terrain mode only). Its sales count from 2025: the two of early 2024 came at a
+//   floor of 1.3-1.5 ETH. Out of sample this rule could be tried on one sale only (it
+//   missed #9061 by 44%, the model by 31%), so it rests on the offers. In Floor and
+//   Uncommon zones comparable sales did worse than the model (typical miss 40% against
+//   27%, 6 sales); in Premium zones better (21% against 59%, 4 sales), too few to act on.
 // Level 2/19 are not here: they trade as ordinary parcels (112 of them, 0.23-0.55
 // most sales) and stay on the model, with one premium for both levels
 // (hedonicModel.js MIRROR_LEVELS).
@@ -32,6 +43,7 @@
 // "sales database/build_grail_anchors.js" into grail-anchors.json.
 
 const { estimatePrice } = require('./pricingModel');
+const ZONE_TIERS = require('./trait-tiers.json').zone;
 
 // Share of the value that still follows the floor (90% pinned to the sale).
 const FLOOR_SHARE = 0.1;
@@ -41,7 +53,7 @@ const FLOOR_SHARE = 0.1;
 // a Plague, for 1.2x in 2021). Such a sale is skipped and the one before it stands.
 const MIN_FLOOR_MULTIPLE = 2;
 
-const GROUPS = ['Godmode', 'Plague', 'Lith0', 'Seed', 'Level 1/20'];
+const GROUPS = ['Godmode', 'Plague', 'Lith0', 'Seed', 'Level 1/20', 'Biome 0 Flow'];
 
 // How many of a group's latest qualifying sales set its value.
 const SALES_PER_GROUP = 3;
@@ -51,6 +63,10 @@ const SALES_PER_GROUP = 3;
 // market prices"). A group can then have fewer than SALES_PER_GROUP sales; with
 // none, it falls back to the model.
 const SALES_SINCE = '2023-01-01';
+// Groups that start later (see the group list above).
+const GROUP_SALES_SINCE = { 'Biome 0 Flow': '2025-01-01' };
+const salesSinceFor = (group) => GROUP_SALES_SINCE[group] || SALES_SINCE;
+const BIOME0_FLOW_TIERS = new Set(['Rare', 'Mythical']);
 
 // First match wins: a Y-Seed on level 2 is a seed, the Godmodes are X-Seeds too.
 function grailGroupOf(traits) {
@@ -61,6 +77,8 @@ function grailGroupOf(traits) {
   if (traits.specialType === 'X-Seed' || traits.specialType === 'Y-Seed') return 'Seed';
   const level = Number(traits.level);
   if (level === 1 || level === 20) return 'Level 1/20';
+  if (Number(traits.biome) === 0 && traits.chroma === 'Flow' && traits.mode === 'Terrain'
+    && BIOME0_FLOW_TIERS.has(ZONE_TIERS[traits.zone]?.tier)) return 'Biome 0 Flow';
   return null;
 }
 
@@ -131,8 +149,8 @@ function pickGrailAnchors(rows, groupOf, ownPrice, extras = {}) {
       skipped.push({ group, tokenId: Number(r.token_id), date, price, why: 'no price, floor or side' });
       continue;
     }
-    if (date < SALES_SINCE) {
-      skipped.push({ group, tokenId: Number(r.token_id), date, price, why: `before ${SALES_SINCE}` });
+    if (date < salesSinceFor(group)) {
+      skipped.push({ group, tokenId: Number(r.token_id), date, price, why: `before ${salesSinceFor(group)}` });
       continue;
     }
     if (price < MIN_FLOOR_MULTIPLE * floor) {
@@ -165,6 +183,7 @@ module.exports = {
   MIN_FLOOR_MULTIPLE,
   SALES_PER_GROUP,
   SALES_SINCE,
+  GROUP_SALES_SINCE,
   GROUPS,
   grailGroupOf,
   relativeFactor,

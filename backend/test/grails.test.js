@@ -19,6 +19,30 @@ test('groups: first match wins', () => {
   assert.strictEqual(grailGroupOf({ ...base, specialType: 'Spine' }), null);
 });
 
+test('biome-0 Flow Terrain parcels in Rare and Mythical zones are a group, nothing else is', () => {
+  const b0 = { ...base, biome: 0, chroma: 'Flow', mode: 'Terrain' };
+  assert.strictEqual(grailGroupOf({ ...b0, zone: 'Venmon' }), 'Biome 0 Flow', 'Rare zone');
+  assert.strictEqual(grailGroupOf({ ...b0, zone: 'Dread' }), 'Biome 0 Flow', 'Mythical zone');
+  assert.strictEqual(grailGroupOf({ ...b0, zone: 'Cradle' }), null, 'Premium zone');
+  assert.strictEqual(grailGroupOf({ ...b0, zone: 'Alto' }), null, 'Floor zone');
+  assert.strictEqual(grailGroupOf({ ...b0, zone: 'Royal', mode: 'Daydream' }), null, 'not Terrain');
+  assert.strictEqual(grailGroupOf({ ...b0, zone: 'Venmon', chroma: 'Pulse' }), null, 'not Flow');
+  assert.strictEqual(grailGroupOf({ ...b0, zone: 'Venmon', biome: 1 }), null, 'not biome 0');
+  assert.strictEqual(grailGroupOf({ ...b0, zone: 'Venmon', specialType: 'X-Seed' }), 'Seed', 'a seed stays a seed');
+  assert.strictEqual(grailGroupOf({ ...b0, zone: 'Venmon', level: 20 }), 'Level 1/20');
+  assert.strictEqual(relativeFactor('Biome 0 Flow', { zone: 'Dread' }), 1, 'one value for the group');
+});
+
+test('the biome-0 Flow group counts sales from 2025, the others from 2023', () => {
+  const groupOf = (id) => (id < 10 ? 'Biome 0 Flow' : 'Lith0');
+  const row = (token_id, date, price) => ({ token_id, event_unix: Date.parse(date) / 1000, event_ts: `${date}T00:00:00Z`, price_native: price,
+    side: 'BID', floor_at_sale: 0.2, mode: 'Terrain', zone: 'Venmon', is_wash: 0, is_bundle: 0, tx_hash: `0x${token_id}${date}`, seller: '0xa' });
+  const { anchors, skipped } = pickGrailAnchors([row(1, '2024-02-20', 17), row(2, '2026-05-15', 2.8), row(11, '2024-02-20', 9)], groupOf, ownPriceSales);
+  assert.deepStrictEqual(anchors['Biome 0 Flow'].sales.map((s) => s.tokenId), [2]);
+  assert.deepStrictEqual(anchors.Lith0.sales.map((s) => s.tokenId), [11]);
+  assert.deepStrictEqual(skipped.map((s) => [s.tokenId, s.why]), [[1, 'before 2025-01-01']]);
+});
+
 test('the latest sale sets the value; only a tenth follows the floor', () => {
   const PREM = 1.18;
   const bid = { group: 'Lith0', price: 7, side: 'BID', floorIndex: 0.2, zone: 'x', mode: 'Terrain' };
