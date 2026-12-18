@@ -81,7 +81,8 @@ export default function MethodologyPage() {
               fewer. Each parcel&apos;s page says how many sales its estimate rests on.
             </p>
             <p>
-              The types valued from their own last 3 sales miss by 28% on average.
+              The types valued from their own last 3 sales miss by 28% on average. The biome 0 Flow
+              group has too few sales yet to measure.
             </p>
           </Q>
 
