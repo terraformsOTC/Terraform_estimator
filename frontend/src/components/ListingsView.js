@@ -59,8 +59,8 @@ export default function ListingsView({ data, loading, error, viewMode = 'list', 
         {summary && !filtered && (
           <div className="mb-4 text-xs opacity-65">
             {summary.count.toLocaleString('en-US')} listings
-            {summary.floor != null && <> · floor {summary.floor.toFixed(3)} ETH</>}
-            {summary.median != null && <> · median ask {summary.median.toFixed(3)} ETH</>}
+            {summary.floor != null && <> · floor {summary.floor.toFixed(2)} ETH</>}
+            {summary.median != null && <> · median ask {summary.median.toFixed(2)} ETH</>}
             {' · '}{summary.belowEstimate.toLocaleString('en-US')} listed below our estimate
           </div>
         )}
@@ -91,13 +91,13 @@ export default function ListingsView({ data, loading, error, viewMode = 'list', 
   return (
     <div>
       <div className="mb-4 text-xs opacity-50">
-        {filtered ? `${matched.length} of ${totalListings} listings match` : `${totalListings} listings`} · floor {floor?.toFixed(3)} ETH · cached at <span suppressHydrationWarning>{fetchedAt ? new Date(fetchedAt).toLocaleTimeString() : null}</span>
+        {filtered ? `${matched.length} of ${totalListings} listings match` : `${totalListings} listings`} · floor {floor?.toFixed(2)} ETH · cached at <span suppressHydrationWarning>{fetchedAt ? new Date(fetchedAt).toLocaleTimeString() : null}</span>
       </div>
 
       {hiddenBelow && (
         <div className="mb-4 text-xs opacity-50">
           Showing OpenSea listings only. The collection floor is{' '}
-          {floor.toFixed(3)} ETH, below the cheapest here ({cheapestShown.toFixed(3)} ETH) —
+          {floor.toFixed(2)} ETH, below the cheapest here ({cheapestShown.toFixed(2)} ETH) —
           parcels listed on Blur are not included.
         </div>
       )}
@@ -205,7 +205,7 @@ function ListingRow({ parcel, fills }) {
       <td className="py-3 pr-4">
         <span className="flex items-center gap-1 whitespace-nowrap">
           <EthIcon width={8} height={13} />
-          {listedPrice.toFixed(3)}
+          {listedPrice.toFixed(2)}
         </span>
       </td>
       <td className="py-3 pr-4 hidden sm:table-cell">
@@ -246,7 +246,7 @@ function ListingRow({ parcel, fills }) {
       <td className="py-3 pr-4 hidden md:table-cell">
         <span className="flex items-center gap-1 whitespace-nowrap opacity-70">
           <EthIcon width={8} height={13} />
-          <span>{adjEst.toFixed(3)}<RareStar est={pricingV2} /></span>
+          <span>{adjEst.toFixed(2)}<RareStar est={pricingV2} /></span>
         </span>
       </td>
       <td className="py-3 pr-4">
@@ -320,7 +320,7 @@ function ListingCard({ parcel, fills }) {
             title="View on OpenSea"
           >
             <EthIcon width={8} height={13} />
-            {listedPrice.toFixed(3)}
+            {listedPrice.toFixed(2)}
           </a>
         </div>
         {fills && (

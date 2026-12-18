@@ -87,7 +87,7 @@ function LandingCarousel({ suppressed }) {
 // footer down when it lands — the dominant CLS source on this page.
 function ResultSkeleton() {
   return (
-    <div className="mt-8 flex flex-col md:flex-row gap-8 max-w-2xl" aria-hidden="true">
+    <div className="mt-8 flex flex-col md:flex-row gap-8 max-w-3xl" aria-hidden="true">
       <div className="flex-shrink-0">
         <div className="bg-placeholder animate-pulse" style={{ width: 277, height: 400 }} />
         <div className="mt-2 flex flex-col gap-1.5">

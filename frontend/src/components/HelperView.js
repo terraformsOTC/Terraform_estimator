@@ -99,7 +99,7 @@ function stateQuery(s, { forApi = false } = {}) {
 }
 
 // ─── formatting ──────────────────────────────────────────────────────────────
-const fmtEth = n => (n == null ? '—' : n >= 100 ? n.toFixed(0) : n >= 10 ? n.toFixed(1) : n.toFixed(3));
+const fmtEth = n => (n == null ? '—' : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 function vsModel(price, model) {
   if (price == null || !model) return null;
   const d = (model - price) / model; // the site's convention: positive = under model

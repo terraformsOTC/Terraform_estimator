@@ -16,7 +16,8 @@ const ARTGOD_CHART_URL = 'https://terraforms.artgod.network/chart?media_mode=sna
 const LISTINGS_RETRY_MS = 8000;
 const LISTINGS_MAX_RETRIES = 8;
 
-const eth = (v, digits = 1) => v.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+// Every ETH figure to 2 decimals (2026-12-18).
+const eth = (v) => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const num = (v) => v.toLocaleString('en-US');
 const usd = (v, ethUsd) => (ethUsd ? `$${num(Math.round(v * ethUsd))}` : null);
 
@@ -91,7 +92,7 @@ function Range({ bid, ask, ethUsd }) {
     <>
       <div className="flex items-center gap-2 flex-wrap">
         <EthIcon />
-        <span className="text-3xl">{eth(bid, 0)} – {eth(ask, 0)}</span>
+        <span className="text-3xl">{eth(bid)} – {eth(ask)}</span>
       </div>
       {ethUsd && (
         <p className="text-xs opacity-55 mt-1">{usd(bid, ethUsd)} – {usd(ask, ethUsd)}</p>
@@ -117,9 +118,9 @@ function MarketCap({ data, ethUsd }) {
       </div>
 
       <p className="text-xs opacity-55 leading-relaxed">
-        floor {floor.toFixed(3)} ETH{floorIsLive ? '' : ' (not live)'}
-        {topOffer ? <> · top collection bid {topOffer.toFixed(3)} ETH</> : null}
-        {' · '}floor × minted supply {eth(marketCap.floorTimesSupply, 0)} ETH
+        floor {floor.toFixed(2)} ETH{floorIsLive ? '' : ' (not live)'}
+        {topOffer ? <> · top collection bid {topOffer.toFixed(2)} ETH</> : null}
+        {' · '}floor × minted supply {eth(marketCap.floorTimesSupply)} ETH
       </p>
     </section>
   );
@@ -155,7 +156,7 @@ function volumeCell(volume, ethUsd) {
   const dollars = usd(volume, ethUsd);
   return (
     <>
-      {eth(volume, volume < 100 ? 2 : 0)} ETH
+      {eth(volume)} ETH
       {dollars && <span className="opacity-45 block sm:inline"><span className="hidden sm:inline"> / </span>{dollars}</span>}
     </>
   );
@@ -172,9 +173,9 @@ function Listings({ listings, pending }) {
           <StatTable
             rows={[
               ['listed parcels', `${num(listings.count)}${listings.shareOfSupply != null ? ` (${(listings.shareOfSupply * 100).toFixed(1)}% of minted supply)` : ''}`],
-              ['lowest ask', listings.lowest != null ? `${listings.lowest.toFixed(3)} ETH` : '—'],
-              ['median ask', listings.median != null ? `${listings.median.toFixed(3)} ETH` : '—'],
-              ['all listings together', `${eth(listings.totalAsk, 1)} ETH`],
+              ['lowest ask', listings.lowest != null ? `${listings.lowest.toFixed(2)} ETH` : '—'],
+              ['median ask', listings.median != null ? `${listings.median.toFixed(2)} ETH` : '—'],
+              ['all listings together', `${eth(listings.totalAsk)} ETH`],
               ['listed below our estimate', num(listings.belowEstimate)],
             ]}
           />
