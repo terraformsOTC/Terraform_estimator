@@ -275,7 +275,7 @@ function SaleRow({ sale, bundleEdge }) {
       <td className={`${CELL} hidden md:table-cell`}>
         <span className="flex items-baseline gap-1 whitespace-nowrap opacity-70">
           <span className="self-center"><EthIcon width={8} height={13} /></span>
-          {reference != null ? reference.toFixed(3) : '—'}{reference != null && <RareStar est={rareOf(sale)} />}
+          <span>{reference != null ? reference.toFixed(3) : '—'}{reference != null && <RareStar est={rareOf(sale)} />}</span>
           {basis && <span className="text-xs opacity-50 ml-0.5">{basis === 'floor' ? 'floor' : 'est'}</span>}
         </span>
       </td>
