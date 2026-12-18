@@ -604,7 +604,7 @@ function ParcelCard({ parcel, onZoom, fills }) {
           <a href={`/?token=${tokenId}`}>{tokenId}</a>
           <span className="hidden lg:flex items-center gap-1 text-sm">
             <EthIcon width={8} height={13} />
-            <span>{displayValue.toFixed(3)}<RareStar est={pricingV2} /></span>
+            <span>{displayValue.toFixed(2)}<RareStar est={pricingV2} /></span>
           </span>
         </div>
         {fills && (

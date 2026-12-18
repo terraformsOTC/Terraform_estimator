@@ -53,7 +53,7 @@ export default function MethodologyPage() {
               Recent sales count for more: the weighting halves every 180 days. Traits with few sales are
               pulled toward a prior, so one unusual trade cannot set a rare zone&apos;s price. Godmode,
               Plague, X &amp; Y seeds, Lith0 and levels 1 and 20 have too few sales to fit. Each is valued
-              from the average of its own last 3 sales, which the parcel&apos;s page names. So are the
+              from the average of its own last 3 sales. So are the
               biome 0 Flow parcels in Terrain mode in a Rare or Mythical zone, from their sales since 2025:
               the model multiplies the zone&apos;s premium by biome 0&apos;s, and their prices don&apos;t
               follow it.
@@ -79,10 +79,6 @@ export default function MethodologyPage() {
               before it, the typical miss is 9%. It depends on how often a parcel&apos;s rarest trait has
               sold: 7% with 200 sales or more, 14% with 120 to 200, 21% with 60 to 120, and 25% with
               fewer. Each parcel&apos;s page says how many sales its estimate rests on.
-            </p>
-            <p>
-              The types valued from their own last 3 sales miss by 28% on average. The biome 0 Flow
-              group has too few sales yet to measure.
             </p>
           </Q>
 

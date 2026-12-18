@@ -1,6 +1,6 @@
 // Shared constants and micro-components used across multiple files
 
-import { rareNote, rareName, rareTitle, LIST_NOTE } from '../lib/rareNote.mjs';
+import { rareNote, rareTitle, LIST_NOTE } from '../lib/rareNote.mjs';
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
@@ -19,31 +19,33 @@ export const parcelImage = (tokenId) => `/img/${tokenId}`;
 // estimates. The ultra-rare types (seeds, Godmode, Lith0, Plague, levels 1 and 20,
 // and since 2026-12-18 biome-0 Flow Terrain parcels in Rare and Mythical zones)
 // are valued from the average of their own last 3 sales (tier 'grail', since
-// 2026-12-08; 3 sales since 12-09), and the line under the figure names them. Tier-2 is the older fallback for a type with no
+// 2026-12-08; 3 sales since 12-09). Tier-2 is the older fallback for a type with no
 // usable sale: one number, rendered as one. Every rare-type figure carries an
 // asterisk and one note (lib/rareNote.mjs, 2026-12-18).
-const saleDate = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', {
-  day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
-});
+
+// The figure and the ETH logo always share one line: the figure's size shrinks to
+// fit its column (container query units, the column is the container), never past
+// text-3xl, which stays as the fallback. 0.62em is a monospace character's width
+// with room to spare (2026-12-18).
+const fitFont = (text) => `min(1.875rem, calc((100cqw - 24px) / ${(text.length * 0.62).toFixed(2)}))`;
 
 export function HedonicEstimate({ pricingV2, evidence, fallback, floor, ethUsd, listing }) {
   const collapsed = !pricingV2 || pricingV2.tier === 'tier2' || pricingV2.off === pricingV2.on;
   const low = pricingV2 ? pricingV2.off : fallback;
   const high = pricingV2 ? pricingV2.on : fallback;
   const rare = rareNote(pricingV2);
+  const figure = `${collapsed ? high.toFixed(2) : `${low.toFixed(2)} – ${high.toFixed(2)}`}${rare ? '*' : ''}`;
 
   return (
-    <div>
+    <div style={{ containerType: 'inline-size' }}>
       <p className="text-xs opacity-60 uppercase tracking-widest mb-1">estimated value</p>
-      <div className="flex items-center gap-2 flex-wrap">
-        <EthIcon />
-        <span className="text-3xl">
-          {collapsed ? high.toFixed(3) : `${low.toFixed(3)} – ${high.toFixed(3)}`}{rare && '*'}
-        </span>
+      <div className="flex flex-nowrap items-center gap-2 whitespace-nowrap">
+        <span className="shrink-0 flex"><EthIcon /></span>
+        <span className="text-3xl" style={{ fontSize: fitFont(figure), lineHeight: 1.2 }}>{figure}</span>
       </div>
       {floor != null && (
         <p className="text-xs opacity-55 mt-1">
-          floor: {floor} ETH{ethUsd ? ` / $${Math.round(floor * ethUsd).toLocaleString('en-US')}` : ''}
+          floor: {Number(floor).toFixed(2)} ETH{ethUsd ? ` / $${Math.round(floor * ethUsd).toLocaleString('en-US')}` : ''}
         </p>
       )}
       {/* When a WETH offer sets the figure rather than the model (the rule of
@@ -53,27 +55,7 @@ export function HedonicEstimate({ pricingV2, evidence, fallback, floor, ethUsd, 
       {pricingV2?.modelOff != null && pricingV2.offerFloor != null && (
         <OfferSetLine pricingV2={pricingV2} />
       )}
-      {pricingV2?.grail?.sales?.length > 0 && (
-        <p className="text-xs opacity-55 mt-1">
-          from the last {pricingV2.grail.sales.length > 1 ? `${pricingV2.grail.sales.length} ` : ''}
-          {rareName(pricingV2.grail.group)}{' '}
-          {pricingV2.grail.sales.length > 1 ? 'sales' : 'sale'}:{' '}
-          {pricingV2.grail.sales.map((s, i) => (
-            <span key={`${s.tokenId}-${s.date}`}>
-              {i > 0 && '; '}
-              <a href={`/?token=${s.tokenId}`}>#{s.tokenId}</a>,{' '}
-              {s.extra
-                ? <>{s.paid} ETH + <a href={`/?token=${s.extra.tokenId}`}>#{s.extra.tokenId}</a></>
-                : `${s.price} ETH`}, {saleDate(s.date)}
-            </span>
-          ))}
-        </p>
-      )}
-      {rare && (
-        <p className="text-xs opacity-75 mt-1">
-          * {rare.text}{rare.miss && <>{' '}<MissLink>Average miss: {rare.miss}</MissLink></>}
-        </p>
-      )}
+      {rare && <p className="text-xs opacity-75 mt-1">* {rare.text}</p>}
       {evidence && <EvidenceLine evidence={evidence} />}
       {listing !== undefined && <ListingRow listing={listing} />}
     </div>
@@ -127,8 +109,8 @@ function OfferSetLine({ pricingV2 }) {
     ? new Date(src.expires * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
     : null;
   const model = pricingV2.modelOff === pricingV2.modelOn
-    ? pricingV2.modelOn.toFixed(3)
-    : `${pricingV2.modelOff.toFixed(3)} – ${pricingV2.modelOn.toFixed(3)}`;
+    ? pricingV2.modelOn.toFixed(2)
+    : `${pricingV2.modelOff.toFixed(2)} – ${pricingV2.modelOn.toFixed(2)}`;
   return (
     <>
       <p className="text-xs opacity-75 mt-1">
@@ -158,7 +140,7 @@ function ListingRow({ listing }) {
         className="no-underline"
         style={{ color: '#7dd3a0' }}
       >
-        {listing.price.toFixed(3)} {listing.currency} ↗
+        {listing.price.toFixed(2)} {listing.currency} ↗
       </a>
     </p>
   );

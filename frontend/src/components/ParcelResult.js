@@ -12,7 +12,7 @@ export default function ParcelResult({ parcel, ethUsd }) {
   const { columnRef, rowsRef, width, height } = useAnimationHeight();
 
   return (
-    <div className="flex flex-col md:flex-row gap-8 max-w-2xl">
+    <div className="flex flex-col md:flex-row gap-8 max-w-3xl">
       <div className="flex-shrink-0">
         <ParcelImage tokenId={tokenId} width={width} height={height} />
         <div className="mt-1">
@@ -23,7 +23,7 @@ export default function ParcelResult({ parcel, ethUsd }) {
         </div>
       </div>
 
-      <div ref={columnRef} className="flex flex-col gap-4 flex-1">
+      <div ref={columnRef} className="flex flex-col gap-4 flex-1 min-w-0">
         <HedonicEstimate
           pricingV2={pricingV2}
           evidence={evidence}

@@ -113,14 +113,14 @@ function SalesHeadline({ total, summary, floor, ethUsd, filtered }) {
     <div className="mb-6 text-xs opacity-50">
       {total.toLocaleString('en-US')} {total === 1 ? 'sale' : 'sales'}{filtered ? ' match' : ''}
       {since ? ` since ${since}` : ''}
-      {summary?.volume != null && <>{' · '}{summary.volume.toLocaleString('en-US', { maximumFractionDigits: 1 })} ETH volume</>}
-      {floor != null && <>{' · '}floor {floor.toFixed(3)} ETH{ethUsd ? ` / $${Math.round(floor * ethUsd).toLocaleString('en-US')}` : ''}</>}
+      {summary?.volume != null && <>{' · '}{summary.volume.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ETH volume</>}
+      {floor != null && <>{' · '}floor {floor.toFixed(2)} ETH{ethUsd ? ` / $${Math.round(floor * ethUsd).toLocaleString('en-US')}` : ''}</>}
     </div>
   );
 }
 
-// Up to 4 decimals without trailing zeros, as the sales bot writes a price.
-const formatEth = (n) => String(Number(n.toFixed(4)));
+// Prices are always quoted to 2 decimals (2026-12-18).
+const formatEth = (n) => n.toFixed(2);
 
 const NAMED = 3;
 function ParcelList({ ids }) {
@@ -275,7 +275,7 @@ function SaleRow({ sale, bundleEdge }) {
       <td className={`${CELL} hidden md:table-cell`}>
         <span className="flex items-baseline gap-1 whitespace-nowrap opacity-70">
           <span className="self-center"><EthIcon width={8} height={13} /></span>
-          <span>{reference != null ? reference.toFixed(3) : '—'}{reference != null && <RareStar est={rareOf(sale)} />}</span>
+          <span>{reference != null ? reference.toFixed(2) : '—'}{reference != null && <RareStar est={rareOf(sale)} />}</span>
           {basis && <span className="text-xs opacity-50 ml-0.5">{basis === 'floor' ? 'floor' : 'est'}</span>}
         </span>
       </td>

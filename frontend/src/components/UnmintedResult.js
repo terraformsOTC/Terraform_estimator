@@ -13,7 +13,7 @@ export default function UnmintedResult({ parcel, ethUsd }) {
   const { columnRef, rowsRef, width, height } = useAnimationHeight();
 
   return (
-    <div className="flex flex-col md:flex-row gap-8 max-w-2xl">
+    <div className="flex flex-col md:flex-row gap-8 max-w-3xl">
       <div className="flex-shrink-0">
         <UnmintedAnimation animData={animData} width={width} height={height} />
         <div className="mt-1">
@@ -22,7 +22,7 @@ export default function UnmintedResult({ parcel, ethUsd }) {
         </div>
       </div>
 
-      <div ref={columnRef} className="flex flex-col gap-4 flex-1">
+      <div ref={columnRef} className="flex flex-col gap-4 flex-1 min-w-0">
         <div>
           <HedonicEstimate
             pricingV2={pricingV2}

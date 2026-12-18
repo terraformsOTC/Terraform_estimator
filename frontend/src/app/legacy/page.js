@@ -176,10 +176,10 @@ function LegacyResult({ parcel, ethUsd, moneySword }) {
       </p>
       <div className="flex items-center gap-2">
         <EthIcon />
-        <span className="text-3xl">{displayValue.toFixed(3)}</span>
+        <span className="text-3xl">{displayValue.toFixed(2)}</span>
       </div>
       <p className="text-xs opacity-55 mt-1">
-        floor: {floor} ETH{ethUsd ? ` / $${Math.round(floor * ethUsd).toLocaleString()}` : ''}
+        floor: {Number(floor).toFixed(2)} ETH{ethUsd ? ` / $${Math.round(floor * ethUsd).toLocaleString()}` : ''}
       </p>
       {isSpecial && <p className="text-xs opacity-45 mt-1">special parcel types are priced independently.</p>}
 
@@ -193,8 +193,8 @@ function LegacyResult({ parcel, ethUsd, moneySword }) {
           current model:{' '}
           <a href={`/?token=${tokenId}`} className="no-underline">
             {pricingV2.tier === 'tier2'
-              ? `${pricingV2.on.toFixed(3)} ETH`
-              : `${pricingV2.off.toFixed(3)} – ${pricingV2.on.toFixed(3)} ETH`}
+              ? `${pricingV2.on.toFixed(2)} ETH`
+              : `${pricingV2.off.toFixed(2)} – ${pricingV2.on.toFixed(2)} ETH`}
           </a>
           <RareStar est={pricingV2} />
         </p>

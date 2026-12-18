@@ -76,7 +76,7 @@ function ParcelCard({ parcel, rank }) {
         </div>
         <div className="flex items-center gap-1 text-sm">
           <EthIcon />
-          {listedPrice?.toFixed(3)}
+          {listedPrice?.toFixed(2)}
         </div>
         {headline.length > 0 && (
           <div className="flex flex-wrap gap-1">
