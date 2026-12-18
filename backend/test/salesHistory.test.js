@@ -112,6 +112,23 @@ test('live sales newer than the export merge in once', () => {
   assert.strictEqual(r.liveSalesAdded, 1);
 });
 
+test('a rare type\'s estimate is marked, the model\'s is not (2026-12-18)', () => {
+  const traits = { ...T, 4: { tokenId: 4, zone: 'Alto', biome: 42, level: 20, chroma: 'Flow', mode: 'Terrain' } };
+  const h = createSalesHistory({
+    history: { ...history, rows: [[1000, 1, 0.20, 0, 1, 0, 0, 1, '0x01'], [2000, 4, 2.0, 0, 1, 0, 1, 2, '0x04']] },
+    floorIndex: { days: { '1970-01-01': 0.2 } },
+    getSnapshotTraits: (id) => (traits[id] ? { ...traits[id], specialType: null, isOneOfOne: false, isS0: false, isGodmode: false } : null),
+    floorHistory: () => [],
+  });
+  const live = { fetchedAt: 5, sales: [{ txHash: '0x0a', tokenId: 4, salePrice: 2.5, currency: 'ETH', closingDate: 4000, traits: traits[4],
+    basis: 'estimate', reference: 2.4, vsReference: 0.04, pricingV2: { on: 2.4, tier: 'grail', grail: { group: 'Level 1/20' } } }] };
+  const r = h.query({}, live);
+  const of = (tx) => r.sales.find((s) => s.txHash === tx).estimateRare;
+  assert.strictEqual(of('0x01'), undefined, 'a model estimate');
+  assert.deepStrictEqual(of('0x04'), { tier: 'grail', group: 'Level 1/20' }, 'from the export');
+  assert.deepStrictEqual(of('0x0a'), { tier: 'grail', group: 'Level 1/20' }, 'a live sale');
+});
+
 test('pagination and bad input are clamped', () => {
   const h = make();
   assert.strictEqual(h.query({ limit: '2', offset: '1' }).sales.length, 2);

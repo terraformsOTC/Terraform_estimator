@@ -1,5 +1,7 @@
 // Shared constants and micro-components used across multiple files
 
+import { rareNote, rareName, rareTitle, LIST_NOTE } from '../lib/rareNote.mjs';
+
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
 // Parcel SVGs go through the app's own /img proxy instead of straight to the
@@ -18,13 +20,8 @@ export const parcelImage = (tokenId) => `/img/${tokenId}`;
 // and since 2026-12-18 biome-0 Flow Terrain parcels in Rare and Mythical zones)
 // are valued from the average of their own last 3 sales (tier 'grail', since
 // 2026-12-08; 3 sales since 12-09), and the line under the figure names them. Tier-2 is the older fallback for a type with no
-// usable sale: one number, rendered as one.
-const GRAIL_MISS = '28%';   // 15 sales since 2023, each priced from the 3 before it (2026-12-17); half were within 12%
-// The biome-0 Flow group has two sales behind it, too few to measure a miss:
-// its figure carries an asterisk and this note instead (2026-12-18).
-const STARRED_GROUPS = new Set(['Biome 0 Flow']);
-const STAR_NOTE = 'biome0 sales are few and highly variable, collectors should assess each parcel on a standalone basis';
-const GRAIL_NAMES = { Seed: 'X/Y-Seed', 'Level 1/20': 'level 1/20', 'Biome 0 Flow': 'Rare or Mythical zone biome 0 Flow' };
+// usable sale: one number, rendered as one. Every rare-type figure carries an
+// asterisk and one note (lib/rareNote.mjs, 2026-12-18).
 const saleDate = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
 });
@@ -33,7 +30,7 @@ export function HedonicEstimate({ pricingV2, evidence, fallback, floor, ethUsd, 
   const collapsed = !pricingV2 || pricingV2.tier === 'tier2' || pricingV2.off === pricingV2.on;
   const low = pricingV2 ? pricingV2.off : fallback;
   const high = pricingV2 ? pricingV2.on : fallback;
-  const starred = STARRED_GROUPS.has(pricingV2?.grail?.group);
+  const rare = rareNote(pricingV2);
 
   return (
     <div>
@@ -41,7 +38,7 @@ export function HedonicEstimate({ pricingV2, evidence, fallback, floor, ethUsd, 
       <div className="flex items-center gap-2 flex-wrap">
         <EthIcon />
         <span className="text-3xl">
-          {collapsed ? high.toFixed(3) : `${low.toFixed(3)} – ${high.toFixed(3)}`}{starred && '*'}
+          {collapsed ? high.toFixed(3) : `${low.toFixed(3)} – ${high.toFixed(3)}`}{rare && '*'}
         </span>
       </div>
       {floor != null && (
@@ -59,7 +56,7 @@ export function HedonicEstimate({ pricingV2, evidence, fallback, floor, ethUsd, 
       {pricingV2?.grail?.sales?.length > 0 && (
         <p className="text-xs opacity-55 mt-1">
           from the last {pricingV2.grail.sales.length > 1 ? `${pricingV2.grail.sales.length} ` : ''}
-          {GRAIL_NAMES[pricingV2.grail.group] ?? pricingV2.grail.group}{' '}
+          {rareName(pricingV2.grail.group)}{' '}
           {pricingV2.grail.sales.length > 1 ? 'sales' : 'sale'}:{' '}
           {pricingV2.grail.sales.map((s, i) => (
             <span key={`${s.tokenId}-${s.date}`}>
@@ -72,19 +69,26 @@ export function HedonicEstimate({ pricingV2, evidence, fallback, floor, ethUsd, 
           ))}
         </p>
       )}
-      {starred && <p className="text-xs opacity-75 mt-1">* {STAR_NOTE}</p>}
-      {pricingV2?.grail?.sales?.length > 0 && !starred && (
-        <p className="text-xs opacity-75 mt-1">few sales behind it. <MissLink>Average miss: {GRAIL_MISS}</MissLink></p>
-      )}
-      {evidence && <EvidenceLine evidence={evidence} />}
-      {collapsed && !starred && pricingV2?.tierReason && (
-        <p className="text-xs opacity-45 mt-1">
-          {pricingV2.tierReason} — not enough sales data to give a high confidence price estimate.
+      {rare && (
+        <p className="text-xs opacity-75 mt-1">
+          * {rare.text}{rare.miss && <>{' '}<MissLink>Average miss: {rare.miss}</MissLink></>}
         </p>
       )}
+      {evidence && <EvidenceLine evidence={evidence} />}
       {listing !== undefined && <ListingRow listing={listing} />}
     </div>
   );
+}
+
+// The asterisk on a rare-type figure in a list, with its note on hover; the
+// list's footnote says what it means (RareListNote).
+export function RareStar({ est }) {
+  const note = rareNote(est);
+  return note ? <span title={rareTitle(note)}>*</span> : null;
+}
+
+export function RareListNote({ show, className = '' }) {
+  return show ? <p className={`text-xs opacity-55 mt-3 ${className}`}>* {LIST_NOTE}</p> : null;
 }
 
 // How many sales an estimate rests on, trait by trait, and how far estimates with that

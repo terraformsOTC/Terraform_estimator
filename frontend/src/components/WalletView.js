@@ -1,7 +1,8 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
-import { EthIcon, CATEGORY_COLORS, SPECIAL_TYPE_BADGES, SpecialBadge, AutoBadgeStack, MysteryBadge, parcelImage, getLevelCategory, WalletLink } from './shared';
+import { EthIcon, CATEGORY_COLORS, SPECIAL_TYPE_BADGES, SpecialBadge, AutoBadgeStack, MysteryBadge, parcelImage, getLevelCategory, WalletLink, RareStar, RareListNote } from './shared';
+import { rareNote } from '@/lib/rareNote.mjs';
 import { getWalletGridTemplate } from '@/lib/walletGrid.mjs';
 import { SET_COLORS } from '@/lib/setsGlossary';
 import { WISHLIST_COLOR, fillText, fillStar, fillOutline } from '@/lib/wishlist';
@@ -399,14 +400,17 @@ export default function WalletView({ data, loading, address, wishlist = null }) 
               </button>
             </p>
           ) : (
-            <div
-              className="grid w-full gap-4"
-              style={{ gridTemplateColumns: gridTemplate }}
-            >
-              {displayParcels.map(parcel => (
-                <ParcelCard key={parcel.tokenId} parcel={parcel} onZoom={setZoomed} fills={marks?.get(parcel.tokenId)} />
-              ))}
-            </div>
+            <>
+              <div
+                className="grid w-full gap-4"
+                style={{ gridTemplateColumns: gridTemplate }}
+              >
+                {displayParcels.map(parcel => (
+                  <ParcelCard key={parcel.tokenId} parcel={parcel} onZoom={setZoomed} fills={marks?.get(parcel.tokenId)} />
+                ))}
+              </div>
+              <RareListNote show={displayParcels.some(p => rareNote(p.pricingV2))} className="hidden lg:block" />
+            </>
           )}
         </>
       )}
@@ -600,7 +604,7 @@ function ParcelCard({ parcel, onZoom, fills }) {
           <a href={`/?token=${tokenId}`}>{tokenId}</a>
           <span className="hidden lg:flex items-center gap-1 text-sm">
             <EthIcon width={8} height={13} />
-            {displayValue.toFixed(3)}
+            <span>{displayValue.toFixed(3)}<RareStar est={pricingV2} /></span>
           </span>
         </div>
         {fills && (
