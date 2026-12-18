@@ -20,6 +20,10 @@ export const parcelImage = (tokenId) => `/img/${tokenId}`;
 // 2026-12-08; 3 sales since 12-09), and the line under the figure names them. Tier-2 is the older fallback for a type with no
 // usable sale: one number, rendered as one.
 const GRAIL_MISS = '28%';   // 15 sales since 2023, each priced from the 3 before it (2026-12-17); half were within 12%
+// The biome-0 Flow group has two sales behind it, too few to measure a miss:
+// its figure carries an asterisk and this note instead (2026-12-18).
+const STARRED_GROUPS = new Set(['Biome 0 Flow']);
+const STAR_NOTE = 'biome0 sales are few and highly variable, collectors should assess each parcel on a standalone basis';
 const GRAIL_NAMES = { Seed: 'X/Y-Seed', 'Level 1/20': 'level 1/20', 'Biome 0 Flow': 'Rare or Mythical zone biome 0 Flow' };
 const saleDate = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
@@ -29,6 +33,7 @@ export function HedonicEstimate({ pricingV2, evidence, fallback, floor, ethUsd, 
   const collapsed = !pricingV2 || pricingV2.tier === 'tier2' || pricingV2.off === pricingV2.on;
   const low = pricingV2 ? pricingV2.off : fallback;
   const high = pricingV2 ? pricingV2.on : fallback;
+  const starred = STARRED_GROUPS.has(pricingV2?.grail?.group);
 
   return (
     <div>
@@ -36,7 +41,7 @@ export function HedonicEstimate({ pricingV2, evidence, fallback, floor, ethUsd, 
       <div className="flex items-center gap-2 flex-wrap">
         <EthIcon />
         <span className="text-3xl">
-          {collapsed ? high.toFixed(3) : `${low.toFixed(3)} – ${high.toFixed(3)}`}
+          {collapsed ? high.toFixed(3) : `${low.toFixed(3)} – ${high.toFixed(3)}`}{starred && '*'}
         </span>
       </div>
       {floor != null && (
@@ -67,11 +72,12 @@ export function HedonicEstimate({ pricingV2, evidence, fallback, floor, ethUsd, 
           ))}
         </p>
       )}
-      {pricingV2?.grail?.sales?.length > 0 && (
+      {starred && <p className="text-xs opacity-75 mt-1">* {STAR_NOTE}</p>}
+      {pricingV2?.grail?.sales?.length > 0 && !starred && (
         <p className="text-xs opacity-75 mt-1">few sales behind it. <MissLink>Average miss: {GRAIL_MISS}</MissLink></p>
       )}
       {evidence && <EvidenceLine evidence={evidence} />}
-      {collapsed && pricingV2?.tierReason && (
+      {collapsed && !starred && pricingV2?.tierReason && (
         <p className="text-xs opacity-45 mt-1">
           {pricingV2.tierReason} — not enough sales data to give a high confidence price estimate.
         </p>
