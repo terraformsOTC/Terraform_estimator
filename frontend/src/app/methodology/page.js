@@ -53,7 +53,10 @@ export default function MethodologyPage() {
               Recent sales count for more: the weighting halves every 180 days. Traits with few sales are
               pulled toward a prior, so one unusual trade cannot set a rare zone&apos;s price. Godmode,
               Plague, X &amp; Y seeds, Lith0 and levels 1 and 20 have too few sales to fit. Each is valued
-              from the average of its own last 3 sales, which the parcel&apos;s page names.
+              from the average of its own last 3 sales, which the parcel&apos;s page names. So are the
+              biome 0 Flow parcels in Terrain mode in a Rare or Mythical zone, from their sales since 2025:
+              the model multiplies the zone&apos;s premium by biome 0&apos;s, and their prices don&apos;t
+              follow it.
             </p>
           </Q>
 

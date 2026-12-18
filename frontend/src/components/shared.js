@@ -14,12 +14,13 @@ export const parcelImage = (tokenId) => `/img/${tokenId}`;
 // on — an accepted offer (what a seller nets) and a taken listing (what a buyer
 // pays). The gap between them is one fitted coefficient, so the range is always
 // the same relative width; it is one quantity with a width, not two competing
-// estimates. The ultra-rare types (seeds, Godmode, Lith0, Plague, levels 1 and 20)
+// estimates. The ultra-rare types (seeds, Godmode, Lith0, Plague, levels 1 and 20,
+// and since 2026-12-18 biome-0 Flow Terrain parcels in Rare and Mythical zones)
 // are valued from the average of their own last 3 sales (tier 'grail', since
 // 2026-12-08; 3 sales since 12-09), and the line under the figure names them. Tier-2 is the older fallback for a type with no
 // usable sale: one number, rendered as one.
 const GRAIL_MISS = '28%';   // 15 sales since 2023, each priced from the 3 before it (2026-12-17); half were within 12%
-const GRAIL_NAMES = { Seed: 'X/Y-Seed', 'Level 1/20': 'level 1/20' };
+const GRAIL_NAMES = { Seed: 'X/Y-Seed', 'Level 1/20': 'level 1/20', 'Biome 0 Flow': 'Rare or Mythical zone biome 0 Flow' };
 const saleDate = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
 });
