@@ -1,6 +1,11 @@
 'use client';
 
-import { EthIcon, parcelImage, PropertyStack, WalletLink } from './shared';
+import { EthIcon, parcelImage, PropertyStack, WalletLink, RareStar, RareListNote } from './shared';
+import { rareNote } from '@/lib/rareNote.mjs';
+
+// A sale graded against a rare type's estimate: the history row's estimateRare
+// ({ tier, group }), or a live row's own estimate.
+const rareOf = (s) => (s.basis === 'estimate' ? (s.estimateRare ?? s.pricingV2 ?? null) : null);
 
 const OPENSEA_BASE = 'https://opensea.io/assets/ethereum/0x4E1f41613c9084FdB9E34E11fAE9412427480e56';
 
@@ -84,6 +89,7 @@ export default function SalesView({ data, rows, loading, loadingMore, error, eth
                 ))}
               </tbody>
             </table>
+            <RareListNote show={sales.some(s => rareNote(rareOf(s)))} className="hidden md:block" />
           </div>
           <div className="mt-4 flex items-center gap-3 text-xs">
             {sales.length < total && (
@@ -269,7 +275,7 @@ function SaleRow({ sale, bundleEdge }) {
       <td className={`${CELL} hidden md:table-cell`}>
         <span className="flex items-baseline gap-1 whitespace-nowrap opacity-70">
           <span className="self-center"><EthIcon width={8} height={13} /></span>
-          {reference != null ? reference.toFixed(3) : '—'}
+          {reference != null ? reference.toFixed(3) : '—'}{reference != null && <RareStar est={rareOf(sale)} />}
           {basis && <span className="text-xs opacity-50 ml-0.5">{basis === 'floor' ? 'floor' : 'est'}</span>}
         </span>
       </td>

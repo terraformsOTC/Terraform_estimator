@@ -19,7 +19,7 @@
 import { useState, useEffect } from 'react';
 import Header from '@/components/Header';
 import ErrorBoundary from '@/components/ErrorBoundary';
-import { EthIcon, API_URL, connectAndRedirect, Footer, getLevelCategory } from '@/components/shared';
+import { EthIcon, API_URL, connectAndRedirect, Footer, getLevelCategory, RareStar } from '@/components/shared';
 
 // Verbatim from the retired shared.js helper — a tiered multiplier keyed on the
 // parcel's strongest rarity category. CATEGORY_ORDER was module-private there, so
@@ -196,6 +196,7 @@ function LegacyResult({ parcel, ethUsd, moneySword }) {
               ? `${pricingV2.on.toFixed(3)} ETH`
               : `${pricingV2.off.toFixed(3)} – ${pricingV2.on.toFixed(3)} ETH`}
           </a>
+          <RareStar est={pricingV2} />
         </p>
       )}
     </div>

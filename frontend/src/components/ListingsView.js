@@ -1,10 +1,11 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { EthIcon, SPECIAL_TYPE_BADGES, SpecialBadge, headlineBadges, AutoBadgeStack, MysteryBadge, CATEGORY_COLORS, parcelImage, getLevelCategory, PropertyStack, WalletLink, vsModelColor } from './shared';
+import { EthIcon, SPECIAL_TYPE_BADGES, SpecialBadge, headlineBadges, AutoBadgeStack, MysteryBadge, CATEGORY_COLORS, parcelImage, getLevelCategory, PropertyStack, WalletLink, vsModelColor, RareStar, RareListNote } from './shared';
 import { matchesFilters, hasActiveFilters } from './ParcelFilters';
 import { WISHLIST_COLOR, WISHLIST_TINT, fillText, fillStar, fillOutline, weakFill } from '@/lib/wishlist';
 import WishlistLine from './WishlistLine';
+import { rareNote } from '@/lib/rareNote.mjs';
 
 const OPENSEA_BASE = 'https://opensea.io/assets/ethereum/0x4E1f41613c9084FdB9E34E11fAE9412427480e56';
 
@@ -178,6 +179,7 @@ export default function ListingsView({ data, loading, error, viewMode = 'list', 
               ))}
             </tbody>
           </table>
+          <RareListNote show={sorted.some(p => rareNote(p.pricingV2))} className="hidden md:block" />
         </div>
       )}
     </div>
@@ -244,7 +246,7 @@ function ListingRow({ parcel, fills }) {
       <td className="py-3 pr-4 hidden md:table-cell">
         <span className="flex items-center gap-1 whitespace-nowrap opacity-70">
           <EthIcon width={8} height={13} />
-          {adjEst.toFixed(3)}
+          <span>{adjEst.toFixed(3)}<RareStar est={pricingV2} /></span>
         </span>
       </td>
       <td className="py-3 pr-4">

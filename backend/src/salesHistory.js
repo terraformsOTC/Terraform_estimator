@@ -28,6 +28,13 @@
 
 const { estimatePrice } = require('./pricingModel');
 const { estimateHedonic, applyOfferFloor } = require('./hedonicModel');
+
+// A rare type's estimate (valued from its own few sales, or the fallback): the
+// page marks it with an asterisk and a note (frontend lib/rareNote.mjs, 2026-12-18).
+function rareOfEstimate(est) {
+  if (!est || (est.tier !== 'grail' && est.tier !== 'tier2')) return null;
+  return { tier: est.tier, group: est.grail?.group ?? est.tierReason ?? null };
+}
 const { decideBasis, bidAt } = require('./sales');
 
 const MAX_LIVE_FLOOR_AGE_S = 72 * 3600;
@@ -276,6 +283,8 @@ function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHisto
         estimateHedonic(traits, floor, { floorBasis: live != null ? 'live' : 'index' }),
         parcelBid && !(parcelBid.price <= (collectionBid ?? 0)) ? parcelBid.price : collectionBid);
       sale.estimate = est.on;
+      const rare = rareOfEstimate(est);
+      if (rare) sale.estimateRare = rare;
       if (sale.paidWith) sale.paidValue = paidValue(sale, floor, live != null ? 'live' : 'index');
       if (sale.kind !== 'bundle' && sale.paidValue !== null) {
         const { basis, reference, vsReference } = decideBasis({
@@ -430,6 +439,7 @@ function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHisto
       traits: s.traits,
       pricing: s.pricing ? { zoneCategory: s.pricing.zoneCategory ?? null, biomeCategory: s.pricing.biomeCategory ?? null } : null,
       estimate: v2 ? v2.on : null,
+      ...(rareOfEstimate(v2) ? { estimateRare: rareOfEstimate(v2) } : {}),
       basis: s.basis, reference: s.reference, vsReference: s.vsReference,
       floorAtSale: s.floorAtSale, floorAtSaleSource: s.floorAtSaleSource,
       source: 'live',
