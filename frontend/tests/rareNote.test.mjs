@@ -19,6 +19,18 @@ test('every rare type gets the same note, and no miss figure', () => {
   }
 });
 
+test('the note names the parcel\'s own level or seed, not its group', () => {
+  const lv = { tier: 'grail', grail: { group: 'Level 1/20' } };
+  assert.equal(rareNote(lv, { level: 20 }).text, `Level 20 — ${NOT_ENOUGH}`);
+  assert.equal(rareNote(lv, { level: 1 }).text, `Level 1 — ${NOT_ENOUGH}`);
+  assert.equal(rareNote(lv, { level: '20' }).text, `Level 20 — ${NOT_ENOUGH}`, 'a level given as text');
+  const seed = { tier: 'grail', grail: { group: 'Seed' } };
+  assert.equal(rareNote(seed, { specialType: 'X-Seed' }).text, `X-Seed — ${NOT_ENOUGH}`);
+  assert.equal(rareNote(seed, { specialType: 'Y-Seed' }).text, `Y-Seed — ${NOT_ENOUGH}`);
+  assert.equal(rareNote(seed).text, `X/Y-Seed — ${NOT_ENOUGH}`, 'without traits, the group');
+  assert.equal(rareNote({ tier: 'grail', grail: { group: 'Godmode' } }, { level: 17 }).text, `Godmode — ${NOT_ENOUGH}`);
+});
+
 test('the same when a WETH offer sets the figure', () => {
   const plain = rareNote({ tier: 'grail', off: 4, on: 4.7, grail: { group: 'Seed' } });
   const offer = rareNote({ tier: 'grail', off: 6, on: 6, offerFloor: 6, modelOff: 4, grail: { group: 'Seed' } });

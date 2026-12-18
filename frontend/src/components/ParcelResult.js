@@ -26,6 +26,7 @@ export default function ParcelResult({ parcel, ethUsd }) {
       <div ref={columnRef} className="flex flex-col gap-4 flex-1 min-w-0">
         <HedonicEstimate
           pricingV2={pricingV2}
+          traits={traits}
           evidence={evidence}
           fallback={estimatedValue}
           floor={floor}
