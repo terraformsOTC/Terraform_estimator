@@ -1,9 +1,9 @@
 {
 "version":1,
-"exportedAt":"2026-12-17T09:40:41.419Z",
+"exportedAt":"2026-12-18T03:20:19.792Z",
 "source":"sales database/terraforms_sales.db via export_sales_history.js",
 "columns":["unix","tokenId","price","currency","legs","kind","buyer","seller","tx","total","deal"],
-"chain":{"block":26649162},
+"chain":{"block":26654475},
 "currencies":["ETH","WETH","BETH"],
 "kinds":["single","sweep","bundle"],
 "addresses":[
