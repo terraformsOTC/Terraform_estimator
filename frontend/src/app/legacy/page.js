@@ -196,7 +196,7 @@ function LegacyResult({ parcel, ethUsd, moneySword }) {
               ? `${pricingV2.on.toFixed(2)} ETH`
               : `${pricingV2.off.toFixed(2)} – ${pricingV2.on.toFixed(2)} ETH`}
           </a>
-          <RareStar est={pricingV2} />
+          <RareStar est={pricingV2} traits={traits} />
         </p>
       )}
     </div>

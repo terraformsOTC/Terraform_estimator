@@ -246,7 +246,7 @@ function ListingRow({ parcel, fills }) {
       <td className="py-3 pr-4 hidden md:table-cell">
         <span className="flex items-center gap-1 whitespace-nowrap opacity-70">
           <EthIcon width={8} height={13} />
-          <span>{adjEst.toFixed(2)}<RareStar est={pricingV2} /></span>
+          <span>{adjEst.toFixed(2)}<RareStar est={pricingV2} traits={traits} /></span>
         </span>
       </td>
       <td className="py-3 pr-4">

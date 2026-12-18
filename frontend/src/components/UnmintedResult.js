@@ -26,6 +26,7 @@ export default function UnmintedResult({ parcel, ethUsd }) {
         <div>
           <HedonicEstimate
             pricingV2={pricingV2}
+            traits={traits}
             evidence={evidence}
             fallback={estimatedValue}
             floor={floor}

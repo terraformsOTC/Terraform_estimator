@@ -29,11 +29,11 @@ export const parcelImage = (tokenId) => `/img/${tokenId}`;
 // with room to spare (2026-12-18).
 const fitFont = (text) => `min(1.875rem, calc((100cqw - 24px) / ${(text.length * 0.62).toFixed(2)}))`;
 
-export function HedonicEstimate({ pricingV2, evidence, fallback, floor, ethUsd, listing }) {
+export function HedonicEstimate({ pricingV2, traits, evidence, fallback, floor, ethUsd, listing }) {
   const collapsed = !pricingV2 || pricingV2.tier === 'tier2' || pricingV2.off === pricingV2.on;
   const low = pricingV2 ? pricingV2.off : fallback;
   const high = pricingV2 ? pricingV2.on : fallback;
-  const rare = rareNote(pricingV2);
+  const rare = rareNote(pricingV2, traits);
   const figure = `${collapsed ? high.toFixed(2) : `${low.toFixed(2)} – ${high.toFixed(2)}`}${rare ? '*' : ''}`;
 
   return (
@@ -64,8 +64,8 @@ export function HedonicEstimate({ pricingV2, evidence, fallback, floor, ethUsd, 
 
 // The asterisk on a rare-type figure in a list, with its note on hover; the
 // list's footnote says what it means (RareListNote).
-export function RareStar({ est }) {
-  const note = rareNote(est);
+export function RareStar({ est, traits }) {
+  const note = rareNote(est, traits);
   return note ? <span title={rareTitle(note)}>*</span> : null;
 }
 
