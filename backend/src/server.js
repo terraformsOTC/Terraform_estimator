@@ -801,8 +801,8 @@ async function resolveListingTraits(items, logTag = '[traits]') {
 // ─── Wallet names (address → ENS name, else OpenSea username) ─────────────────
 // Labels the From/To (sales) and Owner (listings) columns: walletNames.js.
 // lookupAddress forward-verifies — the resolved name must itself resolve back to
-// the address — so ENS names are spoof-safe. /sales shows both kinds; the other
-// pages show ENS only, through resolveEnsNames.
+// the address — so ENS names are spoof-safe. /sales and /offers show both kinds;
+// the other pages show ENS only, through resolveEnsNames.
 const { createWalletNames, openSeaNameFetcher, namesHandoffHandler, receiveNames } = require('./walletNames');
 const walletNames = createWalletNames({
   lookupEns: (a) => withTimeout(getProvider().provider.lookupAddress(a), 8_000),
@@ -1124,7 +1124,7 @@ app.get('/offers', async (_req, res) => {
     }
     if (Date.now() - parcelOffersState.at > PARCEL_OFFERS_REFRESH_MS && !parcelOffersInFlight) refreshParcelOffers();
     res.set('Cache-Control', OFFERS_CACHE_CONTROL);
-    res.json(await computeOffers());
+    res.json(parcelOffers.withMakerNames(await computeOffers(), walletNames.names));
   } catch (err) {
     console.error('[offers]', err.message);
     res.status(500).json({ error: 'Failed to load offers.' });

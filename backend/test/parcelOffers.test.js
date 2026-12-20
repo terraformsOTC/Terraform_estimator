@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const {
-  parseTokenSet, normaliseOffer, buildOfferIndex, bestOfferFor, makersOf, rankParcelOffers, OPENSEA_CONDUIT_KEY, WETH,
+  parseTokenSet, normaliseOffer, buildOfferIndex, bestOfferFor, makersOf, rankParcelOffers, withMakerNames, OPENSEA_CONDUIT_KEY, WETH,
 } = require('../src/parcelOffers');
 const { estimateHedonic, applyOfferFloor } = require('../src/hedonicModel');
 const { snapshotTraits } = require('../src/snapshotTraits');
@@ -178,4 +178,24 @@ test('the value rule holds on every end of every range: max(model, bid), no spre
     if (bid > est.off) lifted++;
   }
   assert.ok(lifted > 50);
+});
+
+test('/offers names each bidder: ENS first, else OpenSea, else the address alone', () => {
+  const row = (maker, makerEns = null) => ({ tokenId: 1, offer: { maker, makerEns, price: 1 } });
+  const value = { parcels: [row('0xaa'), row('0xbb'), row('0xcc'), row('0xdd', 'held.eth')], floor: 0.2 };
+  const asked = [];
+  const names = (addrs) => {
+    asked.push(...addrs);
+    return {
+      '0xaa': { ens: 'a.eth', openSea: null },
+      '0xbb': { ens: null, openSea: 'bee' },
+      '0xcc': { ens: null, openSea: null },
+    };
+  };
+  const out = withMakerNames(value, names);
+  assert.deepStrictEqual(out.parcels.map((p) => [p.offer.makerEns, p.offer.makerOpenSea]),
+    [['a.eth', null], [null, 'bee'], [null, null], ['held.eth', null]]);
+  assert.deepStrictEqual(asked, ['0xaa', '0xbb', '0xcc', '0xdd']);
+  assert.strictEqual(value.parcels[1].offer.makerOpenSea, undefined, 'the memoised rows are not changed');
+  assert.strictEqual(out.floor, 0.2);
 });

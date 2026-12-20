@@ -157,7 +157,7 @@ function OfferRow({ parcel }) {
       </td>
       <td className="py-3 pr-4 hidden lg:table-cell text-xs">
         <div className="overflow-hidden text-ellipsis whitespace-nowrap">
-          <WalletLink address={offer.maker} ens={offer.makerEns} />
+          <WalletLink address={offer.maker} ens={offer.makerEns} openSea={offer.makerOpenSea} fit />
         </div>
       </td>
       <td className="py-3 pr-4 hidden sm:table-cell text-xs opacity-55 whitespace-nowrap" title={expiresIn(offer.expires)} suppressHydrationWarning>

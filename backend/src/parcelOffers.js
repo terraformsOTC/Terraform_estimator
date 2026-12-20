@@ -263,7 +263,25 @@ function parseOpenSeaListing(listing) {
   return { tokenId, listedPrice, listedAt, owner };
 }
 
+/**
+ * The /offers rows with each bidder's name, from walletNames.names (memory only, never
+ * waits): ENS first, else the bidder's OpenSea username. The ranking is memoised and
+ * names arrive behind it, so they are put on per request, on copies.
+ */
+function withMakerNames(value, names) {
+  const held = names(value.parcels.map((p) => p.offer.maker));
+  return {
+    ...value,
+    parcels: value.parcels.map((p) => {
+      const n = held[p.offer.maker.toLowerCase()];
+      const ens = n?.ens ?? p.offer.makerEns ?? null;
+      return { ...p, offer: { ...p.offer, makerEns: ens, makerOpenSea: ens ? null : n?.openSea ?? null } };
+    }),
+  };
+}
+
 module.exports = {
+  withMakerNames,
   WETH,
   OPENSEA_CONDUIT,
   OPENSEA_CONDUIT_KEY,
