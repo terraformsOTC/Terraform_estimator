@@ -1047,6 +1047,90 @@ app.get('/listings', async (req, res) => {
   }
 });
 
+// ─── BEST OFFERS ──────────────────────────────────────────────────────────────
+// The /offers page (2026-12-20): the mirror of /listings for the buy side. Every
+// parcel's best live WETH offer, from the same funded offer book that floors the
+// estimates (refreshParcelOffers above: item offers and the trait offers that
+// cover a parcel, only while the bidder holds and has approved the WETH, never
+// the owner's own bid). Ranked three ways, the top 100 of each: highest offer,
+// highest against the model, newest. The collection-wide offer covers every
+// parcel alike, so it is reported once instead of as 9,911 equal rows.
+//
+// "model" is the estimate as the site would show it with no offer under it
+// (modelOn when an offer lifted it), so an offer above the model reads as such
+// instead of being compared with itself.
+const OFFERS_LIMIT = 100;
+const OFFERS_CACHE_CONTROL = 'public, max-age=60, stale-while-revalidate=300';
+let offersMemo = { key: null, value: null };
+
+const slimEstimate = (e) => e && {
+  on: e.on, off: e.off, modelOn: e.modelOn, offerFloor: e.offerFloor,
+  tier: e.tier, group: e.group, tierReason: e.tierReason, grail: e.grail?.group ? { group: e.grail.group } : undefined,
+};
+
+async function computeOffers() {
+  const { price: floor } = await getFloorPrice();
+  const key = `${floor}:${offersKey()}`;
+  if (offersMemo.key === key) return offersMemo.value;
+  const index = parcelOffersState.index;
+  const now = Math.floor(Date.now() / 1000);
+  const started = Date.now();
+  const estimates = new Map();
+  const { rows, parcels } = parcelOffers.rankParcelOffers(index, {
+    now,
+    limit: OFFERS_LIMIT,
+    ownerOf: (id) => ownerIndex.byToken.get(id),
+    modelFor: (id) => {
+      const traits = getSnapshotTraits(id);
+      const est = traits ? safeHedonic(traits, floor) : null;
+      if (!est) return null;
+      estimates.set(id, { traits, est });
+      return est.modelOn ?? est.on;
+    },
+  });
+  const makers = [...new Set(rows.map(r => r.offer.maker))];
+  const ensMap = await resolveEnsNames(makers);
+  const out = rows.map(({ tokenId, offer, model, vsModel }) => {
+    const { traits, est } = estimates.get(tokenId) || { traits: getSnapshotTraits(tokenId), est: null };
+    const v1 = traits ? estimatePrice(traits, floor) : null;
+    return {
+      tokenId, traits, model, vsModel,
+      pricing: v1 ? { zoneCategory: v1.zoneCategory, biomeCategory: v1.biomeCategory } : null,
+      pricingV2: slimEstimate(est),
+      offer: { ...offer, makerEns: ensMap[offer.maker] || null },
+    };
+  }).filter(r => r.traits);
+  const value = {
+    parcels: out,
+    parcelsWithOffers: parcels,
+    collectionOffer: currentTopOffer() || null,
+    floor,
+    fetchedAt: parcelOffersState.at,
+    pricedAt: Date.now(),
+  };
+  offersMemo = { key, value };
+  console.log(`[offers] ranked ${parcels} parcels with offers in ${Date.now() - started} ms`);
+  return value;
+}
+
+app.use('/offers', feedLimiter);
+
+app.get('/offers', async (_req, res) => {
+  try {
+    if (!parcelOffersState.index || Date.now() - parcelOffersState.at > PARCEL_OFFERS_MAX_AGE_MS) {
+      if (!parcelOffersInFlight) refreshParcelOffers();
+      res.set('Cache-Control', 'no-store');
+      return res.status(503).json({ error: 'Offer book loading. Try again in a minute.' });
+    }
+    if (Date.now() - parcelOffersState.at > PARCEL_OFFERS_REFRESH_MS && !parcelOffersInFlight) refreshParcelOffers();
+    res.set('Cache-Control', OFFERS_CACHE_CONTROL);
+    res.json(await computeOffers());
+  } catch (err) {
+    console.error('[offers]', err.message);
+    res.status(500).json({ error: 'Failed to load offers.' });
+  }
+});
+
 // ─── OPENSEA RECENT SALES ─────────────────────────────────────────────────────
 // Live "sales vs. estimate" feed. Mirrors the caching + in-flight guard pattern
 // cold-path fans out to RPC for traits on every

@@ -9,6 +9,7 @@ export default function sitemap() {
   return [
     { url: base,              lastModified: built, changeFrequency: 'daily',   priority: 1.0 },
     { url: `${base}/listings`, lastModified: built, changeFrequency: 'hourly',  priority: 0.9 },
+    { url: `${base}/offers`,   lastModified: built, changeFrequency: 'hourly',  priority: 0.8 },
     { url: `${base}/sales`,    lastModified: built, changeFrequency: 'hourly',  priority: 0.9 },
     { url: `${base}/stats`,    lastModified: built, changeFrequency: 'daily',   priority: 0.8 },
     { url: `${base}/collectors`, lastModified: built, changeFrequency: 'daily', priority: 0.7 },

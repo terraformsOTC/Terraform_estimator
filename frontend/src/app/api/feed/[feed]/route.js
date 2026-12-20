@@ -30,6 +30,8 @@ const SALES_EDGE_CACHE = 'public, max-age=60, s-maxage=60, stale-while-revalidat
 const FEEDS = {
   listings: { path: '/listings', cacheControl: LISTINGS_EDGE_CACHE },
   'listings-slim': { path: '/listings-slim', cacheControl: LISTINGS_EDGE_CACHE },
+  // The backend re-reads the offer book every 5 minutes, as it refetches listings.
+  offers: { path: '/offers', cacheControl: LISTINGS_EDGE_CACHE },
   sales: { path: '/sales', cacheControl: SALES_EDGE_CACHE },
   health: { path: '/health', cacheControl: null },
 };

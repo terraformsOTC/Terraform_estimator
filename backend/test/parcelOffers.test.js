@@ -3,7 +3,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const {
-  parseTokenSet, normaliseOffer, buildOfferIndex, bestOfferFor, makersOf, OPENSEA_CONDUIT_KEY, WETH,
+  parseTokenSet, normaliseOffer, buildOfferIndex, bestOfferFor, makersOf, rankParcelOffers, OPENSEA_CONDUIT_KEY, WETH,
 } = require('../src/parcelOffers');
 const { estimateHedonic, applyOfferFloor } = require('../src/hedonicModel');
 const { snapshotTraits } = require('../src/snapshotTraits');
@@ -15,7 +15,7 @@ const e18 = (x) => BigInt(Math.round(x * 1e6)) * 10n ** 12n;
 
 // A raw OpenSea offer, shaped like /api/v2/offers/collection/terraforms/all.
 function offer({ price, maker = '0xAAA', token, traits, encoded, qty = 1, status = 'ACTIVE', currency = 'WETH',
-  end = NOW + 3600, conduitKey = OPENSEA_CONDUIT_KEY }) {
+  end = NOW + 3600, conduitKey = OPENSEA_CONDUIT_KEY, start = NOW - 60 }) {
   const consideration = token != null
     ? [{ itemType: 2, token: TF, identifierOrCriteria: String(token), startAmount: '1' }]
     : [{ itemType: 4, token: TF, identifierOrCriteria: '123', startAmount: String(qty) }];
@@ -25,7 +25,7 @@ function offer({ price, maker = '0xAAA', token, traits, encoded, qty = 1, status
     price_per_item: { currency, value: String(e18(price)) },
     remaining_quantity: qty,
     criteria: token != null ? null : { traits: traits || null, encoded_token_ids: encoded ?? '*' },
-    protocol_data: { parameters: { offerer: maker, endTime: String(end), conduitKey, offer: [{ token: WETH }], consideration } },
+    protocol_data: { parameters: { offerer: maker, startTime: String(start), endTime: String(end), conduitKey, offer: [{ token: WETH }], consideration } },
   };
 }
 const funded = (...makers) => new Map(makers.map(m => [m.toLowerCase(), { weth: 10, allowance: 1e9 }]));
@@ -83,6 +83,28 @@ test('the best offer wins across scopes, and the owner\'s own bid is skipped', (
   assert.strictEqual(best.scope, 'trait');
   assert.strictEqual(bestOfferFor(index, 2353, { now: NOW + 7200 }), null); // all expired by then
   assert.deepStrictEqual(makersOf(offers).sort(), ['0xa', '0xb', '0xowner']);
+});
+
+test('/offers ranks each parcel once by its best offer, three ways, without the owner\'s own bid', () => {
+  const offers = [
+    offer({ price: 2.0, token: 10, maker: '0xA', start: NOW - 9000 }),
+    offer({ price: 0.9, token: 11, maker: '0xOWNER', start: NOW - 10 }),          // the owner's: skipped
+    offer({ price: 0.4, token: 11, maker: '0xB', start: NOW - 5000 }),
+    offer({ price: 0.5, traits: [{ type: 'Zone', value: 'Uwo' }], encoded: '12:13', maker: '0xC', start: NOW - 100 }),
+  ];
+  const index = buildOfferIndex(offers, funded('0xA', '0xB', '0xC', '0xOWNER'), NOW);
+  assert.strictEqual(index.byToken.get(10)[0].placed, NOW - 9000);
+  const models = { 10: 4.0, 11: 0.2, 12: 0.5, 13: null };
+  const opts = { now: NOW, ownerOf: (id) => (id === 11 ? '0xowner' : null), modelFor: (id) => models[id] };
+  const { rows, parcels } = rankParcelOffers(index, opts);
+  assert.strictEqual(parcels, 4);
+  assert.deepStrictEqual(rows.map(r => [r.tokenId, r.offer.price]), [[10, 2.0], [12, 0.5], [13, 0.5], [11, 0.4]]);
+  assert.strictEqual(rows.find(r => r.tokenId === 11).vsModel, 1);            // 0.4 on a 0.2 model: +100%
+  assert.strictEqual(rows.find(r => r.tokenId === 13).vsModel, null);         // no model: no ratio
+  // Each list keeps its own top `limit`: with one row each, the highest offer,
+  // the highest against the model and the newest all survive.
+  const one = rankParcelOffers(index, { ...opts, limit: 1 });
+  assert.deepStrictEqual(one.rows.map(r => r.tokenId).sort(), [10, 11, 12].sort());
 });
 
 test('a bid above the model is the value; a bid inside the range lifts only the low end; a bid below changes nothing', () => {

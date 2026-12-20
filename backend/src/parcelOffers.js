@@ -76,19 +76,21 @@ function normaliseOffer(o) {
 
   const maker = String(p.offerer || '').toLowerCase();
   const expires = Number(p.endTime) || 0;
+  // When the bidder signed it to start: /offers sorts by it (newest).
+  const placed = Number(p.startTime) || 0;
   const c = o.criteria || {};
 
   const item = cons.find(x => x.itemType === 2 && x.token?.toLowerCase() === TERRAFORMS);
   if (item) {
     const id = Number(item.identifierOrCriteria);
     if (!Number.isInteger(id) || id < 1 || id > MAX_TOKEN_ID) return null;
-    return { price, maker, scope: 'item', tokens: [id], expires };
+    return { price, maker, scope: 'item', tokens: [id], expires, placed };
   }
   if (c.traits?.length || c.numeric_traits?.length) {
     const set = parseTokenSet(c.encoded_token_ids);
     if (!set || set.size === 0) return null; // unresolved: can't say which parcels
     const label = (c.traits || []).map(t => `${t.type}: ${t.value}`).join(', ');
-    return { price, maker, scope: 'trait', traits: label, tokens: [...set], expires };
+    return { price, maker, scope: 'trait', traits: label, tokens: [...set], expires, placed };
   }
   // Collection-wide offers are handled by server.js's existing collection-bid path.
   return null;
@@ -119,7 +121,7 @@ function buildOfferIndex(offers, funds, now) {
     if (!canFill(funds, o.maker, o.price)) { counts.unfunded++; continue; }
     counts.used++;
     used.push({ price: o.price, maker: o.maker, scope: o.scope, expires: o.expires, tokens: o.tokens });
-    const entry = { price: o.price, maker: o.maker, scope: o.scope, expires: o.expires };
+    const entry = { price: o.price, maker: o.maker, scope: o.scope, expires: o.expires, placed: o.placed };
     if (o.traits) entry.traits = o.traits;
     for (const id of o.tokens) {
       const list = byToken.get(id);
@@ -143,6 +145,32 @@ function bestOfferFor(index, tokenId, { now, owner } = {}) {
     return o;
   }
   return null;
+}
+
+// The /offers page: every parcel's best live offer that isn't its owner's own,
+// ranked three ways (highest offer, highest against the model, newest), the top
+// `limit` of each. A trait offer that covers 40 parcels is each of those parcels'
+// best offer, so it can fill many rows; that is what the owners could sell into.
+// `modelFor(id)` -> the parcel's model value without any offer under it, or null.
+// Returns [{ tokenId, offer, model, vsModel }], each parcel once, highest offer first.
+function rankParcelOffers(index, { now, ownerOf = () => null, modelFor = () => null, limit = 100 } = {}) {
+  const rows = [];
+  for (const id of index?.byToken?.keys() || []) {
+    const offer = bestOfferFor(index, id, { now, owner: ownerOf(id) });
+    if (!offer) continue;
+    const model = modelFor(id);
+    const vsModel = model > 0 ? (offer.price - model) / model : null;
+    rows.push({ tokenId: id, offer, model: model > 0 ? model : null, vsModel });
+  }
+  const top = (cmp) => [...rows].sort(cmp).slice(0, limit);
+  const byPrice = (a, b) => b.offer.price - a.offer.price || a.tokenId - b.tokenId;
+  const keep = new Map();
+  for (const r of [
+    ...top(byPrice),
+    ...top((a, b) => (b.vsModel ?? -Infinity) - (a.vsModel ?? -Infinity) || byPrice(a, b)),
+    ...top((a, b) => (b.offer.placed || 0) - (a.offer.placed || 0) || byPrice(a, b)),
+  ]) keep.set(r.tokenId, r);
+  return { rows: [...keep.values()].sort(byPrice), parcels: rows.length };
 }
 
 // Makers that need a balance check: everyone with an item or trait offer.
@@ -243,6 +271,7 @@ module.exports = {
   normaliseOffer,
   buildOfferIndex,
   bestOfferFor,
+  rankParcelOffers,
   makersOf,
   normaliseCollectionOffer,
   collectionMakersOf,
