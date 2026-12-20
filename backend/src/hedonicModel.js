@@ -264,7 +264,9 @@ function evidenceFor(traits) {
     .filter((s) => s.n != null)
     .sort((a, b) => a.n - b.n);
   if (!sales.length) return null;
-  return { sales, few: sales[0].n < FEW_SALES, typicalMiss: TYPICAL_MISS.find((m) => sales[0].n < m.under).miss };
+  // thin: the traits under the bar, the only ones the page names when the estimate is thin (2026-12-20).
+  const thin = sales.filter((s) => s.n < FEW_SALES);
+  return { sales, few: thin.length > 0, thin, typicalMiss: TYPICAL_MISS.find((m) => sales[0].n < m.under).miss };
 }
 
 function isTier2(traits) {

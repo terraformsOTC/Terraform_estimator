@@ -27,3 +27,11 @@ test('rare types name their own sales instead, and unknown or reference traits s
   assert.equal(evidenceFor({ ...plain, zone: 'Holo', biome: 46 }), null);
   assert.equal(evidenceFor(null), null);
 });
+
+test('a thin estimate names only the traits under the bar (2026-12-20)', () => {
+  const rare = evidenceFor({ ...plain, zone: 'Aetherking' });
+  assert.ok(rare.thin.length >= 1);
+  assert.ok(rare.thin.every((t) => t.n < 120));
+  assert.deepStrictEqual(rare.thin, rare.sales.filter((t) => t.n < 120));
+  assert.deepStrictEqual(evidenceFor(plain).thin, evidenceFor(plain).sales.filter((t) => t.n < 120));
+});

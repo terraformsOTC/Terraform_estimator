@@ -75,14 +75,17 @@ export function RareListNote({ show, className = '' }) {
 
 // How many sales an estimate rests on, trait by trait (hedonicModel.js evidenceFor).
 // No typical-miss figure on parcel pages (2026-12-20); /methodology keeps the accuracy.
+// A thin estimate names only the traits under the bar, as "56 Avidana zone sales" (2026-12-20):
+// the counts are every sale the model learns from since mint, bundles and wash trades left out.
 function EvidenceLine({ evidence }) {
   const { sales, few } = evidence;
   const count = ({ kind, name, n }) => `${n.toLocaleString('en-US')} ${kind === 'zone' ? `in ${name}` : kind === 'biome' ? `in B${name}` : `on L${name}`}`;
-  return (
-    <p className={`text-xs mt-1 ${few ? 'opacity-75' : 'opacity-55'}`}>
-      {few ? 'insufficient sales data' : 'sales behind it'}: {sales.map(count).join(', ')}.
-    </p>
-  );
+  const thinCount = ({ kind, name, n }) => `${n.toLocaleString('en-US')} ${kind === 'zone' ? `${name} zone` : `${kind} ${name}`} sales`;
+  if (few) {
+    const thin = evidence.thin || sales.slice(0, 1);
+    return <p className="text-xs mt-1 opacity-75">insufficient sales data for high confidence estimate: {thin.map(thinCount).join(', ')}</p>;
+  }
+  return <p className="text-xs mt-1 opacity-55">sales behind it: {sales.map(count).join(', ')}.</p>;
 }
 
 const OFFER_SCOPE = {
