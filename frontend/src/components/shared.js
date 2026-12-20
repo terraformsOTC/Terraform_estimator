@@ -73,24 +73,15 @@ export function RareListNote({ show, className = '' }) {
   return show ? <p className={`text-xs opacity-55 mt-3 ${className}`}>* {LIST_NOTE}</p> : null;
 }
 
-// How many sales an estimate rests on, trait by trait, and how far estimates with that
-// much behind them have typically been from the sale (hedonicModel.js evidenceFor).
+// How many sales an estimate rests on, trait by trait (hedonicModel.js evidenceFor).
+// No typical-miss figure on parcel pages (2026-12-20); /methodology keeps the accuracy.
 function EvidenceLine({ evidence }) {
-  const { sales, few, typicalMiss } = evidence;
+  const { sales, few } = evidence;
   const count = ({ kind, name, n }) => `${n.toLocaleString('en-US')} ${kind === 'zone' ? `in ${name}` : kind === 'biome' ? `in B${name}` : `on L${name}`}`;
   return (
     <p className={`text-xs mt-1 ${few ? 'opacity-75' : 'opacity-55'}`}>
-      {few ? 'few sales behind it' : 'sales behind it'}: {sales.map(count).join(', ')}.{' '}
-      <MissLink>Typical miss: {Math.round(typicalMiss * 100)}%</MissLink>
+      {few ? 'insufficient sales data' : 'sales behind it'}: {sales.map(count).join(', ')}.
     </p>
-  );
-}
-
-function MissLink({ children }) {
-  return (
-    <a href="/methodology#accuracy" className="whitespace-nowrap" title="how far past estimates with this much behind them were from the sale price">
-      {children}
-    </a>
   );
 }
 
