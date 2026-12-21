@@ -45,12 +45,8 @@ const eth = (n, digits) => (
   </span>
 );
 
-// Up to two decimals, none that are only trailing zeros: 10.6, 13.25, 16.
-const quoteDigits = (q) => {
-  const s = q.toFixed(2);
-  if (s.endsWith('00')) return 0;
-  return s.endsWith('0') ? 1 : 2;
-};
+// Every price is quoted to two decimal places (2026-12-21): 11.80, 16.00.
+const two = (n) => Number(n).toFixed(2);
 
 const traitLine = (p) => `${p.zone}/B${p.biome}/${p.chroma}/L${p.level}`;
 
@@ -165,7 +161,7 @@ function Tile({ id, p, width, onZoom, onPick, picked }) {
   );
 }
 
-const saleText = (sale) => `The last ${sale.type}, #${sale.token}, sold for ${sale.price} ETH on ${sale.date}.`;
+const saleText = (sale) => `The last ${sale.type}, #${sale.token}, sold for ${two(sale.price)} ETH on ${sale.date}.`;
 
 function ParcelRefs({ ids, onOpen }) {
   return ids.map((id, i) => (
@@ -196,7 +192,7 @@ function BundleView({ bundle, data, onZoom }) {
         <h1 className="text-xl md:text-2xl font-normal m-0">{bundle.label} · {bundle.name}</h1>
         <div className="text-xl md:text-2xl">
           <span className="text-sm opacity-50 mr-3">quote</span>
-          {eth(bundle.quote, quoteDigits(bundle.quote))}
+          {eth(bundle.quote, 2)}
         </div>
       </div>
       <p className="text-sm opacity-60 mt-1 mb-0">{ids.length} parcels</p>
@@ -223,7 +219,7 @@ function BundleView({ bundle, data, onZoom }) {
             <span className="absolute left-0 opacity-50">·</span>
             <ParcelRefs ids={[id]} onOpen={open} />{' '}
             <span className="opacity-75">{traitLine(data.parcels[id])}</span>
-            <span className="opacity-60">: last {sale.type}, #{sale.token}, {sale.price} ETH on {sale.date}</span>
+            <span className="opacity-60">: last {sale.type}, #{sale.token}, {two(sale.price)} ETH on {sale.date}</span>
           </li>
         ))}
       </ul>
@@ -302,7 +298,7 @@ function Compare({ data, memberOf, onZoom }) {
             </tr>
             <tr>
               <td className={cell} colSpan={4}>quote (ETH)</td>
-              {data.bundles.map((b) => <td key={b.label} className={`${cell} text-center`}>{b.quote}</td>)}
+              {data.bundles.map((b) => <td key={b.label} className={`${cell} text-center`}>{two(b.quote)}</td>)}
             </tr>
           </tfoot>
         </table>
@@ -359,7 +355,7 @@ function BuildYourOwn({ data, memberOf, onZoom }) {
   const quote = chosen.length
     ? customQuote(chosen.reduce((s, id) => s + data.parcels[id].est, 0), custom.factor, custom.steps)
     : null;
-  const summary = `${custom.name}: ${chosen.map((id) => `#${id}`).join(', ')} (${chosen.length} parcels), quote ${quote} ETH`;
+  const summary = `${custom.name}: ${chosen.map((id) => `#${id}`).join(', ')} (${chosen.length} parcels), quote ${quote == null ? '–' : two(quote)} ETH`;
   const copy = () => {
     navigator.clipboard?.writeText(summary).then(() => setCopied(true)).catch(() => {});
   };
@@ -376,7 +372,7 @@ function BuildYourOwn({ data, memberOf, onZoom }) {
           <h1 className="text-xl md:text-2xl font-normal m-0">{custom.name}</h1>
           <div className="text-xl md:text-2xl">
             <span className="text-sm opacity-50 mr-3">quote</span>
-            {quote == null ? <span className="opacity-40">–</span> : eth(quote, quoteDigits(quote))}
+            {quote == null ? <span className="opacity-40">–</span> : eth(quote, 2)}
           </div>
         </div>
         <p className="text-sm opacity-60 mt-1 mb-0">
