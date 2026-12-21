@@ -2,9 +2,10 @@
 
 Copies of the launchd agents this machine runs. The live ones are in
 `~/Library/LaunchAgents/`; these are here so the schedule survives a rebuild and
-so a change to it shows up in a diff.
+so a change to it shows up in a diff. They say `$HOME/` where the home folder
+goes; launchd doesn't expand variables, so the install fills it in:
 
-    cp ops/launchd/*.plist ~/Library/LaunchAgents/
+    for f in ops/launchd/*.plist; do sed "s|\$HOME/|$HOME/|g" "$f" > ~/Library/LaunchAgents/"${f##*/}"; done
     launchctl load ~/Library/LaunchAgents/com.terraformestimator.daily-refit.plist
     launchctl load ~/Library/LaunchAgents/com.terraformestimator.floor-sample.plist
 
