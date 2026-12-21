@@ -84,6 +84,15 @@ placeholder lines are the user's, keep them in place and never fill them in.
 
 ### Structure
 
+**Prices are always quoted to two decimal places** (2026-12-21): 0.25 ETH,
+0.85 WETH, 11.50 WETH, a 4.00 WETH bundle, the floor as 0.25 ETH. USD stays in
+whole dollars and percentages keep one decimal. The same goes for the thread.
+
+**Private sales and swaps:** a confirmed private sale paid in ETH counts in the
+headline volume and sales count (one sale per parcel) and nowhere else: no
+Notable sales bullet and no section of its own. A parcel-for-parcel swap with
+no ETH leg is left out entirely. Possible ones stay in the review notes.
+
 **Title:** `# TF Weekly — [Month D] to [Month D]`
 
 **Deck:** `## Word.` (one word and a full stop). When the week has a big event
@@ -100,13 +109,13 @@ returns no deltas.
 
 **### Market snapshot** — three plain lines:
 ```
-Floor: X ETH (±N.N%) / $Y (±N.N%)
-7-day volume: X ETH (±N%) across N sales
+Floor: X.XX ETH (±N.N%) / $Y (±N.N%)
+7-day volume: X.XX ETH (±N%) across N sales
 Listings: N · Collectors: N
 ```
 
 **### Notable sales** — up to 5 bullets, no blank lines between them:
-`- [#id](https://terraformestimator.xyz/?token=id) — zone, biome N, [mode if not Terrain], [specialType], chroma, price ETH. One short clause of context.`
+`- [#id](https://terraformestimator.xyz/?token=id) — zone, biome N, [Level N for Alto parcels], [mode if not Terrain], [specialType], chroma, price ETH. One short clause of context.`
 Call out Origin Daydream/Terraform, 1of1s, biome 0, same-seller bulk sales, and
 anything that traded twice in the week.
 A bundle sale is one bullet with the order's total, then one indented bullet per parcel:
