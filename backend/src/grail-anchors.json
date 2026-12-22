@@ -4,7 +4,7 @@
   "salesPerGroup": 3,
   "salesSince": "2023-01-01",
   "minFloorMultiple": 2,
-  "builtThrough": "2026-12-20T21:34:59.000Z",
+  "builtThrough": "2026-12-21T21:12:47.000Z",
   "groups": {
     "Seed": {
       "group": "Seed",
@@ -51,6 +51,18 @@
       "group": "Level 1/20",
       "sales": [
         {
+          "tokenId": 2356,
+          "date": "2026-12-21",
+          "ts": 1797829595,
+          "price": 7,
+          "side": "BID",
+          "floorIndex": 0.187,
+          "zone": "Alto",
+          "mode": "Terrain",
+          "tx": "0x0b6917e917b5aca209c8f6374b661672bf0319c4251ce221223775456dc56fa8",
+          "level": 20
+        },
+        {
           "tokenId": 6339,
           "date": "2026-05-26",
           "ts": 1779813947,
@@ -72,18 +84,6 @@
           "zone": "Alto",
           "mode": "Terrain",
           "tx": "0xb175aa830a1f51d3da1c4f00bad7d5a1cc0caf3f43a40c7ebb15865bfe0dfdb4",
-          "level": 20
-        },
-        {
-          "tokenId": 417,
-          "date": "2024-05-18",
-          "ts": 1716039131,
-          "price": 8.88,
-          "side": "ASK",
-          "floorIndex": 0.79,
-          "zone": "Alto",
-          "mode": "Terrain",
-          "tx": "0x08a7278a71e953cda74b0689bcd21295aad9e4e135f106116c40d960f66d707a",
           "level": 20
         }
       ]
