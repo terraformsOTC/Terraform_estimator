@@ -182,3 +182,21 @@ test('a sale from before bids were recorded keeps the unfloored estimate', () =>
   const [sale] = history850([{ ts: 1792500000, floor: 0.28085 }]).query({}).sales;
   assert.strictEqual(sale.estimate, estimateHedonic(T850, 0.28085, { floorBasis: 'live' }).on);
 });
+
+test('a WETH offer sale uses the model estimate even when merged from the live OpenSea feed (2026-12-22)', () => {
+  const rawModel = estimateHedonic(T850, 0.28085, { floorBasis: 'live' }).on;
+  const live = {
+    fetchedAt: 5,
+    sales: [{
+      txHash: '0x5204', tokenId: 850, salePrice: 0.85, currency: 'WETH', closingDate: 1792509999,
+      traits: T850, basis: 'estimate', reference: rawModel, vsReference: (0.85 - rawModel) / rawModel,
+      pricingV2: applyOfferFloor(estimateHedonic(T850, 0.28085, { floorBasis: 'live' }), 0.85),
+    }],
+  };
+  const h = history850([{ ts: 1792500000, floor: 0.28085, bid: 0.27 }]);
+  const merged = h.query({}, live).sales.find((s) => s.txHash === '0x5204');
+  assert.strictEqual(merged.side, 'bid');
+  assert.strictEqual(merged.estimate, rawModel);
+  assert.strictEqual(merged.reference, rawModel);
+  assert.ok(merged.vsReference > 0);
+});

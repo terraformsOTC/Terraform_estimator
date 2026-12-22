@@ -65,14 +65,13 @@ const PREMIUM_OVER_FLOOR = 0.05;
 // the model side-matched, because "was the model right" is a different question
 // from "what did this parcel go for against its worth".
 //
-// Precisely, it is the ask side as the site showed it when the parcel sold: `on`
-// after applyOfferFloor, with the collection-wide bid standing at that moment
-// (bidAt below). It used to be modelOn, the ask before the offer floor, on the
-// grounds that the floor is bid-side information — and then a listing and its
-// own sale disagreed. #850 sat in "best terrain parcels listed" at 0.2809, -10.2%
-// against the 0.313 the site displayed (0.27 bid x the ask premium); it sold at
-// that price and the feed read +4.8%, against 0.268, the ask before the offer
-// floor. 2026-10-20: the displayed figure is the yardstick.
+// Precisely, for a taken listing (ETH) it is the ask side as the site showed it
+// when the parcel sold: `on` after applyOfferFloor, with the standing bid at
+// that moment (bidAt / parcelBidAt), so a listing and its own sale agree (#850,
+// 2026-10-20). For an accepted offer (WETH/BETH), it is the model ask before
+// applyOfferFloor (`modelOn`, 2026-12-22): when an offer sits above the model,
+// applying the offer floor anchors the yardstick to the very offer that just
+// filled and the feed reads 0.0% (#4768: 0.85 WETH vs 0.625 model).
 function decideBasis({ salePrice, saleFloor, estimate }) {
   const isPremium = saleFloor > 0 && estimate > 0
     ? estimate > saleFloor * (1 + PREMIUM_OVER_FLOOR)
@@ -320,11 +319,12 @@ async function computeRecentSales({
       const { basis, reference, vsReference, isPremium } = decideBasis({
         salePrice: sale.salePrice,
         saleFloor,
-        // What a parcel is worth is the price it would clear at if listed: the
-        // ask side as the site displayed it, the same number a listing of this
-        // parcel was scored against. See the note on decideBasis.
+        // Taken listings (ETH) keep the displayed ask (after applyOfferFloor) so
+        // listing and sale agree (#850). Accepted offers (WETH/BETH) use the model
+        // ask before the offer floor (2026-12-22) so a WETH offer above the model
+        // is not measured against itself (0.0%, e.g. #4768).
         estimate: pricingV2
-          ? pricingV2.on
+          ? (sideV2 === 'off' ? (pricingV2.modelOn ?? pricingV2.on) : pricingV2.on)
           : (pricing.estimatedValue > 0 ? pricing.estimatedValue : null),
       });
 

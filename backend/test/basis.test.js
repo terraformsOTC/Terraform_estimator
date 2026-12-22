@@ -207,3 +207,33 @@ test('no bid recorded within 72h of a sale — the offer standing now stands in'
   const { sales: [sale] } = await feedFor({ offerAt: () => null, topOffer: bid });
   assert.strictEqual(sale.reference, applyOfferFloor(estimateHedonic(T850, floor), bid).on);
 });
+
+test('#4768 — an accepted WETH offer above model grades against the model, not the offer (2026-12-22)', async () => {
+  const T4768 = {
+    tokenId: 4768, zone: 'Alto', level: 19, biome: 12, chroma: 'Flow', mode: 'Terrain',
+    specialType: null, isOneOfOne: false, isGodmode: false, isS0: false, isLith0like: false,
+    isGm: false, mysteryValue: 51331, mysteryOutlier: 'high',
+  };
+  const floor = 0.2429;
+  const rawModel = estimateHedonic(T4768, floor).on;
+  assert.ok(rawModel < 0.85, 'the case needs the WETH offer to sit above the model');
+  const event = {
+    event_type: 'sale', nft: { identifier: '4768' }, closing_date: 1797700000,
+    payment: { quantity: '850000000000000000', decimals: 18, symbol: 'WETH' },
+    transaction: '0x5204fa', seller: '0xseller', winner_account: { address: '0x0506' },
+  };
+  const { sales: [sale] } = await computeRecentSales({
+    apiKey: 'k',
+    fetchWithRetry: async () => ({ ok: true, json: async () => ({ asset_events: [event] }) }),
+    getParcelTraits: async () => T4768,
+    getFloorPrice: async () => ({ price: floor, isLive: true }),
+    floorAt: () => floor,
+    offerAt: () => 0.216,
+    parcelBidAt: () => ({ price: 0.85, scope: 'item', maker: '0x0506' }),
+    topOffer: 0.216,
+  });
+  assert.strictEqual(sale.basis, 'estimate');
+  assert.strictEqual(sale.reference, rawModel);
+  near(sale.vsReference, (0.85 - rawModel) / rawModel);
+  assert.ok(sale.vsReference > 0.2, 'must show the real premium over model, not 0%');
+});

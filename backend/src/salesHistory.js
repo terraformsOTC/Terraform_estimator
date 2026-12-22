@@ -17,8 +17,10 @@
 //     72h before the sale (calibrated, exactly as a live estimate is);
 //   - otherwise the model's own floor index for that day, which is what the fit
 //     was trained against, so no calibration is applied;
-//   - the collection-wide bid standing then (bidAt, recorded since 2026-09-23)
-//     as the offer floor, so the estimate is the one the site was showing.
+//   - for taken listings (side === 'ask'), the standing bid then (bidAt /
+//     parcelBidAt) as the offer floor, so a listing and its sale agree; for
+//     accepted offers (side === 'bid'), the model itself without the offer floor
+//     so an accepted WETH offer is never compared against itself.
 // The reference and the over/under figure come from decideBasis, the same rule
 // the live feed uses: ask side only, or the floor for a plain parcel under it.
 //
@@ -275,13 +277,21 @@ function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHisto
     sale.floorAtSaleSource = live != null ? 'history' : (floor != null ? 'index' : null);
     if (!(floor > 0)) return sale;
     try {
-      // The higher of the collection bid then and the best bid on the parcel
-      // itself then (saleBids.js, recorded since 2026-10-28): max(model, bid).
-      const collectionBid = bidAt(floorHistory ? floorHistory() : [], sale.closingDate);
-      const parcelBid = parcelBidAt ? parcelBidAt(sale) : null;
-      const est = applyOfferFloor(
-        estimateHedonic(traits, floor, { floorBasis: live != null ? 'live' : 'index' }),
-        parcelBid && !(parcelBid.price <= (collectionBid ?? 0)) ? parcelBid.price : collectionBid);
+      const rawEst = estimateHedonic(traits, floor, { floorBasis: live != null ? 'live' : 'index' });
+      // Accepted offers (side === 'bid', e.g. WETH/BETH fills) are graded against
+      // the model itself, not the offer-floored display value (2026-12-22):
+      // otherwise a WETH offer above the model floors the estimate to the bid
+      // that just filled and the feed reads 0.0% (#4768: 0.85 WETH vs 0.625 model).
+      // Taken listings (side === 'ask') keep the offer floor so a listing and its
+      // sale agree (#850).
+      let est = rawEst;
+      if (sale.side !== 'bid') {
+        const collectionBid = bidAt(floorHistory ? floorHistory() : [], sale.closingDate);
+        const parcelBid = parcelBidAt ? parcelBidAt(sale) : null;
+        est = applyOfferFloor(
+          rawEst,
+          parcelBid && !(parcelBid.price <= (collectionBid ?? 0)) ? parcelBid.price : collectionBid);
+      }
       sale.estimate = est.on;
       const rare = rareOfEstimate(est);
       if (rare) sale.estimateRare = rare;
@@ -423,6 +433,7 @@ function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHisto
   // OpenSea's live sales newer than the export, reshaped to the history row.
   function fromLive(s) {
     const v2 = s.pricingV2;
+    const side = sideOf(s.currency);
     return {
       eventId: s.txHash ? `${s.txHash}:${s.tokenId}` : s.eventId,
       txHash: s.txHash || null,
@@ -430,7 +441,7 @@ function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHisto
       salePrice: s.salePrice,
       displayPrice: s.salePrice,
       currency: displayCurrency(s.currency),
-      side: sideOf(s.currency),
+      side,
       closingDate: s.closingDate,
       seller: s.seller,
       winner: s.winner,
@@ -438,7 +449,7 @@ function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHisto
       kind: 'single',
       traits: s.traits,
       pricing: s.pricing ? { zoneCategory: s.pricing.zoneCategory ?? null, biomeCategory: s.pricing.biomeCategory ?? null } : null,
-      estimate: v2 ? v2.on : null,
+      estimate: v2 ? (side === 'bid' ? (v2.modelOn ?? v2.on) : v2.on) : null,
       ...(rareOfEstimate(v2) ? { estimateRare: rareOfEstimate(v2) } : {}),
       basis: s.basis, reference: s.reference, vsReference: s.vsReference,
       floorAtSale: s.floorAtSale, floorAtSaleSource: s.floorAtSaleSource,

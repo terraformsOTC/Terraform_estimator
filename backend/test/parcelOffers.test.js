@@ -143,21 +143,31 @@ test('sale bids: the export first, then the live offer book; seller and gaps exc
   assert.strictEqual(lookup({ txHash: '0x4', tokenId: 7, closingDate: 1600 + 16 * 60, seller: '0xs' }), null);
 });
 
-test('a sale is graded against the bid on its parcel when that is above the collection bid', async () => {
+test('a taken listing is graded against the bid on its parcel when above model; an accepted WETH offer is graded against the model itself (2026-12-22)', async () => {
   const { createSalesHistory } = require('../src/salesHistory');
   const T = { tokenId: 850, zone: '[MENU]', level: 11, biome: 30, chroma: 'Flow', mode: 'Terrain',
     specialType: null, isOneOfOne: false, isGodmode: false, isS0: false };
-  const make = (parcelBidAt) => createSalesHistory({
+  const make = (currencyIndex, parcelBidAt) => createSalesHistory({
     history: { version: 1, columns: [], currencies: ['ETH', 'WETH'], kinds: ['single'], addresses: ['0xb', '0xs'],
-      rows: [[1792505531, 850, 0.9, 1, 1, 0, 0, 1, '0x434d']] },
+      rows: [[1792505531, 850, 0.9, currencyIndex, 1, 0, 0, 1, '0x434d']] },
     floorIndex: { days: {} },
     getSnapshotTraits: (id) => (id === 850 ? T : null),
     floorHistory: () => [{ ts: 1792500000, floor: 0.28085, bid: 0.27 }],
     parcelBidAt,
   }).query({}).sales[0];
-  assert.ok(make(null).estimate < 0.9);
-  const withBid = make((sale) => (sale.txHash === '0x434d' ? { price: 0.9, scope: 'item' } : null));
-  assert.strictEqual(withBid.estimate, 0.9);
+  const bidLookup = (sale) => (sale.txHash === '0x434d' ? { price: 0.9, scope: 'item' } : null);
+  const rawModel = estimateHedonic(T, 0.28085, { floorBasis: 'live' }).on;
+  assert.ok(rawModel < 0.9);
+  // Taken listing (ETH, side=ask): offer floor applies so listing and sale agree.
+  const askWithBid = make(0, bidLookup);
+  assert.strictEqual(askWithBid.estimate, 0.9);
+  assert.strictEqual(askWithBid.reference, 0.9);
+  assert.strictEqual(askWithBid.vsReference, 0);
+  // Accepted WETH offer (side=bid): graded against the model itself, not the bid that filled (#4768).
+  const bidSale = make(1, bidLookup);
+  assert.strictEqual(bidSale.estimate, rawModel);
+  assert.strictEqual(bidSale.reference, rawModel);
+  assert.ok(bidSale.vsReference > 0, 'a WETH offer above the model must show its premium over the model, not 0%');
 });
 
 // The maintainer's rule as an invariant (2026-12-08): "if model value higher than highest WETH
