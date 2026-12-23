@@ -77,7 +77,7 @@ export default function SalesView({ data, rows, loading, loadingMore, error, eth
                   <th className="pb-3 pr-4 font-normal hidden lg:table-cell min-[1180px]:w-[13%]">from</th>
                   <th className="pb-3 pr-4 font-normal hidden lg:table-cell min-[1180px]:w-[13%]">to</th>
                   <th className="pb-3 pr-4 font-normal hidden sm:table-cell min-[1180px]:w-[7.5%]">time</th>
-                  <th className="pb-3 pr-4 font-normal hidden md:table-cell min-[1180px]:w-[9.5%]">vs</th>
+                  <th className="pb-3 pr-4 font-normal hidden md:table-cell min-[1180px]:w-[9.5%]">model</th>
                   <th className="pb-3 pr-4 font-normal">diff</th>
                   <th className="pb-3 font-normal hidden sm:table-cell">market</th>
                 </tr>
