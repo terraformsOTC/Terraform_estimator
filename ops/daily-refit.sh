@@ -55,6 +55,7 @@ REGEN_ARTIFACTS=(
   backend/src/minted-traits.json
   backend/src/grail-anchors.json
   backend/src/sale-bids.json
+  backend/src/desirable-parcels.json
   "sales database/order-totals.json"
   frontend/public/data
 )
@@ -266,6 +267,12 @@ cp pricing-v2-coeffs.json "$REPO/backend/src/pricing-v2-coeffs.json"
 
 # Refuses on too few sales, an implausible value or an implausible jump.
 node calibrate-floor.js --write || fail "calibrate-floor (see reason above; production keeps the previous coefficients)"
+
+# Record standing funded item offers above the freshly calibrated model so parcels
+# with 3+ months of sustained high bids can be tagged "Uniquely desirable" (2026-12-23).
+# Not fatal: a failure keeps yesterday's file.
+echo "[refit] 6b/7 record daily high-bid history"
+node record_high_bids.js || echo "[refit] WARNING: high-bid history not updated — keeping the previous file"
 
 echo "[refit] 7/7 verify"
 cd "$REPO"

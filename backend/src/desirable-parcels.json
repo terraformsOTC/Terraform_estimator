@@ -1,0 +1,16 @@
+{
+  "note": "Parcels with sustained standing item offers well above raw model valuation (2026-12-23). Stays ready: false until 90 observed days accumulate. See \"sales database/record_high_bids.js\" and backend/src/desirableParcels.js.",
+  "rule": {
+    "scope": "item",
+    "minVsModel": 0.5,
+    "minObservedDays": 90,
+    "minSpanDays": 90,
+    "minCoverage": 0.65,
+    "maxStaleDays": 14
+  },
+  "recordingSince": "2026-12-23",
+  "latestDate": "2026-12-23",
+  "daysRecorded": 1,
+  "ready": false,
+  "parcels": {}
+}

@@ -11,6 +11,7 @@ const { bladeOf } = require('./collectionHelper');
 // Shadow model: computed alongside v1 and returned, but not what the UI shows.
 // See hedonicModel.js and "sales database/MODELING.md".
 const { estimateHedonic, applyOfferFloor, evidenceFor, lowConfidenceFor, HEDONIC_MODEL_VERSION } = require('./hedonicModel');
+const { desirableFor } = require('./desirableParcels');
 const parcelOffers = require('./parcelOffers');
 const { fetchAlchemyTransfers, fetchOpenSeaOrders, mergeWalletActivity } = require('./walletActivity');
 // The best bid on a parcel when it sold, for grading sales (saleBids.js): the
@@ -535,7 +536,13 @@ function safeHedonic(traits, floor, opts) {
     const floorOffer = offerFloorFor(traits);
     const out = applyOfferFloor(estimate, floorOffer?.price, floorOffer?.source);
     const lowConfidence = lowConfidenceFor(traits, out);
-    return lowConfidence ? { ...out, lowConfidence } : out;
+    const desirable = traits?.tokenId != null ? desirableFor(traits.tokenId) : null;
+    if (!lowConfidence && !desirable) return out;
+    return {
+      ...out,
+      ...(lowConfidence ? { lowConfidence } : {}),
+      ...(desirable ? { desirable } : {}),
+    };
   } catch (err) {
     console.warn(`[hedonic] estimate failed for ${traits?.tokenId}: ${err.message}`);
     return null;
