@@ -4,6 +4,7 @@ import { useMemo, useState, useEffect } from 'react';
 import { EthIcon, CATEGORY_COLORS, SPECIAL_TYPE_BADGES, SpecialBadge, AutoBadgeStack, MysteryBadge, parcelImage, getLevelCategory, WalletLink, RareStar, RareListNote } from './shared';
 import { rareNote } from '@/lib/rareNote.mjs';
 import { getWalletGridTemplate } from '@/lib/walletGrid.mjs';
+import { parcelHighlightTier, parcelTierRank } from '@/lib/walletTier.mjs';
 import { SET_COLORS } from '@/lib/setsGlossary';
 import { WISHLIST_COLOR, fillText, fillStar, fillOutline } from '@/lib/wishlist';
 import WishlistLine from './WishlistLine';
@@ -24,8 +25,6 @@ const ATTAINABILITY_COLORS = {
   'Medium': '#60a5fa',
   'Very difficult': '#c084fc',
 };
-
-const CATEGORY_ORDER = { Mythical: 0, Rare: 1, Premium: 2, Uncommon: 3, Floor: 4 };
 
 // Ordered most common → rarest (collection-wide parcel counts).
 const ALL_HIGHLIGHTS = [
@@ -59,20 +58,17 @@ const ALL_HIGHLIGHTS = [
 function computeOwnedHighlights(parcels) {
   const owned = new Set();
 
-  for (const { traits, pricing } of parcels) {
+  for (const parcel of parcels) {
+    const { traits } = parcel;
     const {
       mode, specialType, biome, level, zone, chroma,
       isOneOfOne, isGodmode, isS0, isLith0like, isGm,
       mysteryOutlier, mysteryValue,
     } = traits;
-    const { zoneCategory, biomeCategory } = pricing;
     const isTerrain = mode === 'Terrain';
 
-    const levelCat = getLevelCategory(level);
-    const top = [zoneCategory, biomeCategory, levelCat]
-      .filter(c => c && c !== 'Floor')
-      .sort((a, b) => (CATEGORY_ORDER[a] ?? 99) - (CATEGORY_ORDER[b] ?? 99))[0];
-    owned.add(top ? `tier_${top}` : 'tier_Floor');
+    const tier = parcelHighlightTier(parcel);
+    if (tier) owned.add(`tier_${tier}`);
 
     if (isGodmode) owned.add('Godmode');
     if (SPECIAL_TYPE_BADGES[specialType]) owned.add(specialType);
@@ -96,18 +92,12 @@ function computeOwnedHighlights(parcels) {
 
 // Returns true if a parcel carries the given highlight key.
 function parcelHasBadge(parcel, key) {
-  const { traits, pricing } = parcel;
+  const { traits } = parcel;
   const { mode, specialType, biome, level, zone, chroma, isOneOfOne, isGodmode, isS0, isLith0like, isGm, mysteryOutlier, mysteryValue } = traits;
-  const { zoneCategory, biomeCategory } = pricing;
   const isTerrain = mode === 'Terrain';
 
   if (key.startsWith('tier_')) {
-    const tier = key.slice(5);
-    const levelCat = getLevelCategory(level);
-    const top = [zoneCategory, biomeCategory, levelCat]
-      .filter(c => c && c !== 'Floor')
-      .sort((a, b) => (CATEGORY_ORDER[a] ?? 99) - (CATEGORY_ORDER[b] ?? 99))[0];
-    return tier === 'Floor' ? !top : top === tier;
+    return parcelHighlightTier(parcel) === key.slice(5);
   }
 
   switch (key) {
@@ -134,14 +124,8 @@ function parcelHasBadge(parcel, key) {
   }
 }
 
-function getParcelTierRank({ traits, pricing }) {
-  const { level } = traits;
-  const { zoneCategory, biomeCategory } = pricing;
-  const levelCat = getLevelCategory(level);
-  const top = [zoneCategory, biomeCategory, levelCat]
-    .filter(c => c && c !== 'Floor')
-    .sort((a, b) => (CATEGORY_ORDER[a] ?? 99) - (CATEGORY_ORDER[b] ?? 99))[0];
-  return top ? (CATEGORY_ORDER[top] ?? 4) : 4;
+function getParcelTierRank(parcel) {
+  return parcelTierRank(parcel);
 }
 
 // What the loading line calls the wallet: several for a combined view, an ENS
