@@ -49,11 +49,16 @@ test('lowConfidenceFor flags rare types, all Biome 0s, and thin traits (< 120 sa
   assert.equal(lcB0.kind, 'biome0');
   assert.match(lcB0.text, /^Biome 0/);
 
-  // Thin-trait parcel (< 120 sales).
+  // Thin-trait parcel (< 120 sales): trait name before count (e.g. "biome 88 - 75 sales").
   const thin = { ...plain, zone: 'Aetherking' };
   const lcThin = lowConfidenceFor(thin, estimateHedonic(thin, 0.22));
   assert.equal(lcThin.kind, 'thin');
-  assert.match(lcThin.text, /Aetherking zone sales/);
+  assert.match(lcThin.text, /Aetherking zone - \d+ sales/);
+
+  const thinBiome = { ...plain, biome: 88 };
+  const lcBiome = lowConfidenceFor(thinBiome, estimateHedonic(thinBiome, 0.22));
+  assert.equal(lcBiome.kind, 'thin');
+  assert.match(lcBiome.text, /biome 88 - \d+ sales/);
 
   // Origin Terraform (12 parcels total, pooled into ORIG mode).
   const origTf = { zone: 'Dynacrypts', biome: 21, level: 13, chroma: 'Flow', mode: 'Origin Terraform' };

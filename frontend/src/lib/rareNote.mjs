@@ -45,8 +45,11 @@ export function lowConfidenceNote(est, traits = null, evidence = null) {
     return { kind: 'rare', text: ORIGIN_TF_NOTE };
   }
   if (evidence?.few && evidence.thin?.length) {
-    const parts = evidence.thin.map(({ kind, name, n }) =>
-      `${Number(n).toLocaleString('en-US')} ${kind === 'zone' ? `${name} zone` : `${kind} ${name}`} sales`);
+    const parts = evidence.thin.map(({ kind, name, n }) => {
+      const num = Number(n);
+      const label = kind === 'zone' ? `${name} zone` : `${kind} ${name}`;
+      return `${label} - ${num.toLocaleString('en-US')} ${num === 1 ? 'sale' : 'sales'}`;
+    });
     return { kind: 'thin', text: `Limited sales data: ${parts.join(', ')}` };
   }
   return null;

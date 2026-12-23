@@ -313,8 +313,10 @@ function lowConfidenceFor(traits, est = null) {
   }
   const ev = evidenceFor(traits);
   if (ev?.few && ev.thin?.length) {
-    const parts = ev.thin.map(({ kind, name, n }) =>
-      `${n.toLocaleString('en-US')} ${kind === 'zone' ? `${name} zone` : `${kind} ${name}`} sales`);
+    const parts = ev.thin.map(({ kind, name, n }) => {
+      const label = kind === 'zone' ? `${name} zone` : `${kind} ${name}`;
+      return `${label} - ${n.toLocaleString('en-US')} ${n === 1 ? 'sale' : 'sales'}`;
+    });
     return { kind: 'thin', text: `Limited sales data: ${parts.join(', ')}` };
   }
   return null;

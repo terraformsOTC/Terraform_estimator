@@ -50,15 +50,15 @@ test('all Biome 0 parcels and Origin Terraforms are flagged as low confidence', 
 test('thin-evidence parcels (< 120 sales) and backend lowConfidence payloads are flagged', () => {
   const fromEv = lowConfidenceNote(
     { tier: 'tier1' },
-    { biome: 42 },
-    { few: true, thin: [{ kind: 'zone', name: 'Avidana', n: 56 }] },
+    { biome: 88 },
+    { few: true, thin: [{ kind: 'biome', name: '88', n: 75 }] },
   );
   assert.equal(fromEv.kind, 'thin');
-  assert.equal(fromEv.text, 'Limited sales data: 56 Avidana zone sales');
+  assert.equal(fromEv.text, 'Limited sales data: biome 88 - 75 sales');
 
-  const fromApi = lowConfidenceNote({ lowConfidence: { kind: 'thin', text: 'Limited sales data: 59 level 19 sales' } });
+  const fromApi = lowConfidenceNote({ lowConfidence: { kind: 'thin', text: 'Limited sales data: level 19 - 59 sales' } });
   assert.equal(fromApi.kind, 'thin');
-  assert.equal(fromApi.text, 'Limited sales data: 59 level 19 sales');
+  assert.equal(fromApi.text, 'Limited sales data: level 19 - 59 sales');
 });
 
 test('the fallback for a type with no usable sale gets the note', () => {
