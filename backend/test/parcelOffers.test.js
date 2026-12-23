@@ -209,3 +209,23 @@ test('/offers names each bidder: ENS first, else OpenSea, else the address alone
   assert.strictEqual(value.parcels[1].offer.makerOpenSea, undefined, 'the memoised rows are not changed');
   assert.strictEqual(out.floor, 0.2);
 });
+
+test('/offers names each owner alongside the bidder: ENS first, else OpenSea, else address', () => {
+  const value = {
+    parcels: [
+      { tokenId: 1, owner: '0x11', ownerEns: null, offer: { maker: '0xaa', makerEns: null, price: 1 } },
+      { tokenId: 2, owner: '0x22', ownerEns: null, offer: { maker: '0xbb', makerEns: null, price: 1 } },
+      { tokenId: 3, owner: null, ownerEns: null, offer: { maker: '0xcc', makerEns: null, price: 1 } },
+    ],
+    floor: 0.2,
+  };
+  const names = () => ({
+    '0xaa': { ens: 'a.eth', openSea: null },
+    '0x11': { ens: 'owner1.eth', openSea: 'os1' },
+    '0x22': { ens: null, openSea: 'os2' },
+  });
+  const out = withMakerNames(value, names);
+  assert.deepStrictEqual(out.parcels.map((p) => [p.ownerEns, p.ownerOpenSea]),
+    [['owner1.eth', null], [null, 'os2'], [null, null]]);
+  assert.strictEqual(value.parcels[0].ownerOpenSea, undefined, 'memoised rows are not mutated');
+});

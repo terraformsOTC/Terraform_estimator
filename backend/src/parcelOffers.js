@@ -264,18 +264,29 @@ function parseOpenSeaListing(listing) {
 }
 
 /**
- * The /offers rows with each bidder's name, from walletNames.names (memory only, never
- * waits): ENS first, else the bidder's OpenSea username. The ranking is memoised and
- * names arrive behind it, so they are put on per request, on copies.
+ * The /offers rows with each bidder's and owner's name, from walletNames.names
+ * (memory only, never waits): ENS first, else OpenSea username. The ranking is
+ * memoised and names arrive behind it, so they are put on per request, on copies.
  */
 function withMakerNames(value, names) {
-  const held = names(value.parcels.map((p) => p.offer.maker));
+  const addrs = [];
+  for (const p of value.parcels) {
+    if (p.offer?.maker) addrs.push(p.offer.maker);
+    if (p.owner) addrs.push(p.owner);
+  }
+  const held = names(addrs);
   return {
     ...value,
     parcels: value.parcels.map((p) => {
-      const n = held[p.offer.maker.toLowerCase()];
-      const ens = n?.ens ?? p.offer.makerEns ?? null;
-      return { ...p, offer: { ...p.offer, makerEns: ens, makerOpenSea: ens ? null : n?.openSea ?? null } };
+      const m = p.offer?.maker ? held[p.offer.maker.toLowerCase()] : null;
+      const mEns = m?.ens ?? p.offer.makerEns ?? null;
+      const o = p.owner ? held[p.owner.toLowerCase()] : null;
+      const oEns = o?.ens ?? p.ownerEns ?? null;
+      return {
+        ...p,
+        ...(p.owner !== undefined ? { ownerEns: oEns, ownerOpenSea: oEns ? null : o?.openSea ?? null } : {}),
+        offer: { ...p.offer, makerEns: mEns, makerOpenSea: mEns ? null : m?.openSea ?? null },
+      };
     }),
   };
 }

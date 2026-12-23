@@ -106,8 +106,9 @@ export default function OffersView({ data, loading, error, viewMode = 'list', fi
                 <th className="pb-3 pr-4 font-normal w-[88px]">offer</th>
                 <th className="pb-3 pr-4 font-normal hidden sm:table-cell w-[92px]">image</th>
                 <th className="pb-3 pr-4 font-normal">properties</th>
-                <th className="pb-3 pr-4 font-normal hidden lg:table-cell w-[180px]">bidder</th>
-                <th className="pb-3 pr-4 font-normal hidden sm:table-cell w-[100px]">placed</th>
+                <th className="pb-3 pr-4 font-normal hidden lg:table-cell w-[140px]">owner</th>
+                <th className="pb-3 pr-4 font-normal hidden lg:table-cell w-[140px]">bidder</th>
+                <th className="pb-3 pr-4 font-normal hidden sm:table-cell w-[96px]">placed</th>
                 <th className="pb-3 pr-4 font-normal hidden md:table-cell w-[104px]">model</th>
                 <th className="pb-3 pr-4 font-normal w-[96px]">vs model</th>
                 <th className="pb-3 font-normal hidden sm:table-cell w-[96px]">market</th>
@@ -125,7 +126,7 @@ export default function OffersView({ data, loading, error, viewMode = 'list', fi
 }
 
 function OfferRow({ parcel }) {
-  const { tokenId, traits, pricing, pricingV2, offer, model, vsModel } = parcel;
+  const { tokenId, traits, pricing, pricingV2, offer, model, vsModel, owner, ownerEns, ownerOpenSea } = parcel;
   return (
     <tr className="border-b" style={{ borderColor: 'rgba(232,232,232,0.08)' }}>
       <td className="py-3 pr-4">
@@ -154,6 +155,11 @@ function OfferRow({ parcel }) {
       <td className="py-3 pr-4">
         <PropertyStack traits={traits} pricing={pricing} showMystery />
         {offerScope(offer) && <p className="text-xs mt-1 opacity-55">{offerScope(offer)}</p>}
+      </td>
+      <td className="py-3 pr-4 hidden lg:table-cell text-xs">
+        <div className="overflow-hidden text-ellipsis whitespace-nowrap">
+          <WalletLink address={owner} ens={ownerEns} openSea={ownerOpenSea} fit />
+        </div>
       </td>
       <td className="py-3 pr-4 hidden lg:table-cell text-xs">
         <div className="overflow-hidden text-ellipsis whitespace-nowrap">

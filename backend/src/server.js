@@ -1070,7 +1070,7 @@ const slimEstimate = (e) => e && {
 
 async function computeOffers() {
   const { price: floor } = await getFloorPrice();
-  const key = `${floor}:${offersKey()}`;
+  const key = `${floor}:${offersKey()}:${ownerIndex.ready() ? 1 : 0}`;
   if (offersMemo.key === key) return offersMemo.value;
   const index = parcelOffersState.index;
   const now = Math.floor(Date.now() / 1000);
@@ -1088,13 +1088,17 @@ async function computeOffers() {
       return est.modelOn ?? est.on;
     },
   });
-  const makers = [...new Set(rows.map(r => r.offer.maker))];
-  const ensMap = await resolveEnsNames(makers);
+  const makers = rows.map(r => r.offer.maker);
+  const owners = rows.map(r => ownerIndex.byToken.get(r.tokenId)).filter(Boolean);
+  const ensMap = await resolveEnsNames([...new Set([...makers, ...owners])]);
   const out = rows.map(({ tokenId, offer, model, vsModel }) => {
     const { traits, est } = estimates.get(tokenId) || { traits: getSnapshotTraits(tokenId), est: null };
     const v1 = traits ? estimatePrice(traits, floor) : null;
+    const owner = ownerIndex.byToken.get(tokenId) || null;
     return {
       tokenId, traits, model, vsModel,
+      owner,
+      ownerEns: owner ? (ensMap[owner.toLowerCase()] || null) : null,
       pricing: v1 ? { zoneCategory: v1.zoneCategory, biomeCategory: v1.biomeCategory } : null,
       pricingV2: slimEstimate(est),
       offer: { ...offer, makerEns: ensMap[offer.maker] || null },
