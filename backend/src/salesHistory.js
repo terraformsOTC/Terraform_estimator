@@ -560,7 +560,17 @@ function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHisto
     return allSales(live).sales.filter((s) => s.closingDate >= unix);
   }
 
-  return { query, volumes, since, wallets, size: () => historySales().length };
+  /** Every sale involving any address in addressSet (lowercased Set), newest first. */
+  function forWallets(addressSet, live = null) {
+    if (!addressSet || addressSet.size === 0) return [];
+    const { sales: all } = allSales(live);
+    return all.filter((s) =>
+      (s.seller && addressSet.has(s.seller.toLowerCase()))
+      || (s.winner && addressSet.has(s.winner.toLowerCase())),
+    );
+  }
+
+  return { query, volumes, since, forWallets, wallets, size: () => historySales().length };
 }
 
 const VOLUME_WINDOWS = [

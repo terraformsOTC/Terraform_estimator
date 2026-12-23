@@ -7,6 +7,7 @@ import { getWalletGridTemplate } from '@/lib/walletGrid.mjs';
 import { SET_COLORS } from '@/lib/setsGlossary';
 import { WISHLIST_COLOR, fillText, fillStar, fillOutline } from '@/lib/wishlist';
 import WishlistLine from './WishlistLine';
+import WalletActivity from './WalletActivity';
 import {
   EMPTY_FILTERS,
   ParcelFilterPanel,
@@ -152,6 +153,7 @@ function loadingLabel(address) {
 }
 
 export default function WalletView({ data, loading, address, wishlist = null }) {
+  const [tab, setTab] = useState('parcels'); // 'parcels' | 'activity'
   const [sortBy, setSortBy] = useState('id');
   const [highlightFilter, setHighlightFilter] = useState(new Set());
   const [attrFilters, setAttrFilters] = useState(EMPTY_FILTERS);
@@ -166,6 +168,11 @@ export default function WalletView({ data, loading, address, wishlist = null }) 
   // tokenId -> the wishlist gaps it fills (lib/wishlist.js): set only on another
   // collector's wallet, with the viewer's wishlist on and their wallet connected.
   const marks = wishlist?.status === 'on' ? wishlist.marks : null;
+
+  const activityTarget = data?.aggregate
+    ? (data.wallets || []).map(w => w.address).join(',')
+    : (data?.address || address || '');
+  useEffect(() => { setTab('parcels'); }, [activityTarget]);
 
   const sortedParcels = useMemo(() => {
     const arr = data?.parcels ? [...data.parcels] : [];
@@ -251,6 +258,26 @@ export default function WalletView({ data, loading, address, wishlist = null }) 
           ))}
         </div>
       )}
+      <div className="mb-6 flex items-center gap-1.5 text-xs">
+        <button
+          type="button"
+          onClick={() => setTab('parcels')}
+          className={`btn-primary btn-sm text-xs${tab === 'parcels' ? '' : ' opacity-40'}`}
+        >
+          [parcels · {totalParcels}]
+        </button>
+        <button
+          type="button"
+          onClick={() => setTab('activity')}
+          className={`btn-primary btn-sm text-xs${tab === 'activity' ? '' : ' opacity-40'}`}
+        >
+          [tf activity]
+        </button>
+      </div>
+      {tab === 'activity' ? (
+        <WalletActivity address={activityTarget} />
+      ) : (
+        <>
       <WishlistLine
         wishlist={wishlist}
         count={wishCount}
@@ -415,6 +442,8 @@ export default function WalletView({ data, loading, address, wishlist = null }) 
         </>
       )}
       {zoomed != null && <ParcelZoom tokenId={zoomed} onClose={() => setZoomed(null)} />}
+        </>
+      )}
     </div>
   );
 }

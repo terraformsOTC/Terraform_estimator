@@ -120,7 +120,7 @@ function buildOfferIndex(offers, funds, now) {
     if (o.expires && o.expires <= now) { counts.expired++; continue; }
     if (!canFill(funds, o.maker, o.price)) { counts.unfunded++; continue; }
     counts.used++;
-    used.push({ price: o.price, maker: o.maker, scope: o.scope, expires: o.expires, tokens: o.tokens });
+    used.push({ price: o.price, maker: o.maker, scope: o.scope, expires: o.expires, placed: o.placed, ...(o.traits ? { traits: o.traits } : {}), tokens: o.tokens });
     const entry = { price: o.price, maker: o.maker, scope: o.scope, expires: o.expires, placed: o.placed };
     if (o.traits) entry.traits = o.traits;
     for (const id of o.tokens) {

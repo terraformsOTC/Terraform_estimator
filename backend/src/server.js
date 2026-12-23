@@ -12,6 +12,7 @@ const { bladeOf } = require('./collectionHelper');
 // See hedonicModel.js and "sales database/MODELING.md".
 const { estimateHedonic, applyOfferFloor, evidenceFor, lowConfidenceFor, HEDONIC_MODEL_VERSION } = require('./hedonicModel');
 const parcelOffers = require('./parcelOffers');
+const { fetchAlchemyTransfers, fetchOpenSeaOrders, mergeWalletActivity } = require('./walletActivity');
 // The best bid on a parcel when it sold, for grading sales (saleBids.js): the
 // nightly export from the intel collector, then this server's own offer reads.
 const { loadSaleBids, createLiveBidHistory, createSaleBidLookup } = require('./saleBids');
@@ -391,6 +392,7 @@ async function refreshParcelOffers() {
       LIVE_BIDS.record({ offers: used }, Math.floor(Date.now() / 1000));
       parcelOffersState = {
         index: { byToken },
+        used,
         at: Date.now(),
         version: parcelOffersState.version + 1,
         counts,
@@ -1875,6 +1877,127 @@ app.get('/wallet/:address', async (req, res) => {
   } catch (err) {
     console.error(`[wallet] ${req.params.address}:`, err.message);
     res.status(500).json({ error: 'Failed to fetch wallet data.' });
+  }
+});
+
+// ─── WALLET ACTIVITY ──────────────────────────────────────────────────────────
+// Terraforms-only activity feed for a wallet (or comma-separated group): buys,
+// sells, listings, offers, mints and transfers. Lazy-fetched when the user opens
+// the [tf activity] tab on WalletView, with a small bounded cache (40 entries,
+// 2 min) so Render's 259 MB V8 heap stays flat.
+const ACTIVITY_CACHE_TTL_MS = 2 * 60 * 1000;
+const ACTIVITY_CACHE_MAX = 40;
+const activityCache = new Map();
+
+app.use('/wallet/:address/activity', standardLimiter);
+app.get('/wallet/:address/activity', async (req, res) => {
+  try {
+    const inputs = [];
+    for (const raw of String(req.params.address).split(',')) {
+      const v = raw.trim();
+      if (v && !inputs.some(x => x.toLowerCase() === v.toLowerCase())) inputs.push(v);
+    }
+    if (inputs.length === 0) return res.status(400).json({ error: 'Enter an address or ENS name.' });
+    if (inputs.length > MAX_AGGREGATE_WALLETS) {
+      return res.status(400).json({ error: `Up to ${MAX_AGGREGATE_WALLETS} addresses at a time.` });
+    }
+
+    let resolved;
+    try {
+      resolved = await Promise.all(inputs.map(async input => ({ input, address: await resolveWalletInput(input) })));
+    } catch (err) {
+      if (err.status === 400) return res.status(400).json({ error: err.message });
+      throw err;
+    }
+    const wallets = [];
+    for (const w of resolved) {
+      if (!wallets.some(x => x.address.toLowerCase() === w.address.toLowerCase())) wallets.push(w);
+    }
+    const addrs = wallets.map(w => w.address.toLowerCase());
+    const cacheKey = [...addrs].sort().join(',');
+    const force = req.query.refresh === '1' || req.query.refresh === 'true';
+
+    let base = !force ? activityCache.get(cacheKey) : null;
+    if (base && Date.now() - base.fetchedAt >= ACTIVITY_CACHE_TTL_MS) base = null;
+
+    if (!base) {
+      const addrSet = new Set(addrs);
+      const liveSales = salesResource.stats().warm ? salesResource.peek() : null;
+      const sales = salesHistory.forWallets(addrSet, liveSales);
+      const warnings = [];
+
+      const [transferRes, orderRes] = await Promise.all([
+        Promise.allSettled(addrs.map(a => fetchAlchemyTransfers(a, {
+          alchemyApiKey: process.env.ALCHEMY_API_KEY,
+          fetchWithRetry,
+        }))),
+        Promise.allSettled(addrs.map(a => fetchOpenSeaOrders(a, {
+          apiKey: OPENSEA_API_KEY,
+          fetchWithRetry,
+        }))),
+      ]);
+
+      const transfers = [];
+      for (const r of transferRes) {
+        if (r.status === 'fulfilled') transfers.push(...r.value);
+        else warnings.push('transfers/mints partially unavailable');
+      }
+      const orderEvents = [];
+      for (const r of orderRes) {
+        if (r.status === 'fulfilled') orderEvents.push(...r.value);
+        else warnings.push('listings/offers partially unavailable');
+      }
+
+      const liveListings = rawListingsResource.peek()?.resolved?.map(({ item, traits }) => ({
+        ...item, traits,
+      })) || [];
+      const activeOffers = parcelOffersState.used || [];
+
+      const { events, counts } = mergeWalletActivity({
+        wallets: addrs,
+        sales,
+        transfers,
+        orderEvents,
+        activeListings: liveListings,
+        activeOffers,
+        getTraits: getSnapshotTraits,
+      });
+
+      base = {
+        addresses: wallets.map(w => w.address),
+        events,
+        counts,
+        warnings: [...new Set(warnings)],
+        fetchedAt: Date.now(),
+      };
+      activityCache.delete(cacheKey);
+      activityCache.set(cacheKey, base);
+      if (activityCache.size > ACTIVITY_CACHE_MAX) {
+        const oldest = activityCache.keys().next().value;
+        activityCache.delete(oldest);
+      }
+    }
+
+    // Attach ENS / OpenSea usernames on a shallow copy so background name lookups appear.
+    const counterparties = base.events.flatMap(e => [e.from, e.to]).filter(Boolean);
+    const names = walletNames.names(counterparties);
+    const events = base.events.map(e => {
+      const fn = e.from ? names[e.from.toLowerCase()] : null;
+      const tn = e.to ? names[e.to.toLowerCase()] : null;
+      return {
+        ...e,
+        fromEns: fn?.ens ?? null,
+        fromOpenSea: fn?.ens ? null : (fn?.openSea ?? null),
+        toEns: tn?.ens ?? null,
+        toOpenSea: tn?.ens ? null : (tn?.openSea ?? null),
+      };
+    });
+
+    res.set('Cache-Control', force ? 'no-store' : 'public, max-age=60, stale-while-revalidate=120');
+    res.json({ ...base, events });
+  } catch (err) {
+    console.error(`[wallet-activity] ${req.params.address}:`, err.message);
+    res.status(500).json({ error: 'Failed to load wallet activity.' });
   }
 });
 
