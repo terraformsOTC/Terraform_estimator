@@ -63,7 +63,7 @@ export default function ParcelSearch({ onSearch, onAddress, loading }) {
   return (
     <div className="max-w-3xl">
       <p className="mb-4 opacity-75 text-sm">
-        Enter a token ID (1–11,104) or ETH address to get a valuation estimate. Input multiple ETH addresses separated by a comma to get an aggregate view of the parcels those addresses hold.
+        Enter a token ID (1–11,104) or ETH address to get a valuation estimate. Input multiple ETH addresses separated by a comma for an aggregate view of their parcels.
       </p>
       <form onSubmit={handleSubmit} className="flex gap-2 items-center">
         <input

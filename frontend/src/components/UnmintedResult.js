@@ -1,6 +1,7 @@
 'use client';
 
-import { SpecialBadge, AutoBadgeStack, TraitRow, SimpleRow, MysteryRow, getLevelCategory, getZoneLoreUrl, HedonicEstimate } from './shared';
+import { SpecialBadge, AutoBadgeStack, TraitRow, SimpleRow, MysteryRow, getLevelCategory, getZoneLoreUrl, HedonicEstimate, LowConfidenceFooter } from './shared';
+import { lowConfidenceNote } from '../lib/rareNote.mjs';
 import TerraformAnimation from './TerraformAnimation';
 import { ParcelGlyphRows, useAnimationHeight } from './ParcelGlyphRows';
 
@@ -10,10 +11,12 @@ export default function UnmintedResult({ parcel, ethUsd }) {
   const { estimatedValue, floor, zoneCategory, biomeCategory, isSpecial } = pricing;
 
   const levelCategory = getLevelCategory(level);
+  const lowConf = lowConfidenceNote(pricingV2, traits, evidence);
   const { columnRef, rowsRef, width, height } = useAnimationHeight();
 
   return (
-    <div className="flex flex-col md:flex-row gap-8 max-w-3xl">
+    <div className="max-w-3xl">
+      <div className="flex flex-col md:flex-row gap-8">
       <div className="flex-shrink-0">
         <UnmintedAnimation animData={animData} width={width} height={height} />
         <div className="mt-1">
@@ -54,6 +57,8 @@ export default function UnmintedResult({ parcel, ethUsd }) {
 
         <UnmintedLinks level={level} x={x} y={y} zone={zone} />
       </div>
+      </div>
+      <LowConfidenceFooter note={lowConf} />
     </div>
   );
 }

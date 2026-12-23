@@ -63,21 +63,28 @@ export function HedonicEstimate({ pricingV2, traits, evidence, fallback, floor, 
 }
 
 // Inline tag replacing all previous low-confidence / high-variance copy on parcel
-// pages (2026-12-23). Hover title gives the specific reason (rare type, Biome 0,
-// or the thin trait sales counts).
+// pages (2026-12-23). Styled in the standard muted text gray so badge and
+// bottom asterisk note share one quiet visual register.
 export function LowConfidenceTag({ note }) {
   if (!note) return null;
   return (
     <p className="mt-1.5">
       <span
-        className="inline-block text-xs px-1"
-        style={{ color: '#f5c451', border: '1px solid #f5c451', opacity: 0.85 }}
+        className="inline-block text-xs px-1 opacity-55"
+        style={{ border: '1px solid currentColor' }}
         title={rareTitle(note)}
       >
         Low confidence estimate*
       </span>
     </p>
   );
+}
+
+// Footnote rendered at the bottom of parcel pages whenever LowConfidenceTag
+// appears, spelling out why the estimate is low confidence.
+export function LowConfidenceFooter({ note, className = '' }) {
+  if (!note) return null;
+  return <p className={`text-xs opacity-55 mt-4 ${className}`}>* {rareTitle(note)}</p>;
 }
 
 // Long-term high-bid tag (2026-12-23): shown once 90+ days of daily snapshots

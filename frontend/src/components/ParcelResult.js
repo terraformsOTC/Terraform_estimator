@@ -1,6 +1,7 @@
 'use client';
 
-import { CATEGORY_COLORS, SpecialBadge, headlineBadges, AutoBadgeStack, hasBadges, TraitRow, SimpleRow, MysteryRow, getLevelCategory, getZoneLoreUrl, HedonicEstimate, WalletLink } from './shared';
+import { CATEGORY_COLORS, SpecialBadge, headlineBadges, AutoBadgeStack, hasBadges, TraitRow, SimpleRow, MysteryRow, getLevelCategory, getZoneLoreUrl, HedonicEstimate, LowConfidenceFooter, WalletLink } from './shared';
+import { lowConfidenceNote } from '../lib/rareNote.mjs';
 import { ParcelGlyphRows, useAnimationHeight } from './ParcelGlyphRows';
 
 export default function ParcelResult({ parcel, ethUsd }) {
@@ -9,10 +10,12 @@ export default function ParcelResult({ parcel, ethUsd }) {
   const { estimatedValue, floor, zoneCategory, biomeCategory, isSpecial } = pricing;
 
   const levelCategory = getLevelCategory(level);
+  const lowConf = lowConfidenceNote(pricingV2, traits, evidence);
   const { columnRef, rowsRef, width, height } = useAnimationHeight();
 
   return (
-    <div className="flex flex-col md:flex-row gap-8 max-w-3xl">
+    <div className="max-w-3xl">
+      <div className="flex flex-col md:flex-row gap-8">
       <div className="flex-shrink-0">
         <ParcelImage tokenId={tokenId} width={width} height={height} />
         <div className="mt-1">
@@ -58,6 +61,8 @@ export default function ParcelResult({ parcel, ethUsd }) {
 
         <ExternalLinks tokenId={tokenId} zone={zone} />
       </div>
+      </div>
+      <LowConfidenceFooter note={lowConf} />
     </div>
   );
 }
