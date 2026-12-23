@@ -156,11 +156,11 @@ export async function connectAndRedirect() {
 export function Footer() {
   return (
     <footer className="px-6 mt-16 mb-6 text-xs opacity-40">
-      Built with enthusiasm by{' '}
+      Maintained with enthusiasm by{' '}
       <a href="https://x.com/TerraformsOTC" target="_blank" rel="noopener noreferrer">
         TerraformsOTC
       </a>
-      {' '}and Claude. Want help buying or selling a parcel? Contact{' '}
+      . Want help buying or selling a parcel? Contact{' '}
       <a href="mailto:terraformsotc@protonmail.com">
         terraformsotc@protonmail.com
       </a>
