@@ -72,14 +72,13 @@ export default function OffersView({ data, loading, error, viewMode = 'list', fi
   if (error) return <div className="text-sm opacity-70">[error: {error}]</div>;
   if (!data) return null;
 
-  const { parcelsWithOffers, collectionOffer, fetchedAt } = data;
+  const { fetchedAt } = data;
 
   return (
     <div>
       <div className="mb-4 text-xs opacity-50">
-        {filtered ? `${matched.length} of the best offers match` : `the ${SHOWN} best offers`} · {parcelsWithOffers.toLocaleString('en-US')} parcels have an offer of their own
-        {collectionOffer != null && <> · collection offer {collectionOffer.toFixed(2)} WETH on any parcel</>}
-        {' '}· read at <span suppressHydrationWarning>{fetchedAt ? new Date(fetchedAt).toLocaleTimeString() : null}</span>
+        {filtered && <>{matched.length} matching · </>}
+        read at <span suppressHydrationWarning>{fetchedAt ? new Date(fetchedAt).toLocaleTimeString() : null}</span>
       </div>
 
       <div className="mb-4 flex items-center gap-1 flex-wrap text-xs">

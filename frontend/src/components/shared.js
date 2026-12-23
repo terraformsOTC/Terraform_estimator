@@ -56,7 +56,7 @@ export function HedonicEstimate({ pricingV2, traits, evidence, fallback, floor, 
         <OfferSetLine pricingV2={pricingV2} />
       )}
       {lowConf && <LowConfidenceTag note={lowConf} />}
-      {!lowConf && evidence && <EvidenceLine evidence={evidence} />}
+      {pricingV2?.desirable && <UniquelyDesirableTag desirable={pricingV2.desirable} />}
       {listing !== undefined && <ListingRow listing={listing} />}
     </div>
   );
@@ -80,6 +80,23 @@ export function LowConfidenceTag({ note }) {
   );
 }
 
+// Long-term high-bid tag (2026-12-23): shown once 90+ days of daily snapshots
+// confirm sustained standing item offers well above raw model valuation.
+export function UniquelyDesirableTag({ desirable }) {
+  if (!desirable) return null;
+  return (
+    <p className="mt-1.5">
+      <span
+        className="inline-block text-xs px-1"
+        style={{ color: '#7dd3a0', border: '1px solid #7dd3a0', opacity: 0.9 }}
+        title={desirable.text}
+      >
+        {desirable.label || 'Uniquely desirable'}
+      </span>
+    </p>
+  );
+}
+
 // The asterisk on a low-confidence estimate in a list, with its reason on hover;
 // the list's footnote says what it means (RareListNote).
 export function RareStar({ est, traits, evidence = null }) {
@@ -89,16 +106,6 @@ export function RareStar({ est, traits, evidence = null }) {
 
 export function RareListNote({ show, className = '' }) {
   return show ? <p className={`text-xs opacity-55 mt-3 ${className}`}>* {LIST_NOTE}</p> : null;
-}
-
-// How many sales a high-confidence estimate rests on, trait by trait
-// (hedonicModel.js evidenceFor). Low-confidence parcels show LowConfidenceTag
-// instead of the older "insufficient sales data" wording (2026-12-23).
-function EvidenceLine({ evidence }) {
-  const { sales, few } = evidence;
-  if (few || !sales?.length) return null;
-  const count = ({ kind, name, n }) => `${n.toLocaleString('en-US')} ${kind === 'zone' ? `in ${name}` : kind === 'biome' ? `in B${name}` : `on L${name}`}`;
-  return <p className="text-xs mt-1 opacity-55">sales behind it: {sales.map(count).join(', ')}.</p>;
 }
 
 const OFFER_SCOPE = {

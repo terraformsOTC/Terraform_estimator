@@ -271,7 +271,7 @@ export default function WalletView({ data, loading, address, wishlist = null }) 
           onClick={() => setTab('activity')}
           className={`btn-primary btn-sm text-xs${tab === 'activity' ? '' : ' opacity-40'}`}
         >
-          [tf activity]
+          [activity]
         </button>
       </div>
       {tab === 'activity' ? (
