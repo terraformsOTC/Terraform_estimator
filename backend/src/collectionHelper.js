@@ -23,7 +23,7 @@ const ALL_BIOMES = Object.keys(BIOME_MULTIPLES).map(Number).sort((a, b) => a - b
 const LEVELS = Array.from({ length: 20 }, (_, i) => i + 1);
 // The /traits catalogue minus its mode entries (the mode row has those), its level
 // entries (Penthouse and Basement are levels 20 and 1 in the level menu) and Biome
-// 0 (in the biome menu), plus Synchro, a visual trait with no /traits page (2
+// 0 (in the biome menu), plus Synchro, a visual trait with no /traits page (4
 // parcels). `group` is the catalogue's (special / visual), for the page's picker.
 const SPECIAL_TRAITS = [
   ...TRAIT_TYPES.filter(t => t.group !== 'mode' && t.group !== 'level' && t.type !== 'biome0')
