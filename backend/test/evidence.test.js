@@ -54,4 +54,10 @@ test('lowConfidenceFor flags rare types, all Biome 0s, and thin traits (< 120 sa
   const lcThin = lowConfidenceFor(thin, estimateHedonic(thin, 0.22));
   assert.equal(lcThin.kind, 'thin');
   assert.match(lcThin.text, /Aetherking zone sales/);
+
+  // Origin Terraform (12 parcels total, pooled into ORIG mode).
+  const origTf = { zone: 'Dynacrypts', biome: 21, level: 13, chroma: 'Flow', mode: 'Origin Terraform' };
+  const lcOt = lowConfidenceFor(origTf, estimateHedonic(origTf, 0.22));
+  assert.equal(lcOt.kind, 'rare');
+  assert.match(lcOt.text, /^Origin Terraform/);
 });

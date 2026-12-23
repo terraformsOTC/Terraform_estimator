@@ -88,7 +88,11 @@ const MIRROR_LEVELS = {
 // instead of as floor multiples (grails.js); levels 2 and 19 share one premium.
 // 2.4.1 (2026-12-09): the average of their last 3 sales instead of the
 // latest alone; a parcel the buyer gave as well counts toward the price (#1955).
-const HEDONIC_MODEL_VERSION = '2.4.2';
+// 2.5.0 (2026-12-23): biome 9, Tetsu, Aetherking and Shahra lean on their own
+// sales (SALES_ANCHORED), DDTF x biome scales off fitted biome premiums rather
+// than v1 priors, 1of1 splits Terrain vs non-Terrain, Terrain high-??? (>50k)
+// enters the fit, and Origin Terraform is flagged low-confidence.
+const HEDONIC_MODEL_VERSION = '2.5.0';
 
 // Tier-2: too few sales to fit. As in v1 the type sets the value — the parcel's
 // other traits don't stack on it. Lith0, Plague and Godmode are one floor
@@ -233,8 +237,14 @@ function subModelMultiple(modelKey, traits) {
   // Penthouse outranks Spine (2026-10-20): on level 20 the Spine flag adds
   // nothing, as the fit treats it (fit_hedonic.py load_records).
   if (traits.specialType === 'Spine' && Number(traits.level) !== 20) flag('spine', 'spine');
-  if (traits.isOneOfOne) flag('one_of_one', '1of1');
+  if (traits.isOneOfOne) {
+    if (g !== 'Terrain' && fitted.one_of_one_non_terrain != null) flag('one_of_one_non_terrain', '1of1 (non-terrain)');
+    else flag('one_of_one', '1of1');
+  }
   if (traits.isS0) flag('s0', 'S0');
+  if (g === 'Terrain' && traits.mysteryValue != null && traits.mysteryValue > 50000 && fitted.high_mystery_terrain != null) {
+    flag('high_mystery_terrain', 'high ???');
+  }
 
   return { multiple: mult, parts };
 }
@@ -297,6 +307,9 @@ function lowConfidenceFor(traits, est = null) {
   }
   if (Number(traits.biome) === 0) {
     return { kind: 'biome0', text: 'Biome 0 — few and highly variable sales; assess standalone' };
+  }
+  if (traits.mode === 'Origin Terraform') {
+    return { kind: 'rare', text: 'Origin Terraform (12 parcels) — limited sales data; assess standalone' };
   }
   const ev = evidenceFor(traits);
   if (ev?.few && ev.thin?.length) {

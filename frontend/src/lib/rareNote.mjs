@@ -17,6 +17,7 @@ function ownName(group, traits) {
 }
 
 const BIOME0_NOTE = 'Biome 0 — few and highly variable sales; assess standalone';
+const ORIGIN_TF_NOTE = 'Origin Terraform (12 parcels) — limited sales data; assess standalone';
 const rareFallbackText = (name) => `${name} — limited sales data; assess standalone`;
 
 // Under a list or table of figures, where asterisks mark low-confidence estimates.
@@ -39,6 +40,9 @@ export function lowConfidenceNote(est, traits = null, evidence = null) {
   }
   if (traits && Number(traits.biome) === 0) {
     return { kind: 'biome0', text: BIOME0_NOTE };
+  }
+  if (traits && traits.mode === 'Origin Terraform') {
+    return { kind: 'rare', text: ORIGIN_TF_NOTE };
   }
   if (evidence?.few && evidence.thin?.length) {
     const parts = evidence.thin.map(({ kind, name, n }) =>

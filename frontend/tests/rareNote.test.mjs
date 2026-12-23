@@ -39,9 +39,12 @@ test('the same when a WETH offer sets the figure', () => {
   assert.deepEqual(offer, plain);
 });
 
-test('all Biome 0 parcels are flagged as low confidence (grail and tier1 alike)', () => {
+test('all Biome 0 parcels and Origin Terraforms are flagged as low confidence', () => {
   assert.equal(rareNote({ tier: 'grail', grail: { group: 'Biome 0 Flow' } }).text, BIOME0_NOTE);
   assert.equal(lowConfidenceNote({ tier: 'tier1', off: 1, on: 1.2 }, { biome: 0 }).text, BIOME0_NOTE);
+  const ot = lowConfidenceNote({ tier: 'tier1', off: 0.9, on: 1.0 }, { biome: 21, mode: 'Origin Terraform' });
+  assert.equal(ot.kind, 'rare');
+  assert.match(ot.text, /^Origin Terraform/);
 });
 
 test('thin-evidence parcels (< 120 sales) and backend lowConfidence payloads are flagged', () => {

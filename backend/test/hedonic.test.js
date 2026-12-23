@@ -48,7 +48,24 @@ test('a Daydream parcel does not carry its full biome premium', () => {
   const ddtf = coeffs.money_sword_on.multipliers.mode.DDTF;
   assert.ok(Math.abs(ratio - ddtf * table['0']) < 0.01, `biome-0 Daydream/Terrain ratio ${ratio}`);
   assert.ok(table['0'] < 1, 'biome 0 is discounted in Daydream');
+  assert.ok(table['9'] < 0.9, `biome 9 is discounted in Daydream (got ${table['9']})`);
   assert.strictEqual(table['46'], 1, 'the reference biome carries no discount');
+});
+
+test('1of1 splits Terrain vs non-Terrain and Terrain high-??? applies only in Terrain (2026-12-23)', () => {
+  const extra = coeffs.money_sword_on.multipliers.extra;
+  if (!extra?.one_of_one_non_terrain || !extra?.high_mystery_terrain) return;
+  const plain = { tokenId: 0, zone: 'Holo', biome: 46, level: 10, chroma: 'Flow', mode: 'Terrain',
+    specialType: null, isOneOfOne: false, isS0: false, isGodmode: false, isLith0like: false, isGm: false, mysteryValue: 40000 };
+  const dd = { ...plain, mode: 'Daydream' };
+  const rTerr = estimateHedonic({ ...plain, isOneOfOne: true }, FLOOR).on / estimateHedonic(plain, FLOOR).on;
+  const rDd = estimateHedonic({ ...dd, isOneOfOne: true }, FLOOR).on / estimateHedonic(dd, FLOOR).on;
+  assert.ok(Math.abs(rTerr - extra.one_of_one) < 0.01, `Terrain 1of1 x${rTerr.toFixed(3)} vs ${extra.one_of_one}`);
+  assert.ok(Math.abs(rDd - extra.one_of_one_non_terrain) < 0.01, `Daydream 1of1 x${rDd.toFixed(3)} vs ${extra.one_of_one_non_terrain}`);
+  const rHiT = estimateHedonic({ ...plain, mysteryValue: 52000 }, FLOOR).on / estimateHedonic(plain, FLOOR).on;
+  const rHiD = estimateHedonic({ ...dd, mysteryValue: 52000 }, FLOOR).on / estimateHedonic(dd, FLOOR).on;
+  assert.ok(Math.abs(rHiT - extra.high_mystery_terrain) < 0.01, `Terrain high-??? x${rHiT.toFixed(3)} vs ${extra.high_mystery_terrain}`);
+  assert.strictEqual(rHiD, 1, 'Daydream high-??? carries no Terrain high-??? premium');
 });
 
 test('the ultra-rare types are valued from their own last 3 sales (grails.js)', () => {

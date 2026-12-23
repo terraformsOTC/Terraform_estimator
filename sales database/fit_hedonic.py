@@ -149,10 +149,16 @@ GODMODE_IDS = {83, 124, 1955}
 #               model 2026-10-21; see badges)
 #   2026-11-04  [SOON], after #2320 sold at 0.90 WETH (16 sales; that one carries
 #               93% of the anchor's weight)
+#   2026-12-23  biome 9 (v1 floor prior 1.03x dragged blended 1.29x below fitted
+#               1.53x and sales_implied 1.63x), plus Tetsu, Aetherking and Shahra
+#               whose recent sales sat well above their v1 priors. Gemina stayed
+#               on its v1 prior after rolling-origin backtesting showed anchoring
+#               it degraded out-of-sample error (24.0% -> 33.2%).
 SALES_ANCHORED = {
     ('level', '20'), ('zone', 'Dread'), ('biome', '39'),
     ('zone', 'First Earth'), ('zone', 'Avidana'), ('biome', '17'),
     ('badge', 'biome0_flow'), ('zone', '[SOON]'),
+    ('biome', '9'), ('zone', 'Tetsu'), ('zone', 'Aetherking'), ('zone', 'Shahra'),
 }
 ANCHOR_SALES = os.environ.get('ANCHOR_SALES', '1') != '0'
 # Anchored traits priced by their own sales alone: the anchor with no share left on
@@ -221,20 +227,22 @@ MODE_GROUP = {'Terrain': 'Terrain', 'Daydream': 'DDTF', 'Terraform': 'DDTF',
 # interior cells learn large spurious premiums/discounts from noise — e.g. the
 # prior fit priced L17–L19 BELOW floor (0.46–0.60x) and missed L1 entirely.
 EXTREME_LEVELS = {1, 2, 3, 18, 19, 20}
-# Parcel flags fitted as features. These were v1 premiums multiplied on AFTER the
-# fit (1of1 x1.05, S0 x1.05, Spine x1.20) while the fit itself never saw them, so
-# their effect was partly absorbed into the zone/biome coefficients of the traits
-# they co-occur with and then applied again. Fitted on 1,618 / 3,870 / 96 eligible
-# sales they come out at ~1.03 / ~0.98 / ~1.18: S0 carries no premium at all, and
-# priced at +5% it read 3% over on every S0 sale in the backtest.
-EXTRA_FLAGS = ['one_of_one', 's0', 'spine']
+# Parcel flags fitted as features. Since 2.2.0 these are fitted directly rather
+# than v1 premiums stacked after the fit.
+# 2026-12-23 (2.5.0): split 1of1 into Terrain (`one_of_one`, ~1.04x) vs non-Terrain
+# (`one_of_one_non_terrain`, ~0.96x — Daydream/Terraform hide the 1of1 terrain) and
+# add Terrain high-??? (>50,000, ~1.024x); both improved out-of-sample accuracy in
+# a 52-window rolling-origin backtest (2024-12 .. 2026-12).
+EXTRA_FLAGS = ['one_of_one', 'one_of_one_non_terrain', 's0', 'spine', 'high_mystery_terrain']
+HIGH_MYSTERY_MIN = 50000
 S0_MIN, S0_MAX = 1703376000, 1705190399     # MUST match snapshotTraits.js
 # Daydream / Terraform hide the terrain, so a biome premium should not carry over
-# in full — v1 already weights biome at 0.15 in those modes against 0.5 in
-# Terrain. One interaction captures it: DDTF x ln(v1 biome prior), fitted, so a
-# DDTF parcel's biome effect is scaled by prior^beta. It fits at beta ~ -0.5 on
-# 469 sales. Before it, Daydream/Terraform parcels on premium biomes ran ~25%
-# over their sale prices (#4363, a biome-0 Daydream, quoted ~1.1 ETH, sold 0.65).
+# in full. One interaction captures it: DDTF x ln(biome multiple), fitted, so a
+# DDTF parcel's biome effect is scaled by biome^beta (beta < 0).
+# 2026-12-23 (2.5.0): pass 2 drives this interaction from pass 1's blended biome
+# multipliers (floored at 1.0) rather than v1 priors alone, so biomes v1 rated as
+# floor (such as biome 9 and biome 35) still get a Daydream discount and cheap
+# Daydream flips do not dilute their Terrain premiums.
 DDTF_BIOME_INTERACTION = os.environ.get('DDTF_BIOME', '1') != '0'
 # Plausible floor-multiple band; outside = data error / uncaught wash -> drop.
 # Level 20 has no upper bound (2026-10-21): penthouses at 52x and 62x the
@@ -316,7 +324,10 @@ def load_records(mt, override_ids, flags):
             'mode_group': MODE_GROUP.get(mode or m['mode'], 'Terrain'),
             'chroma': m['chroma'],                 # Flow / Pulse / Hyper (Plague: Tier-2)
             'mystery': m['mysteryValue'],
-            'one_of_one': tid in flags['one_of_one'],
+            'one_of_one': tid in flags['one_of_one'] and MODE_GROUP.get(mode or m['mode'], 'Terrain') == 'Terrain',
+            'one_of_one_non_terrain': tid in flags['one_of_one'] and MODE_GROUP.get(mode or m['mode'], 'Terrain') != 'Terrain',
+            'high_mystery_terrain': (m['mysteryValue'] is not None and m['mysteryValue'] > HIGH_MYSTERY_MIN
+                                     and MODE_GROUP.get(mode or m['mode'], 'Terrain') == 'Terrain'),
             's0': is_s0(m),
             # Penthouse outranks Spine (2026-10-20): on a level-20 parcel the
             # Spine flag adds nothing, and the sale counts toward the penthouse.
@@ -360,13 +371,15 @@ def pool_rare_zones(recs, min_n):
             r['zone'] = 'ZONE_rare'
     return len(rare), sum(cnt[z] for z in rare)
 
-def ddtf_biome_x(r, priors):
-    """Interaction regressor: ln(v1 biome prior) on Daydream/Terraform parcels, 0
-    elsewhere. The prior is a fixed, pre-fit quantity, so this is one extra column
-    rather than a second biome table."""
+def ddtf_biome_x(r, biome_map, floor_one=False):
+    """Interaction regressor: ln(biome multiple) on Daydream/Terraform parcels, 0
+    elsewhere. Pass 1 uses v1 priors; pass 2 uses pass 1's blended biome
+    multipliers (floored at 1.0 so sub-1.0 floor biomes do not invert into a
+    Daydream premium)."""
     if r['mode_group'] != 'DDTF':
         return 0.0
-    return math.log(max(float(priors['biome'].get(r['biome'], 1.0)), 1e-6))
+    lo = 1.0 if floor_one else 1e-6
+    return math.log(max(float(biome_map.get(r['biome'], 1.0)), lo))
 
 def build_design(recs, priors, sweep_model=None):
     # REF_ZONE / REF_BIOME are dropped: they ARE the baseline, so their coefficient
@@ -404,7 +417,7 @@ def build_design(recs, priors, sweep_model=None):
         for e in EXTRA_FLAGS:
             if r[e]: X[i, idx[f'extra={e}']] = 1
         if DDTF_BIOME_INTERACTION:
-            X[i, idx['inter=ddtf_biome']] = ddtf_biome_x(r, priors)
+            X[i, idx['inter=ddtf_biome']] = ddtf_biome_x(r, priors['biome'])
         if SIDE_MODEL == 'dummy' and r['side'] == 'ASK': X[i, idx['side=ask']] = 1
         if sweep_dummy and r.get('sweep'): X[i, idx['sweep=1']] = 1
     return X, cols
@@ -487,10 +500,12 @@ def fit_submodel(recs, X, y, u, label, bid_share, alpha=None):
                      holdout_median_pct_err=holdout_err, weighted_r2=float(r2),
                      n=len(y))
 
-def coeffs_to_multipliers(mdl, cols, priors):
+def coeffs_to_multipliers(mdl, cols, priors, ddtf_biome_map=None, ddtf_floor_one=False):
     out = {'baseline_multiple': float(math.exp(mdl.intercept_)),
            'zone': {}, 'biome': {}, 'level': {}, 'chroma': {}, 'mode': {}, 'badge': {},
            'extra': {}}
+    bmap = ddtf_biome_map if ddtf_biome_map is not None else priors['biome']
+    lo = 1.0 if ddtf_floor_one else 1e-6
     for c, b in zip(cols, mdl.coef_):
         kind, name = c.split('=', 1)
         # side=ask is the bid/ask spread, not a trait. It scales the baseline, so
@@ -505,13 +520,13 @@ def coeffs_to_multipliers(mdl, cols, priors):
             out['sweep_discount'] = round(float(math.exp(b)), 4)
             continue
         if kind == 'inter':
-            # Expanded to a per-biome table so the backend needs no v1 priors at
-            # runtime: a DDTF parcel on biome b multiplies by prior_b ** beta.
+            # Expanded to a per-biome table so the backend needs no priors at
+            # runtime: a DDTF parcel on biome b multiplies by biome_b ** beta.
             beta = float(b)
             out['ddtf_biome_beta'] = round(beta, 6)
             out['mode_biome'] = {'DDTF': {
-                str(k): round(math.exp(beta * math.log(max(float(v), 1e-6))), 4)
-                for k, v in priors['biome'].items()}}
+                str(k): round(math.exp(beta * math.log(max(float(v), lo))), 4)
+                for k, v in bmap.items()}}
             continue
         out[kind][name] = round(float(math.exp(b)), 4)
     return out
@@ -701,42 +716,65 @@ def recency_weights(u, half_life=None):
     w = np.power(0.5, ((max(u) - np.asarray(u)) / 86400.0) / h)
     return w * (len(w) / w.sum())
 
+def _fit_multipliers_core(recs, X, y, w, cols, counts, priors, all_priors, alpha,
+                          prior_k=None, anchor_half_life=None, anchored=None):
+    k = PRIOR_K if prior_k is None else prior_k
+    anchored = SALES_ANCHORED if anchored is None else anchored
+
+    def run_pass(X_in, ddtf_biome_map=None, ddtf_floor_one=False):
+        mdl = Ridge(alpha=alpha, fit_intercept=True)
+        mdl.fit(X_in, y, sample_weight=w)
+        premium = ask_premium(mdl, cols)
+        fitted = coeffs_to_multipliers(mdl, cols, all_priors, ddtf_biome_map, ddtf_floor_one)
+
+        def shrink(anchors=None):
+            m = copy.deepcopy(fitted)
+            a = shrink_to_priors(m, counts, priors, k, anchors)
+            m['zone'][REF_ZONE] = 1.0
+            m['biome'][REF_BIOME] = 1.0
+            # Set inside the loop, so the sales anchors read the other traits against
+            # the premium the site will actually serve.
+            for (kind, name), v in FIXED_PREMIUMS.items():
+                m[kind][name] = v
+                for entry in a:
+                    if (entry['kind'], entry['name']) == (kind, name):
+                        entry.update(prior=v, prior_source='fixed', blended=v)
+            return m, a
+
+        base, audit = shrink()
+        if ANCHOR_SALES and k > 0 and anchored:
+            # A few rounds, because rare traits co-occur (Mesa sits inside biome 39, a
+            # Shahra parcel on biome 74): each pass prices the others at their current
+            # values before reading a trait's own sales.
+            for _ in range(ANCHOR_ROUNDS):
+                anchors = sales_anchors(recs, base, premium, anchor_half_life)
+                base, audit = shrink({key: v for key, v in anchors.items() if key in anchored})
+        return mdl, premium, base, audit
+
+    X_used = X
+    mdl, premium, base, audit = run_pass(X)
+    if DDTF_BIOME_INTERACTION and 'inter=ddtf_biome' in cols:
+        bmap = {str(bk): float(bv) for bk, bv in base['biome'].items()}
+        X2 = X.copy()
+        j = cols.index('inter=ddtf_biome')
+        for i, r in enumerate(recs):
+            X2[i, j] = ddtf_biome_x(r, bmap, floor_one=True)
+        X_used = X2
+        mdl, premium, base, audit = run_pass(X2, ddtf_biome_map=bmap, ddtf_floor_one=True)
+    return mdl, premium, base, audit, X_used
+
 def fit_multipliers(recs, X, y, w, cols, counts, priors, all_priors, alpha,
                     prior_k=None, anchor_half_life=None, anchored=None):
     """The fit proper: weighted Ridge, then each trait's prior (v1's multiplier,
     or its own sales for the anchored ones), then FIXED_PREMIUMS — exactly the
-    multipliers the site serves. Shared with backtest_hedonic.py, so the backtest
-    scores this and nothing else. Returns (ridge model, ask premium, multipliers,
-    prior audit)."""
-    k = PRIOR_K if prior_k is None else prior_k
-    anchored = SALES_ANCHORED if anchored is None else anchored
-    mdl = Ridge(alpha=alpha, fit_intercept=True)
-    mdl.fit(X, y, sample_weight=w)
-    premium = ask_premium(mdl, cols)
-    fitted = coeffs_to_multipliers(mdl, cols, all_priors)
-
-    def shrink(anchors=None):
-        m = copy.deepcopy(fitted)
-        a = shrink_to_priors(m, counts, priors, k, anchors)
-        m['zone'][REF_ZONE] = 1.0
-        m['biome'][REF_BIOME] = 1.0
-        # Set inside the loop, so the sales anchors read the other traits against
-        # the premium the site will actually serve.
-        for (kind, name), v in FIXED_PREMIUMS.items():
-            m[kind][name] = v
-            for entry in a:
-                if (entry['kind'], entry['name']) == (kind, name):
-                    entry.update(prior=v, prior_source='fixed', blended=v)
-        return m, a
-
-    base, audit = shrink()
-    if ANCHOR_SALES and k > 0 and anchored:
-        # A few rounds, because rare traits co-occur (Mesa sits inside biome 39, a
-        # Shahra parcel on biome 74): each pass prices the others at their current
-        # values before reading a trait's own sales.
-        for _ in range(ANCHOR_ROUNDS):
-            anchors = sales_anchors(recs, base, premium, anchor_half_life)
-            base, audit = shrink({key: v for key, v in anchors.items() if key in anchored})
+    multipliers the site serves. When DDTF_BIOME_INTERACTION is active, pass 2
+    re-runs the fit using pass 1's blended biome multipliers (floored at 1.0) so
+    biomes v1 rated as floor still receive a Daydream discount. Shared with
+    backtest_hedonic.py, so the backtest scores this and nothing else.
+    Returns (ridge model, ask premium, multipliers, prior audit)."""
+    mdl, premium, base, audit, _ = _fit_multipliers_core(
+        recs, X, y, w, cols, counts, priors, all_priors, alpha,
+        prior_k=prior_k, anchor_half_life=anchor_half_life, anchored=anchored)
     return mdl, premium, base, audit
 
 def emit_side_dummy(result, recs, X, y, u, cols, counts, priors, all_priors, tier2=()):
@@ -759,8 +797,8 @@ def emit_side_dummy(result, recs, X, y, u, cols, counts, priors, all_priors, tie
         alpha = float(ALPHA)
         holdout_err = holdout_eval(X, y, w, alpha, order)
 
-    mdl, premium, base, audit = fit_multipliers(recs, X, y, w, cols, counts, priors, all_priors, alpha)
-    pred = mdl.predict(X)
+    mdl, premium, base, audit, X_fit = _fit_multipliers_core(recs, X, y, w, cols, counts, priors, all_priors, alpha)
+    pred = mdl.predict(X_fit)
     ybar = np.average(y, weights=w)
     r2 = float(1 - np.sum(w * (y - pred) ** 2) / np.sum(w * (y - ybar) ** 2))
 
@@ -785,7 +823,7 @@ def emit_side_dummy(result, recs, X, y, u, cols, counts, priors, all_priors, tie
     side_err = {}
     for name, want in (('bid', 'BID'), ('ask', 'ASK')):
         m = [i for i in te if recs[i]['side'] == want]
-        side_err[name] = float(np.median(np.abs(np.exp(mdl.predict(X[m]) - y[m]) - 1.0))) if m else None
+        side_err[name] = float(np.median(np.abs(np.exp(mdl.predict(X_fit[m]) - y[m]) - 1.0))) if m else None
 
     print(f"=== single fit, settlement side as a feature ===")
     print(f"  alpha {alpha}  | weighted R^2 {r2:.3f}  | holdout median err {holdout_err:.1%}")
@@ -885,7 +923,7 @@ def main():
         'penthouse_spine': 'Spine adds nothing on level 20',
         'excluded': 'override specials (Godmode/Plague/seeds/Lith0), Plague chroma, bundles, wash, self-trades',
         'fitted_flags': EXTRA_FLAGS,
-        'interactions': ['DDTF x ln(v1 biome prior)'] if DDTF_BIOME_INTERACTION else [],
+        'interactions': ['DDTF x ln(fitted biome)'] if DDTF_BIOME_INTERACTION else [],
         'mode': 'at the sale: Terrain until the parcel\'s first Daydreaming/Terraformed event (parcel_dreams, build_dream_history.js)'}}
 
     counts = trait_counts(recs)
