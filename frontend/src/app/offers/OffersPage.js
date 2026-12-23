@@ -17,9 +17,11 @@ import {
 
 const OFFERS_VOCAB = { title: 'filter offers', have: 'with an offer', none: 'no offer', one: 'offer', many: 'offers' };
 
-export default function OffersPage() {
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+// initialData: the offers fetched on the server (page.js), shown at once; the page
+// reloads them here behind the table, without going back to [fetching offers...].
+export default function OffersPage({ initialData = null }) {
+  const [data, setData] = useState(initialData);
+  const [loading, setLoading] = useState(!initialData);
   const [error, setError] = useState(null);
   const [viewMode, setViewMode] = useState('list');
   const [filters, setFilters] = useState(null);   // null until read from the URL
@@ -27,8 +29,10 @@ export default function OffersPage() {
 
   // Through the same-origin edge proxy, as /listings does. The backend re-reads the
   // whole offer book every 5 minutes, so there is no forced refresh to offer.
-  async function fetchData() {
-    setLoading(true);
+  // quiet: offers are already on screen (from the server), so a reload keeps them
+  // there, and a failed one leaves them rather than replacing them with an error.
+  async function fetchData({ quiet = false } = {}) {
+    if (!quiet) setLoading(true);
     setError(null);
     try {
       const res = await fetch('/api/feed/offers', { cache: 'no-store' });
@@ -36,14 +40,14 @@ export default function OffersPage() {
       if (!res.ok) throw new Error(json.error);
       setData(json);
     } catch (err) {
-      setError(err.message || 'Failed to load offers.');
+      if (!quiet) setError(err.message || 'Failed to load offers.');
     } finally {
-      setLoading(false);
+      if (!quiet) setLoading(false);
     }
   }
 
   useEffect(() => {
-    fetchData();
+    fetchData({ quiet: !!initialData });
     const initial = filtersFromLocation();
     setFilters(initial);
     if (countActiveFilters(initial) > 0) setShowFilters(true);

@@ -401,6 +401,8 @@ async function refreshParcelOffers() {
         error: null,
       };
       console.log(`[offers] ${counts.used} live item/trait offers on ${byToken.size} parcels (${counts.unfunded} unfunded, ${counts.expired} expired skipped)`);
+      // Rank the new book for /offers now, so no visitor waits for it.
+      computeOffers();
     } catch (err) {
       parcelOffersState = { ...parcelOffersState, error: err.message };
       console.warn(`[offers] per-parcel offer refresh failed: ${err.message}`);
@@ -1072,7 +1074,17 @@ app.get('/listings', async (req, res) => {
 // instead of being compared with itself.
 const OFFERS_LIMIT = 100;
 const OFFERS_CACHE_CONTROL = 'public, max-age=60, stale-while-revalidate=300';
+// The ranking is built behind the response, not on it (2026-12-23). The first
+// visitor after each 5-minute offer-book or floor refresh used to wait for the
+// floor fetch, a re-rank of every parcel with an offer through the model, and
+// an ENS lookup of every bidder and owner not looked up in 6 hours (six at a
+// time, 8 s timeout each) — seconds, on a page few people open, so nearly every
+// visit was that first one. Now each book refresh rebuilds the ranking at once,
+// a request is answered with the last one built while any newer one builds, and
+// names come from walletNames.names as on /sales: held names at once, missing
+// ones looked up behind the response.
 let offersMemo = { key: null, value: null };
+let offersBuilding = null;
 
 const slimEstimate = (e) => e && {
   on: e.on, off: e.off, modelOn: e.modelOn, offerFloor: e.offerFloor,
@@ -1080,7 +1092,7 @@ const slimEstimate = (e) => e && {
   ...(e.lowConfidence ? { lowConfidence: e.lowConfidence } : {}),
 };
 
-async function computeOffers() {
+async function buildOffers() {
   const { price: floor } = await getFloorPrice();
   const key = `${floor}:${offersKey()}:${ownerIndex.ready() ? 1 : 0}`;
   if (offersMemo.key === key) return offersMemo.value;
@@ -1100,9 +1112,11 @@ async function computeOffers() {
       return est.modelOn ?? est.on;
     },
   });
+  // Ask for the names now, behind this build, so they are held before anyone opens
+  // the page; withMakerNames puts them on each response.
   const makers = rows.map(r => r.offer.maker);
   const owners = rows.map(r => ownerIndex.byToken.get(r.tokenId)).filter(Boolean);
-  const ensMap = await resolveEnsNames([...new Set([...makers, ...owners])]);
+  walletNames.names([...makers, ...owners]);
   const out = rows.map(({ tokenId, offer, model, vsModel }) => {
     const { traits, est } = estimates.get(tokenId) || { traits: getSnapshotTraits(tokenId), est: null };
     const v1 = traits ? estimatePrice(traits, floor) : null;
@@ -1110,10 +1124,10 @@ async function computeOffers() {
     return {
       tokenId, traits, model, vsModel,
       owner,
-      ownerEns: owner ? (ensMap[owner.toLowerCase()] || null) : null,
+      ownerEns: null,
       pricing: v1 ? { zoneCategory: v1.zoneCategory, biomeCategory: v1.biomeCategory } : null,
       pricingV2: slimEstimate(est),
-      offer: { ...offer, makerEns: ensMap[offer.maker] || null },
+      offer: { ...offer, makerEns: null },
     };
   }).filter(r => r.traits);
   const value = {
@@ -1127,6 +1141,18 @@ async function computeOffers() {
   offersMemo = { key, value };
   console.log(`[offers] ranked ${parcels} parcels with offers in ${Date.now() - started} ms`);
   return value;
+}
+
+// The ranking to serve now. Every call checks for a newer one (one build at a
+// time); only a call with nothing recent built — just after boot — waits for it.
+function computeOffers() {
+  if (!offersBuilding) {
+    offersBuilding = buildOffers().finally(() => { offersBuilding = null; });
+    offersBuilding.catch((err) => console.warn(`[offers] ranking failed: ${err.message}`));
+  }
+  const last = offersMemo.value;
+  if (last && Date.now() - last.fetchedAt <= PARCEL_OFFERS_MAX_AGE_MS) return Promise.resolve(last);
+  return offersBuilding;
 }
 
 app.use('/offers', feedLimiter);
