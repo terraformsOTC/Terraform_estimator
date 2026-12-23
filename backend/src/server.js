@@ -10,7 +10,7 @@ const { estimatePrice, detectSets, SETS, FLOOR_PRICE_ETH } = require('./pricingM
 const { bladeOf } = require('./collectionHelper');
 // Shadow model: computed alongside v1 and returned, but not what the UI shows.
 // See hedonicModel.js and "sales database/MODELING.md".
-const { estimateHedonic, applyOfferFloor, evidenceFor, HEDONIC_MODEL_VERSION } = require('./hedonicModel');
+const { estimateHedonic, applyOfferFloor, evidenceFor, lowConfidenceFor, HEDONIC_MODEL_VERSION } = require('./hedonicModel');
 const parcelOffers = require('./parcelOffers');
 // The best bid on a parcel when it sold, for grading sales (saleBids.js): the
 // nightly export from the intel collector, then this server's own offer reads.
@@ -531,7 +531,9 @@ function safeHedonic(traits, floor, opts) {
     // special-cased — max() leaves anything already above it untouched. The floor
     // is the best bid this parcel could be sold into: collection, trait or item.
     const floorOffer = offerFloorFor(traits);
-    return applyOfferFloor(estimate, floorOffer?.price, floorOffer?.source);
+    const out = applyOfferFloor(estimate, floorOffer?.price, floorOffer?.source);
+    const lowConfidence = lowConfidenceFor(traits, out);
+    return lowConfidence ? { ...out, lowConfidence } : out;
   } catch (err) {
     console.warn(`[hedonic] estimate failed for ${traits?.tokenId}: ${err.message}`);
     return null;
@@ -1066,6 +1068,7 @@ let offersMemo = { key: null, value: null };
 const slimEstimate = (e) => e && {
   on: e.on, off: e.off, modelOn: e.modelOn, offerFloor: e.offerFloor,
   tier: e.tier, group: e.group, tierReason: e.tierReason, grail: e.grail?.group ? { group: e.grail.group } : undefined,
+  ...(e.lowConfidence ? { lowConfidence: e.lowConfidence } : {}),
 };
 
 async function computeOffers() {

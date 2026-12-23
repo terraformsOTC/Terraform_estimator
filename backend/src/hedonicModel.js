@@ -269,6 +269,44 @@ function evidenceFor(traits) {
   return { sales, few: thin.length > 0, thin, typicalMiss: TYPICAL_MISS.find((m) => sales[0].n < m.under).miss };
 }
 
+const RARE_GROUP_NAMES = { Seed: 'X/Y-Seed' };
+function rareOwnName(group, traits) {
+  const level = Number(traits?.level);
+  if (group === 'Level 1/20' && (level === 1 || level === 20)) return `Level ${level}`;
+  if (group === 'Seed' && (traits?.specialType === 'X-Seed' || traits?.specialType === 'Y-Seed')) return traits.specialType;
+  return RARE_GROUP_NAMES[group] ?? group;
+}
+
+/**
+ * Unified low-confidence flag for any parcel estimate (2026-12-23):
+ *   1. Rare types priced from few own sales or fallback (grail / tier2),
+ *   2. All Biome 0 parcels (few and highly variable sales),
+ *   3. Model parcels whose least-sold trait has under FEW_SALES (120) sales.
+ * Returns null when high-confidence, else { kind: 'rare' | 'biome0' | 'thin', text }.
+ */
+function lowConfidenceFor(traits, est = null) {
+  if (!traits) return null;
+  if (est && (est.tier === 'grail' || est.tier === 'tier2')) {
+    const group = est.grail?.group ?? est.group ?? est.tierReason ?? null;
+    if (group === 'Biome 0 Flow') {
+      return { kind: 'biome0', text: 'Biome 0 — few and highly variable sales; assess standalone' };
+    }
+    if (group) {
+      return { kind: 'rare', text: `${rareOwnName(group, traits)} — limited sales data; assess standalone` };
+    }
+  }
+  if (Number(traits.biome) === 0) {
+    return { kind: 'biome0', text: 'Biome 0 — few and highly variable sales; assess standalone' };
+  }
+  const ev = evidenceFor(traits);
+  if (ev?.few && ev.thin?.length) {
+    const parts = ev.thin.map(({ kind, name, n }) =>
+      `${n.toLocaleString('en-US')} ${kind === 'zone' ? `${name} zone` : `${kind} ${name}`} sales`);
+    return { kind: 'thin', text: `Limited sales data: ${parts.join(', ')}` };
+  }
+  return null;
+}
+
 function isTier2(traits) {
   return Boolean(traits.isGodmode) || TIER2_SPECIALS.has(traits.specialType);
 }
@@ -393,6 +431,7 @@ function estimateHedonic(traits, floor, opts = {}) {
 module.exports = {
   estimateHedonic,
   evidenceFor,
+  lowConfidenceFor,
   applyOfferFloor,
   isTier2,
   ASK_PREMIUM,

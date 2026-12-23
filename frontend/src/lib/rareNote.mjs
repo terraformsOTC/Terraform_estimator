@@ -1,18 +1,13 @@
-// One rule for marking an estimate that is not the model's (2026-12-18): the rare
-// types, valued from their own few sales (tier 'grail': seeds, Godmode, Lith0,
-// Plague, levels 1 and 20, biome-0 Flow Terrain in Rare and Mythical zones) or,
-// for a type with no usable sale, from an older fallback (tier 'tier2'). Every
-// figure for one carries an asterisk and the same note: the parcel page, the
-// listings and sales tables, the wallet cards. It also holds when a WETH offer
-// sets the figure.
+// One rule for marking low-confidence estimates (updated 2026-12-23):
+//   - rare types priced from few own sales or fallback (tier 'grail' / 'tier2'),
+//   - all Biome 0 parcels (few and highly variable sales),
+//   - model parcels whose least-sold trait has under 120 sales (evidence.few /
+//     backend lowConfidence).
+// Replaces earlier separate "not enough sales data" / "biome0 sales are few..." /
+// "insufficient sales data" copy with a single "Low confidence estimate*" tag on
+// parcel pages and "*" + unified footnote on lists/tables. Still holds when a WETH
+// offer sets the figure.
 
-// A group's own wording, where it has one.
-const OWN_NOTES = {
-  'Biome 0 Flow': 'biome0 sales are few and highly variable, collectors should assess each parcel on a standalone basis',
-};
-// The parcel's own type, not its group's: levels 1 and 20 share one value, and so do
-// the two seeds, but a level-20 parcel is "Level 20" and an X-Seed "X-Seed"
-// (2026-12-18). Without the parcel's traits, the group's name.
 const GROUP_NAMES = { Seed: 'X/Y-Seed' };
 function ownName(group, traits) {
   const level = Number(traits?.level);
@@ -20,23 +15,41 @@ function ownName(group, traits) {
   if (group === 'Seed' && (traits?.specialType === 'X-Seed' || traits?.specialType === 'Y-Seed')) return traits.specialType;
   return GROUP_NAMES[group] ?? group;
 }
-const notEnough = (name) => `${name} — not enough sales data to give a high confidence price estimate.`;
 
-// Under a list of figures, where the asterisks belong to several types.
-export const LIST_NOTE = 'rare type — not enough sales data to give a high confidence price estimate.';
+const BIOME0_NOTE = 'Biome 0 — few and highly variable sales; assess standalone';
+const rareFallbackText = (name) => `${name} — limited sales data; assess standalone`;
+
+// Under a list or table of figures, where asterisks mark low-confidence estimates.
+export const LIST_NOTE = 'Low confidence estimate — limited or high-variance sales data.';
 
 /**
- * The note for an estimate, or null when the model made it.
- * @param est     an estimate (pricingV2), or a sales row's { tier, group }
- * @param traits  the parcel's traits (level, specialType), to name its own type
- * @returns { group, text }
+ * Low-confidence note for an estimate, or null when high-confidence.
+ * Accepts backend-computed `est.lowConfidence`, a rare-type estimate (`tier`
+ * grail/tier2), Biome 0 traits, or thin `evidence` (`evidence.few`).
+ * @returns {{ kind: string, text: string } | null}
  */
-export function rareNote(est, traits) {
-  if (!est || (est.tier !== 'grail' && est.tier !== 'tier2')) return null;
-  const group = est.grail?.group ?? est.group ?? est.tierReason ?? null;
-  if (!group) return null;
-  return { group, text: OWN_NOTES[group] ?? notEnough(ownName(group, traits)) };
+export function lowConfidenceNote(est, traits = null, evidence = null) {
+  if (est?.lowConfidence?.text) {
+    return { kind: est.lowConfidence.kind || 'low', text: est.lowConfidence.text };
+  }
+  if (est && (est.tier === 'grail' || est.tier === 'tier2')) {
+    const group = est.grail?.group ?? est.group ?? est.tierReason ?? null;
+    if (group === 'Biome 0 Flow') return { kind: 'biome0', text: BIOME0_NOTE };
+    if (group) return { kind: 'rare', text: rareFallbackText(ownName(group, traits)) };
+  }
+  if (traits && Number(traits.biome) === 0) {
+    return { kind: 'biome0', text: BIOME0_NOTE };
+  }
+  if (evidence?.few && evidence.thin?.length) {
+    const parts = evidence.thin.map(({ kind, name, n }) =>
+      `${Number(n).toLocaleString('en-US')} ${kind === 'zone' ? `${name} zone` : `${kind} ${name}`} sales`);
+    return { kind: 'thin', text: `Limited sales data: ${parts.join(', ')}` };
+  }
+  return null;
 }
+
+// Preserved alias for existing callers/tests.
+export const rareNote = lowConfidenceNote;
 
 /** The note as one line of text, for a hover title. */
 export const rareTitle = (note) => note?.text;

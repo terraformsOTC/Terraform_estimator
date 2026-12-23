@@ -29,7 +29,7 @@
 // parcel is now.
 
 const { estimatePrice } = require('./pricingModel');
-const { estimateHedonic, applyOfferFloor } = require('./hedonicModel');
+const { estimateHedonic, applyOfferFloor, lowConfidenceFor } = require('./hedonicModel');
 
 // A rare type's estimate (valued from its own few sales, or the fallback): the
 // page marks it with an asterisk and a note (frontend lib/rareNote.mjs, 2026-12-18).
@@ -233,12 +233,16 @@ function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHisto
     if (tokenCache.has(tokenId)) return tokenCache.get(tokenId);
     const traits = getSnapshotTraits(tokenId);
     let pricing = null;
+    let lowConfidence = null;
     if (traits) {
       // Badge tiers only; they come from trait tables, not from the floor.
       const v1 = estimatePrice(traits, 1);
       pricing = { zoneCategory: v1.zoneCategory ?? null, biomeCategory: v1.biomeCategory ?? null };
+      try {
+        lowConfidence = lowConfidenceFor(traits, estimateHedonic(traits, 1));
+      } catch { /* unpriceable */ }
     }
-    const facts = { traits, pricing };
+    const facts = { traits, pricing, lowConfidence };
     tokenCache.set(tokenId, facts);
     return facts;
   }
@@ -267,7 +271,7 @@ function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHisto
   }
 
   function priceSale(sale) {
-    const { traits, pricing } = tokenFacts(sale.tokenId);
+    const { traits, pricing, lowConfidence } = tokenFacts(sale.tokenId);
     sale.traits = traits;
     sale.pricing = pricing;
     if (!traits) return sale;
@@ -295,6 +299,7 @@ function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHisto
       sale.estimate = est.on;
       const rare = rareOfEstimate(est);
       if (rare) sale.estimateRare = rare;
+      if (lowConfidence) sale.lowConfidence = lowConfidence;
       if (sale.paidWith) sale.paidValue = paidValue(sale, floor, live != null ? 'live' : 'index');
       if (sale.kind !== 'bundle' && sale.paidValue !== null) {
         const { basis, reference, vsReference } = decideBasis({
@@ -451,6 +456,9 @@ function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHisto
       pricing: s.pricing ? { zoneCategory: s.pricing.zoneCategory ?? null, biomeCategory: s.pricing.biomeCategory ?? null } : null,
       estimate: v2 ? (side === 'bid' ? (v2.modelOn ?? v2.on) : v2.on) : null,
       ...(rareOfEstimate(v2) ? { estimateRare: rareOfEstimate(v2) } : {}),
+      ...(v2?.lowConfidence || (s.traits ? lowConfidenceFor(s.traits, v2) : null)
+        ? { lowConfidence: v2?.lowConfidence || lowConfidenceFor(s.traits, v2) }
+        : {}),
       basis: s.basis, reference: s.reference, vsReference: s.vsReference,
       floorAtSale: s.floorAtSale, floorAtSaleSource: s.floorAtSaleSource,
       source: 'live',

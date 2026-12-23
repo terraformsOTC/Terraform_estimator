@@ -409,7 +409,7 @@ export default function WalletView({ data, loading, address, wishlist = null }) 
                   <ParcelCard key={parcel.tokenId} parcel={parcel} onZoom={setZoomed} fills={marks?.get(parcel.tokenId)} />
                 ))}
               </div>
-              <RareListNote show={displayParcels.some(p => rareNote(p.pricingV2))} className="hidden lg:block" />
+              <RareListNote show={displayParcels.some(p => rareNote(p.pricingV2, p.traits))} className="hidden lg:block" />
             </>
           )}
         </>

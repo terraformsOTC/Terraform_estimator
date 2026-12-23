@@ -4,9 +4,11 @@ import { EthIcon, PropertyStack, WalletLink, RareStar, RareListNote } from './sh
 import ParcelThumb from './ParcelThumb';
 import { rareNote } from '@/lib/rareNote.mjs';
 
-// A sale graded against a rare type's estimate: the history row's estimateRare
-// ({ tier, group }), or a live row's own estimate.
-const rareOf = (s) => (s.basis === 'estimate' ? (s.estimateRare ?? s.pricingV2 ?? null) : null);
+// A sale graded against a low-confidence estimate: carries backend lowConfidence,
+// rare-type metadata, or live pricingV2 (ignored when graded against floor).
+const lowConfOf = (s) => (s.basis === 'estimate'
+  ? (s.lowConfidence ? { lowConfidence: s.lowConfidence } : (s.estimateRare ?? s.pricingV2 ?? null))
+  : null);
 
 const OPENSEA_BASE = 'https://opensea.io/assets/ethereum/0x4E1f41613c9084FdB9E34E11fAE9412427480e56';
 
@@ -90,7 +92,7 @@ export default function SalesView({ data, rows, loading, loadingMore, error, eth
                 ))}
               </tbody>
             </table>
-            <RareListNote show={sales.some(s => rareNote(rareOf(s)))} className="hidden md:block" />
+            <RareListNote show={sales.some(s => rareNote(lowConfOf(s), s.basis === 'estimate' ? s.traits : null))} className="hidden md:block" />
           </div>
           <div className="mt-4 flex items-center gap-3 text-xs">
             {sales.length < total && (
@@ -268,7 +270,7 @@ function SaleRow({ sale, bundleEdge }) {
       <td className={`${CELL} hidden md:table-cell`}>
         <span className="flex items-baseline gap-1 whitespace-nowrap opacity-70">
           <span className="self-center"><EthIcon width={8} height={13} /></span>
-          <span>{reference != null ? reference.toFixed(2) : '—'}{reference != null && <RareStar est={rareOf(sale)} traits={traits} />}</span>
+          <span>{reference != null ? reference.toFixed(2) : '—'}{reference != null && <RareStar est={lowConfOf(sale)} traits={basis === 'estimate' ? traits : null} />}</span>
           {basis && <span className="text-xs opacity-50 ml-0.5">{basis === 'floor' ? 'floor' : 'est'}</span>}
         </span>
       </td>

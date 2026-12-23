@@ -180,7 +180,7 @@ export default function ListingsView({ data, loading, error, viewMode = 'list', 
               ))}
             </tbody>
           </table>
-          <RareListNote show={sorted.some(p => rareNote(p.pricingV2))} className="hidden md:block" />
+          <RareListNote show={sorted.some(p => rareNote(p.pricingV2, p.traits))} className="hidden md:block" />
         </div>
       )}
     </div>

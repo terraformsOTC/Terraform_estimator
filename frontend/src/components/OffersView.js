@@ -119,7 +119,7 @@ export default function OffersView({ data, loading, error, viewMode = 'list', fi
               {sorted.map(p => <OfferRow key={p.tokenId} parcel={p} />)}
             </tbody>
           </table>
-          <RareListNote show={sorted.some(p => rareNote(p.pricingV2))} className="hidden md:block" />
+          <RareListNote show={sorted.some(p => rareNote(p.pricingV2, p.traits))} className="hidden md:block" />
         </div>
       )}
     </div>

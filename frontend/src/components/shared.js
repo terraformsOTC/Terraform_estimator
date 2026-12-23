@@ -1,6 +1,6 @@
 // Shared constants and micro-components used across multiple files
 
-import { rareNote, rareTitle, LIST_NOTE } from '../lib/rareNote.mjs';
+import { lowConfidenceNote, rareTitle, LIST_NOTE } from '../lib/rareNote.mjs';
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
 
@@ -33,8 +33,8 @@ export function HedonicEstimate({ pricingV2, traits, evidence, fallback, floor, 
   const collapsed = !pricingV2 || pricingV2.tier === 'tier2' || pricingV2.off === pricingV2.on;
   const low = pricingV2 ? pricingV2.off : fallback;
   const high = pricingV2 ? pricingV2.on : fallback;
-  const rare = rareNote(pricingV2, traits);
-  const figure = `${collapsed ? high.toFixed(2) : `${low.toFixed(2)} – ${high.toFixed(2)}`}${rare ? '*' : ''}`;
+  const lowConf = lowConfidenceNote(pricingV2, traits, evidence);
+  const figure = collapsed ? high.toFixed(2) : `${low.toFixed(2)} – ${high.toFixed(2)}`;
 
   return (
     <div style={{ containerType: 'inline-size' }}>
@@ -55,17 +55,35 @@ export function HedonicEstimate({ pricingV2, traits, evidence, fallback, floor, 
       {pricingV2?.modelOff != null && pricingV2.offerFloor != null && (
         <OfferSetLine pricingV2={pricingV2} />
       )}
-      {rare && <p className="text-xs opacity-75 mt-1">* {rare.text}</p>}
-      {evidence && <EvidenceLine evidence={evidence} />}
+      {lowConf && <LowConfidenceTag note={lowConf} />}
+      {!lowConf && evidence && <EvidenceLine evidence={evidence} />}
       {listing !== undefined && <ListingRow listing={listing} />}
     </div>
   );
 }
 
-// The asterisk on a rare-type figure in a list, with its note on hover; the
-// list's footnote says what it means (RareListNote).
-export function RareStar({ est, traits }) {
-  const note = rareNote(est, traits);
+// Inline tag replacing all previous low-confidence / high-variance copy on parcel
+// pages (2026-12-23). Hover title gives the specific reason (rare type, Biome 0,
+// or the thin trait sales counts).
+export function LowConfidenceTag({ note }) {
+  if (!note) return null;
+  return (
+    <p className="mt-1.5">
+      <span
+        className="inline-block text-xs px-1"
+        style={{ color: '#f5c451', border: '1px solid #f5c451', opacity: 0.85 }}
+        title={rareTitle(note)}
+      >
+        Low confidence estimate*
+      </span>
+    </p>
+  );
+}
+
+// The asterisk on a low-confidence estimate in a list, with its reason on hover;
+// the list's footnote says what it means (RareListNote).
+export function RareStar({ est, traits, evidence = null }) {
+  const note = lowConfidenceNote(est, traits, evidence);
   return note ? <span title={rareTitle(note)}>*</span> : null;
 }
 
@@ -73,18 +91,13 @@ export function RareListNote({ show, className = '' }) {
   return show ? <p className={`text-xs opacity-55 mt-3 ${className}`}>* {LIST_NOTE}</p> : null;
 }
 
-// How many sales an estimate rests on, trait by trait (hedonicModel.js evidenceFor).
-// No typical-miss figure on parcel pages (2026-12-20); /methodology keeps the accuracy.
-// A thin estimate names only the traits under the bar, as "56 Avidana zone sales" (2026-12-20):
-// the counts are every sale the model learns from since mint, bundles and wash trades left out.
+// How many sales a high-confidence estimate rests on, trait by trait
+// (hedonicModel.js evidenceFor). Low-confidence parcels show LowConfidenceTag
+// instead of the older "insufficient sales data" wording (2026-12-23).
 function EvidenceLine({ evidence }) {
   const { sales, few } = evidence;
+  if (few || !sales?.length) return null;
   const count = ({ kind, name, n }) => `${n.toLocaleString('en-US')} ${kind === 'zone' ? `in ${name}` : kind === 'biome' ? `in B${name}` : `on L${name}`}`;
-  const thinCount = ({ kind, name, n }) => `${n.toLocaleString('en-US')} ${kind === 'zone' ? `${name} zone` : `${kind} ${name}`} sales`;
-  if (few) {
-    const thin = evidence.thin || sales.slice(0, 1);
-    return <p className="text-xs mt-1 opacity-75">insufficient sales data for high confidence estimate: {thin.map(thinCount).join(', ')}</p>;
-  }
   return <p className="text-xs mt-1 opacity-55">sales behind it: {sales.map(count).join(', ')}.</p>;
 }
 

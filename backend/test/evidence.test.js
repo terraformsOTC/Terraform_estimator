@@ -2,7 +2,7 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { evidenceFor } = require('../src/hedonicModel');
+const { evidenceFor, lowConfidenceFor, estimateHedonic } = require('../src/hedonicModel');
 
 const plain = { zone: 'Alto', biome: 56, level: 10, chroma: 'Flow', mode: 'Terrain' };
 
@@ -34,4 +34,24 @@ test('a thin estimate names only the traits under the bar (2026-12-20)', () => {
   assert.ok(rare.thin.every((t) => t.n < 120));
   assert.deepStrictEqual(rare.thin, rare.sales.filter((t) => t.n < 120));
   assert.deepStrictEqual(evidenceFor(plain).thin, evidenceFor(plain).sales.filter((t) => t.n < 120));
+});
+
+test('lowConfidenceFor flags rare types, all Biome 0s, and thin traits (< 120 sales) (2026-12-23)', () => {
+  assert.equal(lowConfidenceFor(plain, estimateHedonic(plain, 0.22)), null);
+  const rare = { ...plain, level: 20 };
+  const lcRare = lowConfidenceFor(rare, estimateHedonic(rare, 0.22));
+  assert.equal(lcRare.kind, 'rare');
+  assert.match(lcRare.text, /^Level 20/);
+
+  // Floor-zone Biome 0 (not grail, biome 0 has > 120 sales) is still flagged for high variance.
+  const b0Plain = { zone: 'Holo', biome: 0, level: 10, chroma: 'Pulse', mode: 'Terrain' };
+  const lcB0 = lowConfidenceFor(b0Plain, estimateHedonic(b0Plain, 0.22));
+  assert.equal(lcB0.kind, 'biome0');
+  assert.match(lcB0.text, /^Biome 0/);
+
+  // Thin-trait parcel (< 120 sales).
+  const thin = { ...plain, zone: 'Aetherking' };
+  const lcThin = lowConfidenceFor(thin, estimateHedonic(thin, 0.22));
+  assert.equal(lcThin.kind, 'thin');
+  assert.match(lcThin.text, /Aetherking zone sales/);
 });
