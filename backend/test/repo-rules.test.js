@@ -14,21 +14,26 @@ const tracked = (...paths) => {
   catch { return null; } // not a git checkout (e.g. an exported tree): nothing to check
 };
 
-// The repo is public. /bundles is a private sale page: it ships only the sealed
-// payload (AES-GCM under a password-derived key); the plaintext and the password
-// stay in ~/ops/sale-pack.
+// The repo is public. /bundles is a private sale page: when a deal is open it
+// ships only the sealed payload (AES-GCM under a password-derived key); the
+// plaintext and the password stay in ~/ops/sale-pack. With no deal open
+// (since 2026-12-24) it ships only a notice, and no sealed files at all.
 test('bundles: only the sealed payload is committed, never the plaintext', (t) => {
   const files = tracked('frontend/src/app/bundles', 'frontend/public/bundles');
   if (!files) return t.skip('not a git checkout');
-  assert.deepEqual(files.sort(), [
+  const allowed = [
     'frontend/public/bundles/voice.bin',
     'frontend/src/app/bundles/layout.js',
     'frontend/src/app/bundles/page.js',
     'frontend/src/app/bundles/sealed.json',
-  ], 'a new file under /bundles: if it holds deal data it must go in sealed.json');
-  const sealed = JSON.parse(read('frontend/src/app/bundles/sealed.json'));
-  assert.deepEqual(Object.keys(sealed).sort(), ['ct', 'iterations', 'iv', 'kdf', 'salt', 'v']);
-  assert.match(sealed.ct, /^[A-Za-z0-9+/=_-]{200,}$/, 'sealed.json ct must be ciphertext');
+  ];
+  const extra = files.filter(f => !allowed.includes(f));
+  assert.deepEqual(extra, [], 'a new file under /bundles: if it holds deal data it must go in sealed.json');
+  if (files.includes('frontend/src/app/bundles/sealed.json')) {
+    const sealed = JSON.parse(read('frontend/src/app/bundles/sealed.json'));
+    assert.deepEqual(Object.keys(sealed).sort(), ['ct', 'iterations', 'iv', 'kdf', 'salt', 'v']);
+    assert.match(sealed.ct, /^[A-Za-z0-9+/=_-]{200,}$/, 'sealed.json ct must be ciphertext');
+  }
   // Field names only the plaintext sale pack uses (~/ops/sale-pack/bundles.json).
   let leaks = '';
   try {
