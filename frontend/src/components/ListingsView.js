@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { EthIcon, SPECIAL_TYPE_BADGES, SpecialBadge, headlineBadges, AutoBadgeStack, MysteryBadge, CATEGORY_COLORS, parcelImage, getLevelCategory, PropertyStack, WalletLink, vsModelColor, RareStar, RareListNote } from './shared';
+import { EthIcon, SPECIAL_TYPE_BADGES, SpecialBadge, headlineBadges, AutoBadgeStack, MysteryBadge, CATEGORY_COLORS, getLevelCategory, PropertyStack, WalletLink, vsModelColor, RareStar, RareListNote } from './shared';
+import ParcelThumb from './ParcelThumb';
 import { matchesFilters, hasActiveFilters } from './ParcelFilters';
 import { WISHLIST_COLOR, WISHLIST_TINT, fillText, fillStar, fillOutline, weakFill } from '@/lib/wishlist';
 import WishlistLine from './WishlistLine';
@@ -210,21 +211,7 @@ function ListingRow({ parcel, fills }) {
       </td>
       <td className="py-3 pr-4 hidden sm:table-cell">
         <a href={`/?token=${tokenId}`}>
-          {/* lazy + async: a full listings page is ~145 rows, and eagerly
-              fetching every thumbnail put 145 requests on the wire at once —
-              enough to trip the /image rate limit on a cache-bypassing reload.
-              Only what's on screen loads now. onError hides a failed thumbnail
-              rather than leaving a broken-image icon in the row. */}
-          <img
-            src={parcelImage(tokenId)}
-            alt={`Parcel ${tokenId}`}
-            width={67}
-            height={97}
-            loading="lazy"
-            decoding="async"
-            style={{ display: 'block', objectFit: 'cover' }}
-            onError={e => { e.currentTarget.style.visibility = 'hidden'; }}
-          />
+          <ParcelThumb tokenId={tokenId} width={67} height={97} />
         </a>
       </td>
       <td className="py-3 pr-4">
@@ -300,14 +287,7 @@ function ListingCard({ parcel, fills }) {
         style={{ aspectRatio: '277 / 400', ...(fills ? fillOutline(fills) : {}) }}
       >
         <span className="absolute inset-0 bg-placeholder animate-pulse" />
-        <img
-          src={parcelImage(tokenId)}
-          alt={`Parcel ${tokenId}`}
-          className="absolute inset-0 w-full h-full cursor-pointer transition-opacity opacity-100"
-          loading="lazy"
-          style={{ transitionDuration: '300ms', objectFit: 'cover' }}
-          onError={e => { e.target.style.opacity = 0; e.target.parentNode.querySelector('span').classList.remove('animate-pulse'); }}
-        />
+        <ParcelThumb tokenId={tokenId} fill className="absolute inset-0" />
       </a>
       <div className="flex flex-col">
         <div className="flex justify-between items-center mt-1">

@@ -1,6 +1,7 @@
 'use client';
 
-import { EthIcon, parcelImage, PropertyStack, WalletLink, RareStar, RareListNote } from './shared';
+import { EthIcon, PropertyStack, WalletLink, RareStar, RareListNote } from './shared';
+import ParcelThumb from './ParcelThumb';
 import { rareNote } from '@/lib/rareNote.mjs';
 
 // A sale graded against a rare type's estimate: the history row's estimateRare
@@ -248,15 +249,7 @@ function SaleRow({ sale, bundleEdge }) {
       >
         {bundleEdge && <BundleOutline edge={bundleEdge} />}
         <a href={`/?token=${tokenId}`}>
-          <img
-            src={parcelImage(tokenId)}
-            alt={`Parcel ${tokenId}`}
-            width={THUMB_W}
-            height={THUMB_H}
-            loading="lazy"
-            decoding="async"
-            style={{ display: 'block', objectFit: 'cover' }}
-          />
+          <ParcelThumb tokenId={tokenId} width={THUMB_W} height={THUMB_H} />
         </a>
       </td>
       <td className={CELL}>
