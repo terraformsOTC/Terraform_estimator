@@ -63,8 +63,8 @@ export default function CollectorsPage({ initialData = null }) {
 }
 
 // How many of the collection's levels, biomes and zones a wallet holds, "18 / 20"
-// (as terraforms.art/collectors shows them), underlined when it has every one
-// (2026-12-24).
+// (as terraforms.art/collectors shows them), all in the muted grey and underlined
+// when it has every one (2026-12-24).
 const COVERAGE = [
   { key: 'level', label: 'levels' },
   { key: 'biome', label: 'biomes' },
@@ -76,10 +76,11 @@ function Coverage({ have, of }) {
   const all = have >= of;
   return (
     <span
+      className="opacity-40"
       title={all ? `every one of the ${of}` : `${have} of the ${of}`}
       style={all ? { textDecoration: 'underline', textUnderlineOffset: '4px' } : undefined}
     >
-      {have}<span className="opacity-40"> / {of}</span>
+      {have} / {of}
     </span>
   );
 }
