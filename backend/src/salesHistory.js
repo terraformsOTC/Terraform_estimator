@@ -223,7 +223,10 @@ function allocateBundles(sales) {
  * @param floorHistory () -> the live [{ts, floor}] history, sorted
  * @param chainSales   () -> createChainFeed's sales(), or absent
  */
-function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHistory, parcelBidAt, chainSales }) {
+// `notSales`: `${txHash}:${tokenId}` of fills that were not sales (not-sales.json,
+// a loan buyback, 2026-12-24). The export already leaves them out; this keeps the
+// sales read since the export from bringing them back.
+function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHistory, parcelBidAt, chainSales, notSales = new Set() }) {
   const days = floorIndex?.days || {};
   const dayKeys = Object.keys(days).sort();
 
@@ -375,6 +378,8 @@ function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHisto
         source: 'history',
       }));
     }
+    // An export written before an entry joined not-sales.json still holds it.
+    if (notSales.size) historyRows = historyRows.filter((s) => !notSales.has(`${String(s.txHash).toLowerCase()}:${s.tokenId}`));
     linkBundles(historyRows);
     allocateBundles(historyRows);
     return historyRows;
@@ -493,6 +498,7 @@ function createSalesHistory({ history, floorIndex, getSnapshotTraits, floorHisto
         .sort(newestFirst);
       classifyLive(extra);
     }
+    if (notSales.size) extra = extra.filter((s) => !(s.txHash && notSales.has(`${String(s.txHash).toLowerCase()}:${s.tokenId}`)));
     // A sale the export missed can be older than its newest one.
     const all = extra.length ? [...extra, ...base] : base;
     if (extra.length && extra[extra.length - 1].closingDate < base[0]?.closingDate) all.sort(newestFirst);

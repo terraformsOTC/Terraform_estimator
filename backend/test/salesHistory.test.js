@@ -200,3 +200,18 @@ test('a WETH offer sale uses the model estimate even when merged from the live O
   assert.strictEqual(merged.reference, rawModel);
   assert.ok(merged.vsReference > 0);
 });
+
+test('a fill listed in not-sales.json is no sale: off the list and out of volume (2026-12-24)', () => {
+  const opts = {
+    history,
+    floorIndex: { days: { '1970-01-01': 0.2 } },
+    getSnapshotTraits: (id) => (T[id] ? { ...T[id], specialType: null, isOneOfOne: false, isS0: false, isGodmode: false } : null),
+    floorHistory: () => [],
+  };
+  const all = createSalesHistory(opts);
+  const without = createSalesHistory({ ...opts, notSales: new Set(['0x02:2']) });
+  assert.strictEqual(without.query({}).total, all.query({}).total - 1);
+  assert.ok(!without.query({}).sales.some((s) => s.txHash === '0x02'));
+  const vol = (h) => h.volumes(null, 4000).windows.find((w) => w.key === 'all')?.volume ?? h.volumes(null, 4000).years.reduce((t, y) => t + y.volume, 0);
+  assert.ok(Math.abs(vol(all) - vol(without) - 0.30) < 1e-9);
+});

@@ -1262,6 +1262,7 @@ const salesHistory = createSalesHistory({
   getSnapshotTraits,
   floorHistory: () => FLOOR_HISTORY,
   parcelBidAt: saleBidFor,
+  notSales: new Set((loadOptionalJson('not-sales.json')?.sales || []).map((s) => `${s.tx.toLowerCase()}:${s.tokenId}`)),
 });
 
 app.use('/sales-history', standardLimiter);

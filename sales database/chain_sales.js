@@ -130,7 +130,9 @@ function check(db) {
   const newer = new Set(payloads.filter((s) => s.payload.blockNumber > scanned).map((s) => `${s.payload.txHash}:${s.tokenId}`));
   for (const key of theirs) if (!ours.has(key) && !newer.has(key)) problems.push(`only the bot has ${key}`);
   const firstBot = payloads.length ? Math.min(...payloads.map((s) => s.payload.blockNumber)) : Infinity;
-  for (const [key, r] of ours) if (r.block >= firstBot && !theirs.has(key)) problems.push(`only the site has ${key}`);
+  // The bot posts no loan buyback, and the site lists none (not-sales.json).
+  const notSales = new Set(require('../backend/src/not-sales.json').sales.map((s) => `${s.tx.toLowerCase()}:${s.tokenId}`));
+  for (const [key, r] of ours) if (r.block >= firstBot && !theirs.has(key) && !notSales.has(key)) problems.push(`only the site has ${key}`);
   let compared = 0;
   for (const s of payloads) {
     const p = s.payload;

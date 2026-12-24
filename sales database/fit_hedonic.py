@@ -199,6 +199,10 @@ FIXED_SPECIAL_MULTIPLES = {'Plague': ('bid', 72.7), 'Godmode': ('ask', 60.0)}
 # anomalous.
 EXCLUDED_SALES = {(e['tx'].lower(), int(e['tokenId']))
                   for e in json.load(open(os.path.join(HERE, 'excluded-sales.json')))['sales']}
+# Fills that were not sales at all (backend/src/not-sales.json: a defaulted
+# borrower buying back foreclosed collateral, 2026-12-24) are out of the model too.
+EXCLUDED_SALES |= {(e['tx'].lower(), int(e['tokenId']))
+                   for e in json.load(open(os.path.join(HERE, '..', 'backend', 'src', 'not-sales.json')))['sales']}
 # Sweep legs: several parcels settled in one transaction, each its own order at its
 # own price. The view (v_model_sales) drops every multi-parcel transaction as a
 # possible bundle, but only one order spanning several parcels repeats its total

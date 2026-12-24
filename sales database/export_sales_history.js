@@ -120,6 +120,11 @@ function main() {
   `).all().filter((r) => r.token in CURRENCY).map((r) => ({ ...r, tx_hash: r.tx_hash.toLowerCase() }));
   const { onChain, chainBlock } = readChain(db);
   db.close();
+  // Fills that were not sales (backend/src/not-sales.json) are not exported: they
+  // stay off /sales, out of volume and out of the open-data release.
+  const notSales = new Set(require('../backend/src/not-sales.json').sales.map((s) => `${s.tx.toLowerCase()}:${s.tokenId}`));
+  for (const key of notSales) onChain.delete(key);
+  for (let i = rows.length - 1; i >= 0; i--) if (notSales.has(`${rows[i].tx_hash}:${rows[i].token_id}`)) rows.splice(i, 1);
   for (const r of rows) {
     const c = onChain.get(`${r.tx_hash}:${r.token_id}`);
     if (!c) continue;

@@ -12,7 +12,11 @@ const BUNDLE_MIN_FLOOR_MULTIPLE = 1.5;
 // Sales the maintainer has ruled out of the model, each with his reason
 // (excluded-sales.json; fit_hedonic.py reads the same file). Rows need tx_hash
 // and token_id.
-const EXCLUDED = new Set(require('./excluded-sales.json').sales.map((s) => `${s.tx.toLowerCase()}|${s.tokenId}`));
+// Fills that were not sales at all (../backend/src/not-sales.json) are out too.
+const EXCLUDED = new Set([
+  ...require('./excluded-sales.json').sales,
+  ...require('../backend/src/not-sales.json').sales,
+].map((s) => `${s.tx.toLowerCase()}|${s.tokenId}`));
 const isExcluded = (r) => EXCLUDED.has(`${String(r.tx_hash).toLowerCase()}|${r.token_id}`);
 
 /**

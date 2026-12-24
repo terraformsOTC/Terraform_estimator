@@ -20,17 +20,6 @@
       "reason": "The seller accepted a bid so far below the parcel's value as to be anomalous (one leg of a ten-parcel Blur bid sale; the other legs stay).",
       "by": "maintainer",
       "on": "2026-10-21"
-    },
-    {
-      "tx": "0x221b70af713dd70b985f7dc26bab9d40c7808929c3974b3071f915000111e380",
-      "tokenId": 5406,
-      "date": "2026-12-23",
-      "priceEth": 3.459,
-      "trait": "zone Grove",
-      "reason": "Not a sale: a defaulted Gondi loan. The lender foreclosed on the parcel on 2026-11-05 and the borrower bought it back at about the debt (3.4 WETH borrowed in April 2026).",
-      "notASale": true,
-      "by": "maintainer",
-      "on": "2026-12-24"
     }
   ]
 }
