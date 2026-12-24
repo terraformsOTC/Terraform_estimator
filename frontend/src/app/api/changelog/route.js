@@ -23,6 +23,10 @@ const EDGE_CACHE = 'public, max-age=60, s-maxage=300, stale-while-revalidate=360
 // read a list of, so they are counted rather than listed.
 const AUTOMATED = /^data: append floor history snapshot/i;
 
+// Changes whose titles name things since taken off the site, so the list does not
+// bring them back (2026-12-24: the median ask and a set no longer shown).
+const UNLISTED = new Set(['3dcbeec', '92572f6']);
+
 export async function GET() {
   const raw = [];
   for (let page = 1; page <= PAGES; page++) {
@@ -78,7 +82,7 @@ export async function GET() {
     url: c.html_url || null,
   }));
 
-  const commits = all.filter((c) => !AUTOMATED.test(c.title));
+  const commits = all.filter((c) => !AUTOMATED.test(c.title) && !UNLISTED.has(c.sha));
 
   return new Response(
     JSON.stringify({
