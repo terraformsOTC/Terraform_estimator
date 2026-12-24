@@ -36,8 +36,8 @@ export default function Header({ walletAddress, onConnect, onDisconnect }) {
   // the [more ▾] dropdown (desktop) / hamburger menu (mobile).
   const primaryNav = [
     { label: '[listings]', href: '/listings' },
-    { label: '[offers]', href: '/offers' },
     { label: '[sales]', href: '/sales' },
+    { label: '[offers]', href: '/offers' },
   ];
   const menuNav = [
     { label: '[stats]', href: '/stats' },
