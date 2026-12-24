@@ -12,7 +12,7 @@
 set -e
 
 # Repo rules (backend/test/repo-rules.test.js) are checked on every push: the
-# bundles page ships only its sealed payload, no parcel data is cached as
+# /otc private sale page ships only its sealed payload, no parcel data is cached as
 # immutable, and the other repo rules (they are checks, not prose).
 RULES_DIR="$(git rev-parse --show-toplevel)/backend"
 if ! (cd "$RULES_DIR" && node --test test/repo-rules.test.js > /dev/null 2>&1); then

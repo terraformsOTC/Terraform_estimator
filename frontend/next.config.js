@@ -11,7 +11,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline'",
   `img-src 'self' data: blob: ${API_ORIGIN}`,
   "font-src 'self' data:",
-  // /bundles decrypts its audio clip in the browser and plays it from a blob: URL.
+  // /otc decrypts its audio clip in the browser and plays it from a blob: URL.
   "media-src 'self' blob:",
   // tokens.mathcastles.xyz: thumbnails fetch a parcel's tokenHTML to play and pause it (lib/parcelPauser.js).
   `connect-src 'self' https://api.coinbase.com https://vitals.vercel-insights.com https://va.vercel-scripts.com https://tokens.mathcastles.xyz ${API_ORIGIN}`,
@@ -49,6 +49,9 @@ const nextConfig = {
       { source: '/traits/little-grass', destination: '/traits#sets', permanent: true },
       // Sets merged into the traits page on 2026-10-12.
       { source: '/sets', destination: '/traits#sets', permanent: true },
+      // The private sale page moved from /bundles to /otc on 2026-12-24; links
+      // already sent out keep working (a deal link's #fragment survives the redirect).
+      { source: '/bundles/:path*', destination: '/otc/:path*', permanent: true },
     ];
   },
   async headers() {

@@ -14,23 +14,23 @@ const tracked = (...paths) => {
   catch { return null; } // not a git checkout (e.g. an exported tree): nothing to check
 };
 
-// The repo is public. /bundles is a private sale page: when a deal is open it
-// ships only the sealed payload (AES-GCM under a password-derived key); the
-// plaintext and the password stay in ~/ops/sale-pack. With no deal open
-// (since 2026-12-24) it ships only a notice, and no sealed files at all.
-test('bundles: only the sealed payload is committed, never the plaintext', (t) => {
-  const files = tracked('frontend/src/app/bundles', 'frontend/public/bundles');
+// The repo is public. /otc (/bundles until 2026-12-24) is a private sale page:
+// when a deal is open it ships only the sealed payload (AES-GCM under a
+// password-derived key); the plaintext and the password stay in ~/ops/sale-pack.
+// With no deal open (since 2026-12-24) it ships only a notice, and no sealed files.
+test('otc page: only the sealed payload is committed, never the plaintext', (t) => {
+  const files = tracked('frontend/src/app/otc', 'frontend/public/otc', 'frontend/src/app/bundles', 'frontend/public/bundles');
   if (!files) return t.skip('not a git checkout');
   const allowed = [
-    'frontend/public/bundles/voice.bin',
-    'frontend/src/app/bundles/layout.js',
-    'frontend/src/app/bundles/page.js',
-    'frontend/src/app/bundles/sealed.json',
+    'frontend/public/otc/voice.bin',
+    'frontend/src/app/otc/layout.js',
+    'frontend/src/app/otc/page.js',
+    'frontend/src/app/otc/sealed.json',
   ];
   const extra = files.filter(f => !allowed.includes(f));
-  assert.deepEqual(extra, [], 'a new file under /bundles: if it holds deal data it must go in sealed.json');
-  if (files.includes('frontend/src/app/bundles/sealed.json')) {
-    const sealed = JSON.parse(read('frontend/src/app/bundles/sealed.json'));
+  assert.deepEqual(extra, [], 'a new file under /otc (or the old /bundles): if it holds deal data it must go in sealed.json');
+  if (files.includes('frontend/src/app/otc/sealed.json')) {
+    const sealed = JSON.parse(read('frontend/src/app/otc/sealed.json'));
     assert.deepEqual(Object.keys(sealed).sort(), ['ct', 'iterations', 'iv', 'kdf', 'salt', 'v']);
     assert.match(sealed.ct, /^[A-Za-z0-9+/=_-]{200,}$/, 'sealed.json ct must be ciphertext');
   }

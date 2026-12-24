@@ -3,7 +3,7 @@
 // can read and would name the page to them; the noindex tag already keeps it out
 // of search results.
 export const metadata = {
-  title: 'Bundles',
+  title: 'OTC',
   robots: {
     index: false,
     follow: false,
@@ -12,6 +12,6 @@ export const metadata = {
   },
 };
 
-export default function BundlesLayout({ children }) {
+export default function OtcLayout({ children }) {
   return children;
 }
