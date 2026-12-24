@@ -55,6 +55,8 @@ sales database/*
 !sales database/backtest_bid_anchor.py
 !sales database/own-price.js
 !sales database/excluded-sales.json
+# Loan buybacks (a defaulted borrower buying back foreclosed collateral) -> backend/src/not-sales.json.
+!sales database/find_loan_buybacks.js
 !sales database/build_dream_history.js
 !sales database/views.sql
 !sales database/build_floor_index.js

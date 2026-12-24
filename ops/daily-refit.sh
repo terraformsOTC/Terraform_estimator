@@ -57,6 +57,7 @@ REGEN_ARTIFACTS=(
   backend/src/sale-bids.json
   backend/src/desirable-parcels.json
   "sales database/order-totals.json"
+  backend/src/not-sales.json
   frontend/public/data
 )
 
@@ -192,6 +193,11 @@ node catchup.js      || fail "catchup"
 # (2026-12-16). Not fatal: the next run re-reads from where this one stopped.
 node chain_sales.js  || echo "[refit] WARNING: chain sales not read — sales since the last run come from OpenSea alone"
 node chain_sales.js --check || echo "[refit] WARNING: the sales bot and the site disagree about a sale (MISMATCH lines above)"
+# A defaulted borrower buying back foreclosed collateral is not a sale (2026-12-24):
+# listed in backend/src/not-sales.json, which the floor index, the export, the fit
+# and the site's sales and volume leave out. Needs ArtGod on this machine. Not
+# fatal: a night it cannot check, the next run still looks back 30 days.
+node find_loan_buybacks.js || echo "[refit] WARNING: loan buybacks not checked — a buyback since the last run would count as a sale until the next run"
 node enrich_tokens.js || fail "enrich_tokens"
 node enrich_usd.js   || fail "enrich_usd"
 
