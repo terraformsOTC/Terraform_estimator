@@ -45,6 +45,22 @@ test('order: ENS name, then OpenSea username, then nothing', async () => {
   assert.deepEqual(calls.openSea.map((c) => c.a), [addr(2), addr(3)], 'OpenSea is not asked about a wallet with an ENS name');
 });
 
+test('a shorter OpenSea age limit asks again sooner, showing the old name meanwhile', async () => {
+  let name = 'OldName';
+  const { w, clock, calls } = setup({ openSea: () => name });
+  w.names([addr(7)]);
+  await settle();
+  name = 'NewName';
+  clock.t += 2 * 60 * 60 * 1000;                       // two hours: fresh by the week's rule
+  assert.equal(w.names([addr(7)])[addr(7)].openSea, 'OldName');
+  await settle();
+  assert.equal(calls.openSea.length, 1, 'not asked again within the week');
+  assert.equal(w.names([addr(7)], { openSeaTtlMs: 60 * 60 * 1000 })[addr(7)].openSea, 'OldName', 'the old name while it is asked');
+  await settle();
+  assert.equal(calls.openSea.length, 2);
+  assert.equal(w.names([addr(7)])[addr(7)].openSea, 'NewName');
+});
+
 test('addresses match whatever their case', async () => {
   const mixed = '0xAbCdEf0000000000000000000000000000000001';
   const { w } = setup({ openSea: { [mixed.toLowerCase()]: 'mixed' } });

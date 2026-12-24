@@ -942,6 +942,7 @@ app.get('/listings-slim', async (req, res) => {
 // ENS is resolved only for the page that is actually returned.
 const COLLECTORS_TTL_MS = 30 * 60 * 1000;
 const COLLECTORS_LIMIT = 100;
+const COLLECTORS_NAME_TTL_MS = 60 * 60 * 1000;
 
 async function fetchContractOwners() {
   const apiKey = process.env.ALCHEMY_API_KEY;
@@ -2566,7 +2567,10 @@ app.get('/collectors', async (req, res) => {
     // A wallet with no primary ENS name shows its OpenSea username, as on /sales
     // (2026-12-24). Names held are added at once; the rest are looked up behind the
     // response and appear on a later load. The cached list itself is left as it is.
-    const names = walletNames.names(data.collectors.filter(c => !c.ens).map(c => c.address));
+    // About 100 wallets, so their names are re-read hourly rather than weekly: a
+    // collector who renames on OpenSea shows the new name within the hour.
+    const names = walletNames.names(data.collectors.filter(c => !c.ens).map(c => c.address),
+      { openSeaTtlMs: COLLECTORS_NAME_TTL_MS });
     res.json({
       ...data,
       collectors: data.collectors.map(c => (c.ens ? c : { ...c, openSea: names[c.address.toLowerCase()]?.openSea ?? null })),

@@ -177,8 +177,10 @@ function createWalletNames({
    * { lowercased address: { ens, openSea } } from memory, at once: paging through
    * thousands of sales never waits on lookups. Names not held, or old, are looked up
    * behind the response and appear on the next load; an old name is shown meanwhile.
+   * openSeaTtlMs: how old an OpenSea name may be before it is asked for again, for a
+   * short list whose owners rename (/collectors, 2026-12-24); the default is a week.
    */
-  function names(addresses) {
+  function names(addresses, { openSeaTtlMs } = {}) {
     const addrs = unique(addresses);
     const ask = [];
     for (const a of addrs) {
@@ -187,10 +189,10 @@ function createWalletNames({
       ensPending.add(a);
       ask.push(a);
     }
-    wantOpenSea(addrs, viewed);
+    wantOpenSea(addrs, viewed, openSeaTtlMs);
     if (ask.length) {
       lookUpEns(ask, ENS_CONCURRENCY)
-        .then(() => wantOpenSea(ask, viewed))
+        .then(() => wantOpenSea(ask, viewed, openSeaTtlMs))
         .catch((err) => log.warn(`[names] ENS lookups failed: ${err.message}`))
         .finally(() => { for (const a of ask) ensPending.delete(a); });
     }
