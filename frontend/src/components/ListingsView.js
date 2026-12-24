@@ -61,7 +61,6 @@ export default function ListingsView({ data, loading, error, viewMode = 'list', 
           <div className="mb-4 text-xs opacity-65">
             {summary.count.toLocaleString('en-US')} listings
             {summary.floor != null && <> · floor {summary.floor.toFixed(2)} ETH</>}
-            {summary.median != null && <> · median ask {summary.median.toFixed(2)} ETH</>}
             {' · '}{summary.belowEstimate.toLocaleString('en-US')} listed below our estimate
           </div>
         )}

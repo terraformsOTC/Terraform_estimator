@@ -174,7 +174,6 @@ function Listings({ listings, pending }) {
             rows={[
               ['listed parcels', `${num(listings.count)}${listings.shareOfSupply != null ? ` (${(listings.shareOfSupply * 100).toFixed(1)}% of minted supply)` : ''}`],
               ['lowest ask', listings.lowest != null ? `${listings.lowest.toFixed(2)} ETH` : '—'],
-              ['median ask', listings.median != null ? `${listings.median.toFixed(2)} ETH` : '—'],
               ['all listings together', `${eth(listings.totalAsk)} ETH`],
               ['listed below our estimate', num(listings.belowEstimate)],
             ]}
