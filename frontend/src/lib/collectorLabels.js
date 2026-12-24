@@ -12,3 +12,19 @@ const COLLECTOR_LABELS = {
 export function collectorLabel(address) {
   return COLLECTOR_LABELS[String(address || '').toLowerCase()] || null;
 }
+
+// Names the site gives a wallet itself, ahead of ENS and OpenSea: for a wallet whose
+// owner is known but whose own names don't say so (2026-12-24: this vault's OpenSea
+// username is a longer spelling of the same handle).
+const COLLECTOR_NAMES = {
+  '0x1ab786ea6828ff401477d6d351408cde2ff0b938': 'heee',
+};
+
+/** What to call a collector: our name for them, else ENS, else OpenSea, else null. */
+export function collectorName({ address, ens, openSea }) {
+  const ours = COLLECTOR_NAMES[String(address || '').toLowerCase()];
+  if (ours) return { name: ours, title: `${ours} · ${address}` };
+  if (ens) return { name: ens, title: `${ens} · ${address}` };
+  if (openSea) return { name: openSea, title: `${openSea} on OpenSea · ${address}` };
+  return null;
+}

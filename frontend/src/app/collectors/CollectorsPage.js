@@ -20,7 +20,7 @@
 import { useState, useEffect } from 'react';
 import Header from '@/components/Header';
 import { API_URL, connectAndRedirect, Footer, shortAddr } from '@/components/shared';
-import { collectorLabel } from '@/lib/collectorLabels';
+import { collectorLabel, collectorName } from '@/lib/collectorLabels';
 
 export default function CollectorsPage({ initialData = null }) {
   const [data, setData] = useState(initialData);
@@ -133,8 +133,8 @@ function CollectorTable({ data }) {
                 <td className="py-3 pr-2 sm:pr-4 opacity-40">{rankOf(c)}</td>
                 <td className="py-3 pr-2 sm:pr-4">
                   <div className="flex items-center whitespace-nowrap">
-                    <a href={`/?address=${c.address}`} className="no-underline hover:underline block min-w-0 max-w-[8rem] sm:max-w-none truncate" title={c.ens ? `${c.ens} · ${c.address}` : c.address}>
-                      {c.ens || shortAddr(c.address)}
+                    <a href={`/?address=${c.address}`} className="no-underline hover:underline block min-w-0 max-w-[8rem] sm:max-w-none truncate" title={collectorName(c)?.title || c.address}>
+                      {collectorName(c)?.name || shortAddr(c.address)}
                     </a>
                     <OwnerTag address={c.address} />
                   </div>

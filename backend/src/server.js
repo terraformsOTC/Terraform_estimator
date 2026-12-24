@@ -2562,7 +2562,15 @@ app.get('/health', async (_req, res) => {
 app.get('/collectors', async (req, res) => {
   try {
     res.set('Cache-Control', 'public, max-age=300');
-    res.json(await collectorsResource.get());
+    const data = await collectorsResource.get();
+    // A wallet with no primary ENS name shows its OpenSea username, as on /sales
+    // (2026-12-24). Names held are added at once; the rest are looked up behind the
+    // response and appear on a later load. The cached list itself is left as it is.
+    const names = walletNames.names(data.collectors.filter(c => !c.ens).map(c => c.address));
+    res.json({
+      ...data,
+      collectors: data.collectors.map(c => (c.ens ? c : { ...c, openSea: names[c.address.toLowerCase()]?.openSea ?? null })),
+    });
   } catch (err) {
     if (err instanceof ResourceUnavailableError) {
       return res.status(503).json({ error: 'Collector data temporarily unavailable. Try again shortly.' });
