@@ -20,6 +20,7 @@
 import { useState, useEffect } from 'react';
 import Header from '@/components/Header';
 import { API_URL, connectAndRedirect, Footer, shortAddr } from '@/components/shared';
+import { collectorLabel } from '@/lib/collectorLabels';
 
 export default function CollectorsPage({ initialData = null }) {
   const [data, setData] = useState(initialData);
@@ -131,9 +132,12 @@ function CollectorTable({ data }) {
               <tr key={c.address} className="border-b" style={{ borderColor: 'rgba(232,232,232,0.08)' }}>
                 <td className="py-3 pr-2 sm:pr-4 opacity-40">{rankOf(c)}</td>
                 <td className="py-3 pr-2 sm:pr-4">
-                  <a href={`/?address=${c.address}`} className="no-underline hover:underline whitespace-nowrap block max-w-[8rem] sm:max-w-none truncate" title={c.ens ? `${c.ens} · ${c.address}` : c.address}>
-                    {c.ens || shortAddr(c.address)}
-                  </a>
+                  <div className="flex items-center whitespace-nowrap">
+                    <a href={`/?address=${c.address}`} className="no-underline hover:underline block min-w-0 max-w-[8rem] sm:max-w-none truncate" title={c.ens ? `${c.ens} · ${c.address}` : c.address}>
+                      {c.ens || shortAddr(c.address)}
+                    </a>
+                    <OwnerTag address={c.address} />
+                  </div>
                 </td>
                 <td className="py-3 pr-2 sm:pr-4 text-right">{c.parcels}</td>
                 <td className="py-3 pr-2 sm:pr-4 text-right tabular-nums whitespace-nowrap">
@@ -160,5 +164,18 @@ function CollectorTable({ data }) {
         once per wallet.
       </p>
     </div>
+  );
+}
+
+// A known collective's wallet: its mark and name after the address, muted. On a
+// phone only the mark, so the address keeps its room.
+function OwnerTag({ address }) {
+  const label = collectorLabel(address);
+  if (!label) return null;
+  return (
+    <span className="inline-flex items-center gap-1.5 ml-2 sm:ml-3 shrink-0" title={label.name}>
+      <img src={label.logo} alt="" width={18} height={18} style={{ height: 18, width: 'auto', maxWidth: 28, objectFit: 'contain', borderRadius: 3 }} />
+      <span className="hidden sm:inline opacity-60">{label.name}</span>
+    </span>
   );
 }
