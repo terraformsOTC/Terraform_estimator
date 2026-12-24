@@ -62,6 +62,25 @@ export default function CollectorsPage({ initialData = null }) {
   );
 }
 
+// How many of the collection's levels, biomes and zones a wallet holds, "18 / 20",
+// starred when it has every one (as terraforms.art/collectors shows them, 2026-12-24).
+const COVERAGE = [
+  { key: 'level', label: 'levels' },
+  { key: 'biome', label: 'biomes' },
+  { key: 'zone', label: 'zones' },
+];
+
+function Coverage({ have, of }) {
+  if (have == null || !of) return <span className="opacity-30">—</span>;
+  const all = have >= of;
+  return (
+    <span title={all ? `every one of the ${of}` : `${have} of the ${of}`}>
+      {have}<span className="opacity-40"> / {of}</span>
+      {all && <span aria-label="all of them" style={{ color: '#d9b44a' }}> ★</span>}
+    </span>
+  );
+}
+
 const SORTS = {
   parcels: { label: '[parcels]', rank: c => c.rankByParcels },
   value:   { label: '[value]',   rank: c => c.rankByValue },
@@ -124,6 +143,9 @@ function CollectorTable({ data }) {
               <th className="pb-3 pr-2 sm:pr-4 font-normal text-right">parcels</th>
               <th className="pb-3 pr-2 sm:pr-4 font-normal text-right">value<span className="hidden sm:inline"> (ETH)</span></th>
               <th className="pb-3 pr-2 sm:pr-4 font-normal text-right">sets</th>
+              {COVERAGE.map(({ key, label }) => (
+                <th key={key} className="pb-3 pr-2 sm:pr-4 font-normal hidden md:table-cell whitespace-nowrap">{label}</th>
+              ))}
               <th className="pb-3 font-normal hidden sm:table-cell">completed</th>
             </tr>
           </thead>
@@ -148,6 +170,11 @@ function CollectorTable({ data }) {
                     ? <span>{c.setsCompleted}</span>
                     : <span className="opacity-30">—</span>}
                 </td>
+                {COVERAGE.map(({ key }) => (
+                  <td key={key} className="py-3 pr-2 sm:pr-4 hidden md:table-cell whitespace-nowrap tabular-nums">
+                    <Coverage have={c.coverage?.[key]} of={data.coverageTotals?.[key]} />
+                  </td>
+                ))}
                 <td className="py-3 text-xs opacity-60 hidden sm:table-cell">
                   {c.sets.length ? c.sets.join(', ') : <span className="opacity-50">—</span>}
                 </td>

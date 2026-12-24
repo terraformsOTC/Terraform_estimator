@@ -955,6 +955,18 @@ async function fetchContractOwners() {
   return json.owners || [];
 }
 
+// How many levels, biomes and zones a holding covers, against how many the collection
+// has (20, 92 and 75), as terraforms.art/collectors shows them (2026-12-24).
+const COVERAGE_KEYS = ['level', 'biome', 'zone'];
+function coverageOf(traits) {
+  return Object.fromEntries(COVERAGE_KEYS.map(k => [k, new Set(traits.map(t => t[k]).filter(v => v != null)).size]));
+}
+let collectionCoverage = null;
+function coverageTotals() {
+  if (!collectionCoverage && MINTED_TRAITS_SNAPSHOT) collectionCoverage = coverageOf([...MINTED_TRAITS_SNAPSHOT.values()]);
+  return collectionCoverage;
+}
+
 async function computeCollectors() {
   const [owners, { price: floor }] = await Promise.all([fetchContractOwners(), getFloorPrice()]);
   const values = mintedValues(floor);
@@ -998,6 +1010,7 @@ async function computeCollectors() {
       value: Math.round(r.value * 100) / 100,
       valueAsk: Math.round(r.valueAsk * 100) / 100,
       traitsResolved: traits.length,
+      coverage: coverageOf(traits),
       setsCompleted: completed.length,
       sets: completed.map(s => s.name),
     };
@@ -1008,6 +1021,7 @@ async function computeCollectors() {
     totalOwners: owners.length,
     totalParcels: all.reduce((sum, r) => sum + r.parcels, 0),
     totalValue: Math.round(all.reduce((sum, r) => sum + r.value, 0) * 10) / 10,
+    coverageTotals: coverageTotals(),
     floor,
     fetchedAt: Date.now(),
   };
