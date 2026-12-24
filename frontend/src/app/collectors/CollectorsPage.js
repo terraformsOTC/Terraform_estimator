@@ -62,8 +62,9 @@ export default function CollectorsPage({ initialData = null }) {
   );
 }
 
-// How many of the collection's levels, biomes and zones a wallet holds, "18 / 20",
-// starred when it has every one (as terraforms.art/collectors shows them, 2026-12-24).
+// How many of the collection's levels, biomes and zones a wallet holds, "18 / 20"
+// (as terraforms.art/collectors shows them), underlined when it has every one
+// (2026-12-24).
 const COVERAGE = [
   { key: 'level', label: 'levels' },
   { key: 'biome', label: 'biomes' },
@@ -74,9 +75,11 @@ function Coverage({ have, of }) {
   if (have == null || !of) return <span className="opacity-30">—</span>;
   const all = have >= of;
   return (
-    <span title={all ? `every one of the ${of}` : `${have} of the ${of}`}>
+    <span
+      title={all ? `every one of the ${of}` : `${have} of the ${of}`}
+      style={all ? { textDecoration: 'underline', textUnderlineOffset: '4px' } : undefined}
+    >
       {have}<span className="opacity-40"> / {of}</span>
-      {all && <span aria-label="all of them" style={{ color: '#d9b44a' }}> ★</span>}
     </span>
   );
 }
@@ -141,7 +144,7 @@ function CollectorTable({ data }) {
               <th className="pb-3 pr-2 sm:pr-4 font-normal">#</th>
               <th className="pb-3 pr-2 sm:pr-4 font-normal">collector</th>
               <th className="pb-3 pr-2 sm:pr-4 font-normal text-right">parcels</th>
-              <th className="pb-3 pr-2 sm:pr-4 font-normal text-right">value<span className="hidden sm:inline"> (ETH)</span></th>
+              <th className="pb-3 pr-2 sm:pr-4 font-normal text-right whitespace-nowrap">value<span className="hidden sm:inline"> (ETH)</span></th>
               <th className="pb-3 pr-2 sm:pr-4 font-normal text-right">sets</th>
               {COVERAGE.map(({ key, label }) => (
                 <th key={key} className="pb-3 pr-2 sm:pr-4 font-normal hidden md:table-cell whitespace-nowrap">{label}</th>
