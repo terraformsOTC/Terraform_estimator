@@ -137,9 +137,10 @@ const PRESETS = [
 const PRESET_BY_ID = new Map(PRESETS.map(p => [p.id, p]));
 class RubricError extends Error {}
 
-// Retired presets (2026-10-21: "Every chroma" and "Every mode"). Saved
-// setups and old links still name them, so they are skipped, not refused.
-const RETIRED_PRESETS = new Set(['chroma', 'mode']);
+// Retired presets (2026-10-21: "Every chroma" and "Every mode"; 2026-12-24: the
+// Polychrome set, dropped from the site as not in demand). Saved setups and old
+// links still name them, so they are skipped, not refused.
+const RETIRED_PRESETS = new Set(['chroma', 'mode', 'set:polychrome-set']);
 // Goals that moved (2026-10-21): Penthouse, Basement and Biome 0 left the trait
 // picker for the level and biome menus, which pick the same parcels.
 const MOVED_GOALS = { 'trait:penthouse': 'level:20', 'trait:basement': 'level:1', 'trait:biome0': 'biome:0' };

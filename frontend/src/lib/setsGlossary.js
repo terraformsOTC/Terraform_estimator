@@ -24,7 +24,6 @@ export const SETS_GLOSSARY = [
   { name: '[DUOTONE]',      size: 15, color: '#60a5fa', description: 'One parcel from every duotone zone. These zones are all easily identified by their square bracket naming convention (e.g. [BLOOD], [MOON], [SOON]) and are distinct for their two-colour animations.' },
   { name: 'Blocky biomes',  size: 17, color: '#60a5fa', description: 'One parcel from the first 16 biomes, including biome 0. These parcels are all made up of various "blocky" unicode characters that create very distinctive and recognisable animations.' },
   { name: 'Full level',     size: 20, color: '#ffe401', description: 'One parcel at each of the 20 levels of the Hypercastle (L1–L20). Parcels on the top and the bottom of the Hypercastle are the most difficult to acquire.' },
-  { name: 'Polychrome set', size: 60, color: '#c084fc', description: 'One parcel from every multicoloured zone. These are easily identified by their standard case names without brackets.' },
   { name: 'Full zone',      size: 75, color: '#ffe401', description: 'One parcel from every zone in the collection.' },
   { name: 'Full biome',     size: 92, color: '#ffe401', description: 'One parcel from every biome. The hardest set of all to acquire.' },
 ];

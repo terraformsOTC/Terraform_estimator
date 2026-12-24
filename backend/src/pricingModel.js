@@ -250,22 +250,6 @@ const SETS = {
     attainability: "Medium",
     bottleneck: "[SOON] zone",
   },
-  "Polychrome set": {
-    description: "All polychrome zones (not duotone)",
-    requiredZones: [
-      "Shahra","Antenna","Gemina","Aetherking","Dread",
-      "Tetsu","Killscreen","Aria","First Earth","Uwo","Mould","Avidana","Rocket",
-      "Mori","Radiant","Dhampir","Venmon","Promiselands","Xleph","Jadeite",
-      "Greysunn","Royal","Angel","Treasure",
-      "Intro Forest","Mt Zuka","Dynacrypts","Valeria","Cradle","Bubble","Kippsun",
-      "Everglades","Muxtai X1","pfpfpfpbbx80","Toad",
-      "Calyx","Zerinia","Palace","Ender","Alto","Warp","Blushing","Blossom",
-      "Pepo","Akileaf","Wastelands","Shiro","Mirage","Grove","Hyphae","Mecha",
-      "Riso","Exduo","Arc","Kairo","Nightrose","Hypermage","Holo","Linosim","Ouallada",
-    ],
-    attainability: "Very difficult",
-    bottleneck: "Shahra zone",
-  },
   "Full level": {
     description: "Levels 1–20 of the Hypercastle",
     requiredLevels: Array.from({ length: 20 }, (_, i) => i + 1),

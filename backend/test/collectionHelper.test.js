@@ -101,16 +101,16 @@ test('the shopping list respects the budget, max price and premium over model', 
 });
 
 test('the wishlist marks every listing that fills an unmet goal, at any price, with the goals it fills', () => {
-  const groups = buildRubric({ presets: ['set:full-zone', 'set:polychrome-set', 'biome:3'] });
-  const universe = [parcel({ zone: 'Shahra', biome: 3, chroma: 'Pulse' }), parcel({ zone: 'Alto', biome: 4 })];
+  const groups = buildRubric({ presets: ['set:full-zone', 'set:duotone', 'biome:3'] });
+  const universe = [parcel({ zone: '[SUN]', biome: 3, chroma: 'Pulse' }), parcel({ zone: 'Alto', biome: 4 })];
   const res = evaluate({
     groups,
     owned: [parcel({ zone: 'Alto' })],
     universe,
     listings: [
-      listing(50, { tokenId: 9001, zone: 'Shahra', biome: 3, chroma: 'Pulse' }, { model: 1 }), // far over model: still marked
+      listing(50, { tokenId: 9001, zone: '[SUN]', biome: 3, chroma: 'Pulse' }, { model: 1 }), // far over model: still marked
       listing(1, { tokenId: 9002, zone: 'Alto', biome: 4 }),                                    // Alto is already held
-      listing(2, { tokenId: 9003, zone: 'Shahra' }, { seller: '0xMINE' }),                    // their own listing
+      listing(2, { tokenId: 9003, zone: '[SUN]' }, { seller: '0xMINE' }),                     // their own listing
     ],
     ownWallets: new Set(['0xmine']),
     options: { maxPrice: 1 },
@@ -119,8 +119,8 @@ test('the wishlist marks every listing that fills an unmet goal, at any price, w
   const [w] = res.wishlist;
   assert.equal(w.tokenId, 9001);
   assert.equal(w.price, 50);
-  const shahra = w.fills.find(f => f.id === 'zone:Shahra');
-  assert.deepEqual(shahra.groups, ['Full zone', 'Polychrome set']);
+  const sun = w.fills.find(f => f.id === 'zone:[SUN]');
+  assert.deepEqual(sun.groups, ['Full zone', '[DUOTONE]']);
   const b3 = w.fills.find(f => f.id === 'biome:3');
   assert.deepEqual(b3.groups, ['Biomes']);
   assert.equal(res.shoppingList.picks.length, 0); // the list keeps its price limits
@@ -183,10 +183,15 @@ test('chromas are picked like zones: one group, one parcel in each', () => {
 });
 
 test('a target shared by two groups is filled once', () => {
-  const groups = buildRubric({ presets: ['set:full-zone', 'set:polychrome-set'] });
-  const res = evaluate({ groups, owned: [], universe: [parcel({ zone: 'Shahra' })], listings: [listing(1, { zone: 'Shahra' })], ownWallets: new Set() });
+  const groups = buildRubric({ presets: ['set:full-zone', 'set:duotone'] });
+  const res = evaluate({ groups, owned: [], universe: [parcel({ zone: '[SUN]' })], listings: [listing(1, { zone: '[SUN]' })], ownWallets: new Set() });
   assert.equal(res.shoppingList.picks.length, 1);
-  assert.deepEqual(res.shoppingList.picks[0].fills, ['zone:Shahra']);
+  assert.deepEqual(res.shoppingList.picks[0].fills, ['zone:[SUN]']);
+});
+
+test('a saved setup naming the retired Polychrome set still loads, without it', () => {
+  const groups = buildRubric({ presets: ['set:full-zone', 'set:polychrome-set'] });
+  assert.deepEqual(groups.map(g => g.label), ['Full zone']);
 });
 
 test('blades and origin glyph sets follow the renderer', () => {

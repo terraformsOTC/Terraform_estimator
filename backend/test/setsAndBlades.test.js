@@ -19,7 +19,7 @@ test('set members: the parcels that count toward each set', () => {
   assert.deepStrictEqual(s['Chess biomes'].tokenIds, [10, 11]);
   assert.deepStrictEqual(s['Blocky biomes'].tokenIds, [12]);
   assert.deepStrictEqual(s['[DUOTONE]'].tokenIds, [11]);
-  assert.deepStrictEqual(s['Polychrome set'].tokenIds, [10, 12, 13, 14]);
+  assert.strictEqual(s['Polychrome set'], undefined, 'dropped from the site on 2026-12-24');
   // Grails: a special type, biome 0 or an origin each count.
   assert.deepStrictEqual(s['Grails'].tokenIds, [12, 13, 14]);
   assert.strictEqual(s['Chess biomes'].coversAll, false);
