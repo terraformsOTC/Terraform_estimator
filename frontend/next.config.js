@@ -13,7 +13,8 @@ const csp = [
   "font-src 'self' data:",
   // /bundles decrypts its audio clip in the browser and plays it from a blob: URL.
   "media-src 'self' blob:",
-  `connect-src 'self' https://api.coinbase.com https://vitals.vercel-insights.com https://va.vercel-scripts.com ${API_ORIGIN}`,
+  // tokens.mathcastles.xyz: thumbnails fetch a parcel's tokenHTML to play and pause it (lib/parcelPauser.js).
+  `connect-src 'self' https://api.coinbase.com https://vitals.vercel-insights.com https://va.vercel-scripts.com https://tokens.mathcastles.xyz ${API_ORIGIN}`,
   "frame-src https://tokens.mathcastles.xyz",
   "frame-ancestors 'none'",
 ].join('; ');

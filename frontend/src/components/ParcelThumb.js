@@ -1,14 +1,12 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
 import { parcelImage } from './shared';
+import usePausableParcel from './usePausableParcel';
 
-// Static SVG thumbnail that swaps to the live on-chain tokenHTML animation on
-// hover (same tokens.mathcastles.xyz host already allowed by the site CSP for
-// ParcelResult and WalletView). A short hover-intent delay keeps quick pointer
-// sweeps from spawning dozens of iframes; pointer-events: none on the iframe
-// keeps clicks on the wrapping link working.
-const HOVER_DELAY_MS = 120;
+// Static SVG thumbnail that plays the parcel's on-chain tokenHTML while hovered and,
+// on leaving, holds still on the frame it reached; the next hover carries on from
+// there (terraforms.art's cards, 2026-12-24; usePausableParcel). pointer-events:
+// none on the iframe keeps clicks on the wrapping link working.
 
 export default function ParcelThumb({
   tokenId,
@@ -20,29 +18,18 @@ export default function ParcelThumb({
   imgStyle = null,
   onImgError = null,
 }) {
-  const [animate, setAnimate] = useState(false);
-  const [loaded, setLoaded] = useState(false);
-  const timer = useRef(null);
+  const { boxRef, frameRef, html, shown, onEnter: enter, onLeave: leave, onFrameLoad } = usePausableParcel(tokenId);
 
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
-
-  const enter = () => {
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => { setAnimate(true); }, HOVER_DELAY_MS);
-  };
-  const leave = () => {
-    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
-    setAnimate(false);
-    setLoaded(false);
-  };
-
-  const iframe = animate ? (
+  const iframe = html ? (
     <iframe
-      src={`https://tokens.mathcastles.xyz/terraforms/token-html/${tokenId}`}
+      ref={frameRef}
+      srcDoc={html}
       title={`Parcel ${tokenId} animation`}
       scrolling="no"
       sandbox="allow-scripts"
-      onLoad={() => setLoaded(true)}
+      aria-hidden="true"
+      tabIndex={-1}
+      onLoad={onFrameLoad}
       style={{
         position: 'absolute',
         inset: 0,
@@ -51,7 +38,7 @@ export default function ParcelThumb({
         border: 'none',
         display: 'block',
         pointerEvents: 'none',
-        opacity: loaded ? 1 : 0,
+        opacity: shown ? 1 : 0,
         transition: 'opacity 150ms',
       }}
     />
@@ -60,6 +47,7 @@ export default function ParcelThumb({
   if (fill) {
     return (
       <span
+        ref={boxRef}
         className={`block relative w-full h-full ${className}`}
         onMouseEnter={enter}
         onMouseLeave={leave}
@@ -80,6 +68,7 @@ export default function ParcelThumb({
 
   return (
     <span
+      ref={boxRef}
       className={`block relative overflow-hidden ${className}`}
       style={{ width, height }}
       onMouseEnter={enter}
