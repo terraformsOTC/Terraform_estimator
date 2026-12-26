@@ -1,11 +1,11 @@
 {
   "meta": {
-    "built": "2026-12-25T03:21:08Z",
+    "built": "2026-12-26T03:20:33Z",
     "target": "ln(price_native / floor_at_sale)",
     "floor": "endogenous p12 trailing index (build_floor_index.js)",
     "half_life_days": 180,
     "estimator": "weighted Ridge (alpha 3, fixed)",
-    "n_eligible": 29868,
+    "n_eligible": 29869,
     "features": 183,
     "train_cutoff_unix": null,
     "reference_parcel": {
@@ -75,16 +75,16 @@
     "side_model": "dummy"
   },
   "ask_premium": {
-    "value": 1.17598,
+    "value": 1.175929,
     "note": "ask = bid x this. One fit, is-ask indicator; guarantees ask >= bid for every parcel."
   },
   "special_multiples": {
     "Godmode": {
-      "multiple": 51.021,
+      "multiple": 51.023,
       "n": 3,
       "n_ask": 2,
       "last_sale": "2026-06-12",
-      "sales_say": 34.301,
+      "sales_say": 34.303,
       "source": "fixed: 60.0x ask"
     },
     "Lith0": {
@@ -98,13 +98,13 @@
       "n": 7,
       "n_ask": 5,
       "last_sale": "2024-12-09",
-      "sales_say": 81.762,
+      "sales_say": 81.765,
       "source": "fixed: 72.7x bid"
     }
   },
   "special_sales": {
     "Godmode": {
-      "multiple": 34.301,
+      "multiple": 34.303,
       "n": 3,
       "n_ask": 2,
       "last_sale": "2026-06-12"
@@ -116,7 +116,7 @@
       "last_sale": "2026-05-25"
     },
     "Plague": {
-      "multiple": 81.762,
+      "multiple": 81.765,
       "n": 7,
       "n_ask": 5,
       "last_sale": "2024-12-09"
@@ -128,7 +128,7 @@
       "last_sale": "2026-12-08"
     },
     "Y-Seed": {
-      "multiple": 12.642,
+      "multiple": 12.643,
       "n": 30,
       "n_ask": 14,
       "last_sale": "2026-05-26"
@@ -137,34 +137,34 @@
   "money_sword_off": {
     "label": "money_sword_off",
     "bid_share": 0.8,
-    "holdout_median_pct_err": 0.07579846533832457,
+    "holdout_median_pct_err": 0.07604071685613234,
     "alpha": 3,
-    "weighted_r2": 0.7568387494711937,
-    "n": 29868,
+    "weighted_r2": 0.7568759992096445,
+    "n": 29869,
     "prior_audit": [
       {
         "kind": "zone",
         "name": "Aetherking",
         "n": 15,
         "w": 0.111,
-        "fitted": 11.5862,
-        "prior": 16.7543,
+        "fitted": 11.5836,
+        "prior": 16.7547,
         "prior_source": "sales",
-        "v1_prior": 7.2875,
-        "blended": 16.0816,
-        "sales_implied": 16.7543
+        "v1_prior": 7.2877,
+        "blended": 16.0815,
+        "sales_implied": 16.7547
       },
       {
         "kind": "zone",
         "name": "Akileaf",
         "n": 184,
         "w": 0.605,
-        "fitted": 1.0708,
-        "prior": 1.1432,
+        "fitted": 1.0707,
+        "prior": 1.1433,
         "prior_source": "v1",
-        "v1_prior": 1.1432,
+        "v1_prior": 1.1433,
         "blended": 1.0988,
-        "sales_implied": 1.0564
+        "sales_implied": 1.0563
       },
       {
         "kind": "zone",
@@ -184,10 +184,10 @@
         "n": 111,
         "w": 0.481,
         "fitted": 1.1677,
-        "prior": 1.2844,
+        "prior": 1.2845,
         "prior_source": "v1",
-        "v1_prior": 1.2844,
-        "blended": 1.2269,
+        "v1_prior": 1.2845,
+        "blended": 1.227,
         "sales_implied": 1.1456
       },
       {
@@ -195,12 +195,12 @@
         "name": "Antenna",
         "n": 15,
         "w": 0.111,
-        "fitted": 4.1811,
-        "prior": 9.0638,
+        "fitted": 4.1791,
+        "prior": 9.064,
         "prior_source": "v1",
-        "v1_prior": 9.0638,
-        "blended": 8.3172,
-        "sales_implied": 7.3018
+        "v1_prior": 9.064,
+        "blended": 8.3169,
+        "sales_implied": 7.3
       },
       {
         "kind": "zone",
@@ -208,9 +208,9 @@
         "n": 1162,
         "w": 0.906,
         "fitted": 0.9717,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9658,
         "sales_implied": 0.955
       },
@@ -224,30 +224,30 @@
         "prior_source": "v1",
         "v1_prior": 1.708,
         "blended": 1.6892,
-        "sales_implied": 1.7129
+        "sales_implied": 1.713
       },
       {
         "kind": "zone",
         "name": "Avidana",
         "n": 57,
         "w": 0.322,
-        "fitted": 3.31,
-        "prior": 3.3992,
+        "fitted": 3.3097,
+        "prior": 3.3996,
         "prior_source": "sales",
-        "v1_prior": 1.7763,
-        "blended": 3.3702,
-        "sales_implied": 3.3992
+        "v1_prior": 1.7764,
+        "blended": 3.3704,
+        "sales_implied": 3.3996
       },
       {
         "kind": "zone",
         "name": "Blossom",
         "n": 139,
         "w": 0.537,
-        "fitted": 1.2575,
-        "prior": 1.0612,
+        "fitted": 1.2573,
+        "prior": 1.0613,
         "prior_source": "v1",
-        "v1_prior": 1.0612,
-        "blended": 1.1624,
+        "v1_prior": 1.0613,
+        "blended": 1.1623,
         "sales_implied": 1.2401
       },
       {
@@ -256,10 +256,10 @@
         "n": 145,
         "w": 0.547,
         "fitted": 0.9994,
-        "prior": 1.1432,
+        "prior": 1.1433,
         "prior_source": "v1",
-        "v1_prior": 1.1432,
-        "blended": 1.0621,
+        "v1_prior": 1.1433,
+        "blended": 1.0622,
         "sales_implied": 0.977
       },
       {
@@ -267,12 +267,12 @@
         "name": "Bubble",
         "n": 148,
         "w": 0.552,
-        "fitted": 1.2758,
-        "prior": 1.2844,
+        "fitted": 1.2757,
+        "prior": 1.2845,
         "prior_source": "v1",
-        "v1_prior": 1.2844,
-        "blended": 1.2797,
-        "sales_implied": 1.2849
+        "v1_prior": 1.2845,
+        "blended": 1.2796,
+        "sales_implied": 1.285
       },
       {
         "kind": "zone",
@@ -280,11 +280,11 @@
         "n": 297,
         "w": 0.712,
         "fitted": 1.0103,
-        "prior": 1.0612,
+        "prior": 1.0613,
         "prior_source": "v1",
-        "v1_prior": 1.0612,
+        "v1_prior": 1.0613,
         "blended": 1.0247,
-        "sales_implied": 1.0284
+        "sales_implied": 1.0285
       },
       {
         "kind": "zone",
@@ -292,9 +292,9 @@
         "n": 131,
         "w": 0.522,
         "fitted": 1.1945,
-        "prior": 1.2844,
+        "prior": 1.2845,
         "prior_source": "v1",
-        "v1_prior": 1.2844,
+        "v1_prior": 1.2845,
         "blended": 1.2367,
         "sales_implied": 1.0935
       },
@@ -308,19 +308,19 @@
         "prior_source": "v1",
         "v1_prior": 1.3619,
         "blended": 1.3911,
-        "sales_implied": 1.409
+        "sales_implied": 1.4091
       },
       {
         "kind": "zone",
         "name": "Dread",
         "n": 28,
         "w": 0.189,
-        "fitted": 6.2248,
-        "prior": 8.2514,
+        "fitted": 6.2241,
+        "prior": 8.2512,
         "prior_source": "sales",
-        "v1_prior": 3.416,
-        "blended": 7.823,
-        "sales_implied": 8.2514
+        "v1_prior": 3.4161,
+        "blended": 7.8226,
+        "sales_implied": 8.2512
       },
       {
         "kind": "zone",
@@ -328,11 +328,11 @@
         "n": 411,
         "w": 0.774,
         "fitted": 1.3931,
-        "prior": 1.2844,
+        "prior": 1.2845,
         "prior_source": "v1",
-        "v1_prior": 1.2844,
+        "v1_prior": 1.2845,
         "blended": 1.3678,
-        "sales_implied": 1.2847
+        "sales_implied": 1.2841
       },
       {
         "kind": "zone",
@@ -340,9 +340,9 @@
         "n": 345,
         "w": 0.742,
         "fitted": 1.0458,
-        "prior": 1.1432,
+        "prior": 1.1433,
         "prior_source": "v1",
-        "v1_prior": 1.1432,
+        "v1_prior": 1.1433,
         "blended": 1.0701,
         "sales_implied": 1.0171
       },
@@ -352,9 +352,9 @@
         "n": 205,
         "w": 0.631,
         "fitted": 0.9723,
-        "prior": 1.2844,
+        "prior": 1.2845,
         "prior_source": "v1",
-        "v1_prior": 1.2844,
+        "v1_prior": 1.2845,
         "blended": 1.0776,
         "sales_implied": 0.9479
       },
@@ -364,9 +364,9 @@
         "n": 1539,
         "w": 0.928,
         "fitted": 0.9413,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9391,
         "sales_implied": 0.9459
       },
@@ -375,60 +375,60 @@
         "name": "First Earth",
         "n": 114,
         "w": 0.487,
-        "fitted": 2.2777,
-        "prior": 2.3628,
+        "fitted": 2.2776,
+        "prior": 2.3629,
         "prior_source": "sales",
         "v1_prior": 1.708,
         "blended": 2.3209,
-        "sales_implied": 2.3628
+        "sales_implied": 2.3629
       },
       {
         "kind": "zone",
         "name": "Gemina",
         "n": 26,
         "w": 0.178,
-        "fitted": 5.1905,
-        "prior": 4.8826,
+        "fitted": 5.1899,
+        "prior": 4.8827,
         "prior_source": "v1",
-        "v1_prior": 4.8826,
+        "v1_prior": 4.8827,
         "blended": 4.9361,
-        "sales_implied": 6.2653
+        "sales_implied": 6.2656
       },
       {
         "kind": "zone",
         "name": "Greysunn",
         "n": 135,
         "w": 0.529,
-        "fitted": 1.1983,
-        "prior": 1.6032,
+        "fitted": 1.1982,
+        "prior": 1.6033,
         "prior_source": "v1",
-        "v1_prior": 1.6032,
+        "v1_prior": 1.6033,
         "blended": 1.3742,
-        "sales_implied": 1.18
+        "sales_implied": 1.1793
       },
       {
         "kind": "zone",
         "name": "Grove",
         "n": 997,
         "w": 0.893,
-        "fitted": 1.0073,
-        "prior": 0.9109,
+        "fitted": 1.0072,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
-        "blended": 0.9965,
-        "sales_implied": 1.0021
+        "v1_prior": 0.911,
+        "blended": 0.9964,
+        "sales_implied": 1.002
       },
       {
         "kind": "zone",
         "name": "Hypermage",
-        "n": 2303,
+        "n": 2304,
         "w": 0.95,
-        "fitted": 0.9636,
-        "prior": 0.9109,
+        "fitted": 0.9639,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
-        "blended": 0.9609,
-        "sales_implied": 0.9588
+        "v1_prior": 0.911,
+        "blended": 0.9612,
+        "sales_implied": 0.9593
       },
       {
         "kind": "zone",
@@ -436,9 +436,9 @@
         "n": 1254,
         "w": 0.913,
         "fitted": 0.9602,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9558,
         "sales_implied": 0.9564
       },
@@ -447,12 +447,12 @@
         "name": "Intro Forest",
         "n": 256,
         "w": 0.681,
-        "fitted": 1.133,
-        "prior": 1.2844,
+        "fitted": 1.1327,
+        "prior": 1.2845,
         "prior_source": "v1",
-        "v1_prior": 1.2844,
-        "blended": 1.1793,
-        "sales_implied": 1.1392
+        "v1_prior": 1.2845,
+        "blended": 1.1791,
+        "sales_implied": 1.1385
       },
       {
         "kind": "zone",
@@ -476,17 +476,17 @@
         "prior_source": "v1",
         "v1_prior": 0.9838,
         "blended": 0.995,
-        "sales_implied": 0.972
+        "sales_implied": 0.9721
       },
       {
         "kind": "zone",
         "name": "Killscreen",
         "n": 100,
         "w": 0.455,
-        "fitted": 2.1079,
-        "prior": 1.7763,
+        "fitted": 2.1077,
+        "prior": 1.7764,
         "prior_source": "v1",
-        "v1_prior": 1.7763,
+        "v1_prior": 1.7764,
         "blended": 1.92,
         "sales_implied": 1.9503
       },
@@ -496,11 +496,11 @@
         "n": 163,
         "w": 0.576,
         "fitted": 1.1832,
-        "prior": 1.2844,
+        "prior": 1.2845,
         "prior_source": "v1",
-        "v1_prior": 1.2844,
+        "v1_prior": 1.2845,
         "blended": 1.2251,
-        "sales_implied": 1.1363
+        "sales_implied": 1.1364
       },
       {
         "kind": "zone",
@@ -508,9 +508,9 @@
         "n": 263,
         "w": 0.687,
         "fitted": 1.016,
-        "prior": 1.0612,
+        "prior": 1.0613,
         "prior_source": "v1",
-        "v1_prior": 1.0612,
+        "v1_prior": 1.0613,
         "blended": 1.03,
         "sales_implied": 0.9772
       },
@@ -520,11 +520,11 @@
         "n": 1153,
         "w": 0.906,
         "fitted": 0.973,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.967,
-        "sales_implied": 0.9682
+        "sales_implied": 0.9685
       },
       {
         "kind": "zone",
@@ -532,9 +532,9 @@
         "n": 984,
         "w": 0.891,
         "fitted": 0.9313,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9291,
         "sales_implied": 0.9429
       },
@@ -543,10 +543,10 @@
         "name": "Mori",
         "n": 121,
         "w": 0.502,
-        "fitted": 1.6239,
-        "prior": 1.6032,
+        "fitted": 1.6238,
+        "prior": 1.6033,
         "prior_source": "v1",
-        "v1_prior": 1.6032,
+        "v1_prior": 1.6033,
         "blended": 1.6136,
         "sales_implied": 1.5914
       },
@@ -555,12 +555,12 @@
         "name": "Mould",
         "n": 91,
         "w": 0.431,
-        "fitted": 1.6558,
+        "fitted": 1.6557,
         "prior": 1.708,
         "prior_source": "v1",
         "v1_prior": 1.708,
         "blended": 1.6853,
-        "sales_implied": 1.4411
+        "sales_implied": 1.4412
       },
       {
         "kind": "zone",
@@ -580,11 +580,11 @@
         "n": 221,
         "w": 0.648,
         "fitted": 1.0144,
-        "prior": 1.2844,
+        "prior": 1.2845,
         "prior_source": "v1",
-        "v1_prior": 1.2844,
-        "blended": 1.1022,
-        "sales_implied": 1.0068
+        "v1_prior": 1.2845,
+        "blended": 1.1023,
+        "sales_implied": 1.0069
       },
       {
         "kind": "zone",
@@ -592,9 +592,9 @@
         "n": 1565,
         "w": 0.929,
         "fitted": 0.9619,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9582,
         "sales_implied": 0.9629
       },
@@ -604,9 +604,9 @@
         "n": 224,
         "w": 0.651,
         "fitted": 1.0411,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9937,
         "sales_implied": 1.0423
       },
@@ -616,11 +616,11 @@
         "n": 405,
         "w": 0.771,
         "fitted": 1.0128,
-        "prior": 1.0612,
+        "prior": 1.0613,
         "prior_source": "v1",
-        "v1_prior": 1.0612,
+        "v1_prior": 1.0613,
         "blended": 1.0237,
-        "sales_implied": 0.981
+        "sales_implied": 0.9813
       },
       {
         "kind": "zone",
@@ -628,9 +628,9 @@
         "n": 237,
         "w": 0.664,
         "fitted": 1.0778,
-        "prior": 1.1432,
+        "prior": 1.1433,
         "prior_source": "v1",
-        "v1_prior": 1.1432,
+        "v1_prior": 1.1433,
         "blended": 1.0994,
         "sales_implied": 1.0123
       },
@@ -639,24 +639,24 @@
         "name": "Promiselands",
         "n": 106,
         "w": 0.469,
-        "fitted": 1.5053,
-        "prior": 1.6032,
+        "fitted": 1.5052,
+        "prior": 1.6033,
         "prior_source": "v1",
-        "v1_prior": 1.6032,
+        "v1_prior": 1.6033,
         "blended": 1.5565,
-        "sales_implied": 1.3425
+        "sales_implied": 1.3426
       },
       {
         "kind": "zone",
         "name": "Radiant",
         "n": 72,
         "w": 0.375,
-        "fitted": 1.2634,
-        "prior": 1.6032,
+        "fitted": 1.2633,
+        "prior": 1.6033,
         "prior_source": "v1",
-        "v1_prior": 1.6032,
+        "v1_prior": 1.6033,
         "blended": 1.4662,
-        "sales_implied": 1.2849
+        "sales_implied": 1.2848
       },
       {
         "kind": "zone",
@@ -664,23 +664,23 @@
         "n": 1356,
         "w": 0.919,
         "fitted": 0.9759,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
-        "blended": 0.9704,
-        "sales_implied": 0.9644
+        "v1_prior": 0.911,
+        "blended": 0.9705,
+        "sales_implied": 0.9643
       },
       {
         "kind": "zone",
         "name": "Rocket",
         "n": 61,
         "w": 0.337,
-        "fitted": 1.4497,
+        "fitted": 1.4496,
         "prior": 1.3619,
         "prior_source": "v1",
         "v1_prior": 1.3619,
         "blended": 1.3908,
-        "sales_implied": 1.3177
+        "sales_implied": 1.3178
       },
       {
         "kind": "zone",
@@ -688,9 +688,9 @@
         "n": 119,
         "w": 0.498,
         "fitted": 1.7713,
-        "prior": 1.7763,
+        "prior": 1.7764,
         "prior_source": "v1",
-        "v1_prior": 1.7763,
+        "v1_prior": 1.7764,
         "blended": 1.7738,
         "sales_implied": 1.7856
       },
@@ -699,12 +699,12 @@
         "name": "Shahra",
         "n": 12,
         "w": 0.091,
-        "fitted": 12.0135,
-        "prior": 17.6863,
+        "fitted": 12.0108,
+        "prior": 17.6851,
         "prior_source": "sales",
-        "v1_prior": 11.9333,
-        "blended": 17.0752,
-        "sales_implied": 17.6863
+        "v1_prior": 11.9336,
+        "blended": 17.0739,
+        "sales_implied": 17.6851
       },
       {
         "kind": "zone",
@@ -712,9 +712,9 @@
         "n": 746,
         "w": 0.861,
         "fitted": 0.9841,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9736,
         "sales_implied": 0.9678
       },
@@ -736,11 +736,11 @@
         "n": 165,
         "w": 0.579,
         "fitted": 1.3076,
-        "prior": 1.2844,
+        "prior": 1.2845,
         "prior_source": "v1",
-        "v1_prior": 1.2844,
+        "v1_prior": 1.2845,
         "blended": 1.2978,
-        "sales_implied": 1.2531
+        "sales_implied": 1.2532
       },
       {
         "kind": "zone",
@@ -748,11 +748,11 @@
         "n": 136,
         "w": 0.531,
         "fitted": 1.6736,
-        "prior": 1.6032,
+        "prior": 1.6033,
         "prior_source": "v1",
-        "v1_prior": 1.6032,
-        "blended": 1.6402,
-        "sales_implied": 1.4295
+        "v1_prior": 1.6033,
+        "blended": 1.6403,
+        "sales_implied": 1.4297
       },
       {
         "kind": "zone",
@@ -760,11 +760,11 @@
         "n": 111,
         "w": 0.481,
         "fitted": 1.6239,
-        "prior": 1.6032,
+        "prior": 1.6033,
         "prior_source": "v1",
-        "v1_prior": 1.6032,
-        "blended": 1.6131,
-        "sales_implied": 1.6136
+        "v1_prior": 1.6033,
+        "blended": 1.6132,
+        "sales_implied": 1.6137
       },
       {
         "kind": "zone",
@@ -784,10 +784,10 @@
         "n": 87,
         "w": 0.42,
         "fitted": 1.4059,
-        "prior": 1.6032,
+        "prior": 1.6033,
         "prior_source": "v1",
-        "v1_prior": 1.6032,
-        "blended": 1.5171,
+        "v1_prior": 1.6033,
+        "blended": 1.5172,
         "sales_implied": 1.2922
       },
       {
@@ -796,9 +796,9 @@
         "n": 280,
         "w": 0.7,
         "fitted": 1.0177,
-        "prior": 1.0612,
+        "prior": 1.0613,
         "prior_source": "v1",
-        "v1_prior": 1.0612,
+        "v1_prior": 1.0613,
         "blended": 1.0306,
         "sales_implied": 1.0008
       },
@@ -807,10 +807,10 @@
         "name": "Wastelands",
         "n": 157,
         "w": 0.567,
-        "fitted": 1.2273,
-        "prior": 1.1432,
+        "fitted": 1.2272,
+        "prior": 1.1433,
         "prior_source": "v1",
-        "v1_prior": 1.1432,
+        "v1_prior": 1.1433,
         "blended": 1.1901,
         "sales_implied": 1.0948
       },
@@ -823,7 +823,7 @@
         "prior": 1.708,
         "prior_source": "v1",
         "v1_prior": 1.708,
-        "blended": 1.5201,
+        "blended": 1.5202,
         "sales_implied": 1.4289
       },
       {
@@ -832,11 +832,11 @@
         "n": 355,
         "w": 0.747,
         "fitted": 1.0592,
-        "prior": 1.0612,
+        "prior": 1.0613,
         "prior_source": "v1",
-        "v1_prior": 1.0612,
+        "v1_prior": 1.0613,
         "blended": 1.0597,
-        "sales_implied": 1.0586
+        "sales_implied": 1.0587
       },
       {
         "kind": "zone",
@@ -844,11 +844,11 @@
         "n": 381,
         "w": 0.76,
         "fitted": 1.1299,
-        "prior": 1.1432,
+        "prior": 1.1433,
         "prior_source": "v1",
-        "v1_prior": 1.1432,
+        "v1_prior": 1.1433,
         "blended": 1.1331,
-        "sales_implied": 1.0715
+        "sales_implied": 1.0716
       },
       {
         "kind": "zone",
@@ -856,9 +856,9 @@
         "n": 400,
         "w": 0.769,
         "fitted": 1.0294,
-        "prior": 1.1432,
+        "prior": 1.1433,
         "prior_source": "v1",
-        "v1_prior": 1.1432,
+        "v1_prior": 1.1433,
         "blended": 1.0546,
         "sales_implied": 0.975
       },
@@ -868,11 +868,11 @@
         "n": 364,
         "w": 0.752,
         "fitted": 0.9638,
-        "prior": 1.0612,
+        "prior": 1.0613,
         "prior_source": "v1",
-        "v1_prior": 1.0612,
+        "v1_prior": 1.0613,
         "blended": 0.9871,
-        "sales_implied": 0.9745
+        "sales_implied": 0.9767
       },
       {
         "kind": "zone",
@@ -880,9 +880,9 @@
         "n": 376,
         "w": 0.758,
         "fitted": 1.0707,
-        "prior": 1.0612,
+        "prior": 1.0613,
         "prior_source": "v1",
-        "v1_prior": 1.0612,
+        "v1_prior": 1.0613,
         "blended": 1.0684,
         "sales_implied": 1.0622
       },
@@ -892,9 +892,9 @@
         "n": 168,
         "w": 0.583,
         "fitted": 1.1511,
-        "prior": 1.6032,
+        "prior": 1.6033,
         "prior_source": "v1",
-        "v1_prior": 1.6032,
+        "v1_prior": 1.6033,
         "blended": 1.3215,
         "sales_implied": 1.0119
       },
@@ -928,9 +928,9 @@
         "n": 487,
         "w": 0.802,
         "fitted": 0.973,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9604,
         "sales_implied": 0.9409
       },
@@ -940,9 +940,9 @@
         "n": 273,
         "w": 0.695,
         "fitted": 1.0427,
-        "prior": 1.0612,
+        "prior": 1.0613,
         "prior_source": "v1",
-        "v1_prior": 1.0612,
+        "v1_prior": 1.0613,
         "blended": 1.0483,
         "sales_implied": 1.0718
       },
@@ -951,10 +951,10 @@
         "name": "[NOV]",
         "n": 54,
         "w": 0.31,
-        "fitted": 1.5297,
-        "prior": 1.7763,
+        "fitted": 1.5296,
+        "prior": 1.7764,
         "prior_source": "v1",
-        "v1_prior": 1.7763,
+        "v1_prior": 1.7764,
         "blended": 1.6958,
         "sales_implied": 1.6962
       },
@@ -964,9 +964,9 @@
         "n": 645,
         "w": 0.843,
         "fitted": 1.0057,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9902,
         "sales_implied": 0.9872
       },
@@ -975,24 +975,24 @@
         "name": "[SOON]",
         "n": 16,
         "w": 0.118,
-        "fitted": 3.269,
-        "prior": 4.009,
+        "fitted": 3.2686,
+        "prior": 4.0091,
         "prior_source": "sales",
-        "v1_prior": 3.416,
+        "v1_prior": 3.4161,
         "blended": 3.9139,
-        "sales_implied": 4.009
+        "sales_implied": 4.0091
       },
       {
         "kind": "zone",
         "name": "[SUN]",
         "n": 28,
         "w": 0.189,
-        "fitted": 2.6528,
-        "prior": 3.416,
+        "fitted": 2.6525,
+        "prior": 3.4161,
         "prior_source": "v1",
-        "v1_prior": 3.416,
+        "v1_prior": 3.4161,
         "blended": 3.2564,
-        "sales_implied": 2.4941
+        "sales_implied": 2.4943
       },
       {
         "kind": "zone",
@@ -1000,11 +1000,11 @@
         "n": 393,
         "w": 0.766,
         "fitted": 0.9898,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9708,
-        "sales_implied": 0.9724
+        "sales_implied": 0.9725
       },
       {
         "kind": "zone",
@@ -1016,7 +1016,7 @@
         "prior_source": "v1",
         "v1_prior": 0.9838,
         "blended": 0.9571,
-        "sales_implied": 0.946
+        "sales_implied": 0.9459
       },
       {
         "kind": "zone",
@@ -1024,11 +1024,11 @@
         "n": 178,
         "w": 0.597,
         "fitted": 1.0424,
-        "prior": 1.2844,
+        "prior": 1.2845,
         "prior_source": "v1",
-        "v1_prior": 1.2844,
+        "v1_prior": 1.2845,
         "blended": 1.1338,
-        "sales_implied": 1.0361
+        "sales_implied": 1.036
       },
       {
         "kind": "biome",
@@ -1036,23 +1036,23 @@
         "n": 169,
         "w": 0.585,
         "fitted": 2.1617,
-        "prior": 3.3709,
+        "prior": 3.371,
         "prior_source": "v1",
-        "v1_prior": 3.3709,
-        "blended": 2.5996,
-        "sales_implied": 2.375
+        "v1_prior": 3.371,
+        "blended": 2.5997,
+        "sales_implied": 2.3751
       },
       {
         "kind": "biome",
         "name": "1",
         "n": 220,
         "w": 0.647,
-        "fitted": 1.2172,
-        "prior": 1.2434,
+        "fitted": 1.2171,
+        "prior": 1.2435,
         "prior_source": "v1",
-        "v1_prior": 1.2434,
-        "blended": 1.2264,
-        "sales_implied": 1.2216
+        "v1_prior": 1.2435,
+        "blended": 1.2263,
+        "sales_implied": 1.2215
       },
       {
         "kind": "biome",
@@ -1060,9 +1060,9 @@
         "n": 191,
         "w": 0.614,
         "fitted": 1.1416,
-        "prior": 1.2434,
+        "prior": 1.2435,
         "prior_source": "v1",
-        "v1_prior": 1.2434,
+        "v1_prior": 1.2435,
         "blended": 1.1799,
         "sales_implied": 1.034
       },
@@ -1076,7 +1076,7 @@
         "prior_source": "v1",
         "v1_prior": 0.9565,
         "blended": 1.0922,
-        "sales_implied": 1.1058
+        "sales_implied": 1.1059
       },
       {
         "kind": "biome",
@@ -1087,8 +1087,8 @@
         "prior": 1.0339,
         "prior_source": "v1",
         "v1_prior": 1.0339,
-        "blended": 1.0744,
-        "sales_implied": 1.0238
+        "blended": 1.0745,
+        "sales_implied": 1.0266
       },
       {
         "kind": "biome",
@@ -1111,8 +1111,8 @@
         "prior": 0.9565,
         "prior_source": "v1",
         "v1_prior": 0.9565,
-        "blended": 1.0926,
-        "sales_implied": 1.1121
+        "blended": 1.0927,
+        "sales_implied": 1.1122
       },
       {
         "kind": "biome",
@@ -1132,9 +1132,9 @@
         "n": 176,
         "w": 0.595,
         "fitted": 1.1033,
-        "prior": 1.2434,
+        "prior": 1.2435,
         "prior_source": "v1",
-        "v1_prior": 1.2434,
+        "v1_prior": 1.2435,
         "blended": 1.1581,
         "sales_implied": 1.0289
       },
@@ -1144,11 +1144,11 @@
         "n": 159,
         "w": 0.57,
         "fitted": 1.5325,
-        "prior": 1.6364,
+        "prior": 1.6365,
         "prior_source": "sales",
         "v1_prior": 1.0339,
         "blended": 1.5764,
-        "sales_implied": 1.6364
+        "sales_implied": 1.6365
       },
       {
         "kind": "biome",
@@ -1160,43 +1160,43 @@
         "prior_source": "v1",
         "v1_prior": 2.0952,
         "blended": 1.9692,
-        "sales_implied": 2.1384
+        "sales_implied": 2.1386
       },
       {
         "kind": "biome",
         "name": "11",
         "n": 50,
         "w": 0.294,
-        "fitted": 1.4897,
+        "fitted": 1.4896,
         "prior": 2.0952,
         "prior_source": "v1",
         "v1_prior": 2.0952,
         "blended": 1.8952,
-        "sales_implied": 1.351
+        "sales_implied": 1.3511
       },
       {
         "kind": "biome",
         "name": "12",
         "n": 91,
         "w": 0.431,
-        "fitted": 1.4524,
+        "fitted": 1.4525,
         "prior": 1.3664,
         "prior_source": "v1",
         "v1_prior": 1.3664,
         "blended": 1.4029,
-        "sales_implied": 1.1398
+        "sales_implied": 1.1399
       },
       {
         "kind": "biome",
         "name": "13",
         "n": 72,
         "w": 0.375,
-        "fitted": 1.2242,
+        "fitted": 1.2243,
         "prior": 1.3664,
         "prior_source": "v1",
         "v1_prior": 1.3664,
-        "blended": 1.3112,
-        "sales_implied": 1.1737
+        "blended": 1.3113,
+        "sales_implied": 1.1738
       },
       {
         "kind": "biome",
@@ -1207,7 +1207,7 @@
         "prior": 1.5486,
         "prior_source": "v1",
         "v1_prior": 1.5486,
-        "blended": 1.4909,
+        "blended": 1.491,
         "sales_implied": 1.6447
       },
       {
@@ -1219,7 +1219,7 @@
         "prior": 1.5486,
         "prior_source": "v1",
         "v1_prior": 1.5486,
-        "blended": 1.3292,
+        "blended": 1.3293,
         "sales_implied": 0.9883
       },
       {
@@ -1232,7 +1232,7 @@
         "prior_source": "v1",
         "v1_prior": 1.5486,
         "blended": 1.4786,
-        "sales_implied": 1.1767
+        "sales_implied": 1.1768
       },
       {
         "kind": "biome",
@@ -1240,11 +1240,11 @@
         "n": 40,
         "w": 0.25,
         "fitted": 2.4653,
-        "prior": 3.0188,
+        "prior": 3.0189,
         "prior_source": "sales",
         "v1_prior": 2.0952,
-        "blended": 2.8697,
-        "sales_implied": 3.0188
+        "blended": 2.8698,
+        "sales_implied": 3.0189
       },
       {
         "kind": "biome",
@@ -1256,7 +1256,7 @@
         "prior_source": "v1",
         "v1_prior": 1.5486,
         "blended": 1.3724,
-        "sales_implied": 1.026
+        "sales_implied": 1.0261
       },
       {
         "kind": "biome",
@@ -1268,14 +1268,14 @@
         "prior_source": "v1",
         "v1_prior": 1.5486,
         "blended": 1.3667,
-        "sales_implied": 0.9412
+        "sales_implied": 0.9413
       },
       {
         "kind": "biome",
         "name": "20",
         "n": 40,
         "w": 0.25,
-        "fitted": 1.3122,
+        "fitted": 1.3123,
         "prior": 1.5486,
         "prior_source": "v1",
         "v1_prior": 1.5486,
@@ -1292,7 +1292,7 @@
         "prior_source": "v1",
         "v1_prior": 1.0339,
         "blended": 1.0951,
-        "sales_implied": 1.0357
+        "sales_implied": 1.0323
       },
       {
         "kind": "biome",
@@ -1304,14 +1304,14 @@
         "prior_source": "v1",
         "v1_prior": 1.0339,
         "blended": 1.0096,
-        "sales_implied": 0.9362
+        "sales_implied": 0.9363
       },
       {
         "kind": "biome",
         "name": "23",
         "n": 244,
         "w": 0.67,
-        "fitted": 1.0848,
+        "fitted": 1.0849,
         "prior": 1.0339,
         "prior_source": "v1",
         "v1_prior": 1.0339,
@@ -1328,7 +1328,7 @@
         "prior_source": "v1",
         "v1_prior": 0.9565,
         "blended": 0.9998,
-        "sales_implied": 0.9626
+        "sales_implied": 0.9631
       },
       {
         "kind": "biome",
@@ -1352,18 +1352,18 @@
         "prior_source": "v1",
         "v1_prior": 1.0339,
         "blended": 0.9963,
-        "sales_implied": 0.9731
+        "sales_implied": 0.9732
       },
       {
         "kind": "biome",
         "name": "27",
         "n": 268,
         "w": 0.691,
-        "fitted": 1.0253,
-        "prior": 0.9109,
+        "fitted": 1.0252,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
-        "blended": 0.9885,
+        "v1_prior": 0.911,
+        "blended": 0.9884,
         "sales_implied": 0.9868
       },
       {
@@ -1371,11 +1371,11 @@
         "name": "28",
         "n": 287,
         "w": 0.705,
-        "fitted": 0.9572,
+        "fitted": 0.9571,
         "prior": 0.9565,
         "prior_source": "v1",
         "v1_prior": 0.9565,
-        "blended": 0.957,
+        "blended": 0.9569,
         "sales_implied": 0.9027
       },
       {
@@ -1388,7 +1388,7 @@
         "prior_source": "v1",
         "v1_prior": 0.9565,
         "blended": 0.9881,
-        "sales_implied": 0.9919
+        "sales_implied": 0.992
       },
       {
         "kind": "biome",
@@ -1408,22 +1408,22 @@
         "n": 527,
         "w": 0.815,
         "fitted": 0.9814,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9679,
-        "sales_implied": 0.945
+        "sales_implied": 0.9451
       },
       {
         "kind": "biome",
         "name": "32",
         "n": 559,
         "w": 0.823,
-        "fitted": 0.976,
-        "prior": 0.9109,
+        "fitted": 0.9761,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
-        "blended": 0.9642,
+        "v1_prior": 0.911,
+        "blended": 0.9643,
         "sales_implied": 0.9508
       },
       {
@@ -1432,23 +1432,23 @@
         "n": 514,
         "w": 0.811,
         "fitted": 0.9481,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.941,
-        "sales_implied": 0.9226
+        "sales_implied": 0.9225
       },
       {
         "kind": "biome",
         "name": "34",
         "n": 310,
         "w": 0.721,
-        "fitted": 1.0337,
+        "fitted": 1.0338,
         "prior": 0.9565,
         "prior_source": "v1",
         "v1_prior": 0.9565,
-        "blended": 1.0115,
-        "sales_implied": 1.0194
+        "blended": 1.0116,
+        "sales_implied": 1.0195
       },
       {
         "kind": "biome",
@@ -1460,7 +1460,7 @@
         "prior_source": "v1",
         "v1_prior": 0.9565,
         "blended": 1.0909,
-        "sales_implied": 1.0811
+        "sales_implied": 1.0808
       },
       {
         "kind": "biome",
@@ -1472,7 +1472,7 @@
         "prior_source": "v1",
         "v1_prior": 0.9565,
         "blended": 0.9956,
-        "sales_implied": 0.9995
+        "sales_implied": 0.9994
       },
       {
         "kind": "biome",
@@ -1491,12 +1491,12 @@
         "name": "38",
         "n": 358,
         "w": 0.749,
-        "fitted": 1.0257,
+        "fitted": 1.0256,
         "prior": 0.9565,
         "prior_source": "v1",
         "v1_prior": 0.9565,
-        "blended": 1.0079,
-        "sales_implied": 0.9941
+        "blended": 1.0078,
+        "sales_implied": 0.9942
       },
       {
         "kind": "biome",
@@ -1504,21 +1504,21 @@
         "n": 112,
         "w": 0.483,
         "fitted": 2.3803,
-        "prior": 3.33,
+        "prior": 3.3301,
         "prior_source": "sales",
         "v1_prior": 1.5486,
         "blended": 2.8318,
-        "sales_implied": 3.33
+        "sales_implied": 3.3301
       },
       {
         "kind": "biome",
         "name": "40",
         "n": 170,
         "w": 0.586,
-        "fitted": 1.0037,
-        "prior": 1.2434,
+        "fitted": 1.0036,
+        "prior": 1.2435,
         "prior_source": "v1",
-        "v1_prior": 1.2434,
+        "v1_prior": 1.2435,
         "blended": 1.0967,
         "sales_implied": 1.0099
       },
@@ -1532,7 +1532,7 @@
         "prior_source": "v1",
         "v1_prior": 1.0339,
         "blended": 1.0163,
-        "sales_implied": 0.9536
+        "sales_implied": 0.9538
       },
       {
         "kind": "biome",
@@ -1540,11 +1540,11 @@
         "n": 237,
         "w": 0.664,
         "fitted": 1.2238,
-        "prior": 1.2434,
+        "prior": 1.2435,
         "prior_source": "v1",
-        "v1_prior": 1.2434,
+        "v1_prior": 1.2435,
         "blended": 1.2304,
-        "sales_implied": 1.2094
+        "sales_implied": 1.2093
       },
       {
         "kind": "biome",
@@ -1552,11 +1552,11 @@
         "n": 883,
         "w": 0.88,
         "fitted": 0.935,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9321,
-        "sales_implied": 0.9406
+        "sales_implied": 0.9407
       },
       {
         "kind": "biome",
@@ -1564,23 +1564,23 @@
         "n": 951,
         "w": 0.888,
         "fitted": 0.9659,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9596,
         "sales_implied": 0.9498
       },
       {
         "kind": "biome",
         "name": "45",
-        "n": 687,
+        "n": 688,
         "w": 0.851,
-        "fitted": 0.995,
-        "prior": 0.9109,
+        "fitted": 0.9957,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
-        "blended": 0.982,
-        "sales_implied": 0.9713
+        "v1_prior": 0.911,
+        "blended": 0.9826,
+        "sales_implied": 0.9769
       },
       {
         "kind": "biome",
@@ -1588,11 +1588,11 @@
         "n": 988,
         "w": 0.892,
         "fitted": 0.961,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
-        "blended": 0.9554,
-        "sales_implied": 0.9316
+        "v1_prior": 0.911,
+        "blended": 0.9555,
+        "sales_implied": 0.9315
       },
       {
         "kind": "biome",
@@ -1600,9 +1600,9 @@
         "n": 1072,
         "w": 0.899,
         "fitted": 0.9451,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9416,
         "sales_implied": 0.9432
       },
@@ -1612,11 +1612,11 @@
         "n": 851,
         "w": 0.876,
         "fitted": 0.9862,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9766,
-        "sales_implied": 0.9584
+        "sales_implied": 0.9582
       },
       {
         "kind": "biome",
@@ -1624,9 +1624,9 @@
         "n": 815,
         "w": 0.872,
         "fitted": 1.0063,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9935,
         "sales_implied": 0.969
       },
@@ -1636,9 +1636,9 @@
         "n": 833,
         "w": 0.874,
         "fitted": 0.9664,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9592,
         "sales_implied": 0.9574
       },
@@ -1648,11 +1648,11 @@
         "n": 812,
         "w": 0.871,
         "fitted": 0.9677,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9602,
-        "sales_implied": 0.9699
+        "sales_implied": 0.97
       },
       {
         "kind": "biome",
@@ -1660,11 +1660,11 @@
         "n": 582,
         "w": 0.829,
         "fitted": 0.9856,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9724,
-        "sales_implied": 0.9551
+        "sales_implied": 0.955
       },
       {
         "kind": "biome",
@@ -1672,9 +1672,9 @@
         "n": 643,
         "w": 0.843,
         "fitted": 0.998,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9838,
         "sales_implied": 0.9669
       },
@@ -1684,11 +1684,11 @@
         "n": 883,
         "w": 0.88,
         "fitted": 0.9429,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.939,
-        "sales_implied": 0.948
+        "sales_implied": 0.9477
       },
       {
         "kind": "biome",
@@ -1696,22 +1696,22 @@
         "n": 805,
         "w": 0.87,
         "fitted": 0.9561,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9501,
-        "sales_implied": 0.9278
+        "sales_implied": 0.9279
       },
       {
         "kind": "biome",
         "name": "57",
         "n": 760,
         "w": 0.864,
-        "fitted": 0.9456,
-        "prior": 0.9109,
+        "fitted": 0.9457,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
-        "blended": 0.9408,
+        "v1_prior": 0.911,
+        "blended": 0.9409,
         "sales_implied": 0.9447
       },
       {
@@ -1732,22 +1732,22 @@
         "n": 526,
         "w": 0.814,
         "fitted": 0.945,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9386,
-        "sales_implied": 0.9432
+        "sales_implied": 0.9427
       },
       {
         "kind": "biome",
         "name": "60",
         "n": 349,
         "w": 0.744,
-        "fitted": 0.9769,
-        "prior": 0.9109,
+        "fitted": 0.9768,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
-        "blended": 0.9596,
+        "v1_prior": 0.911,
+        "blended": 0.9595,
         "sales_implied": 0.9549
       },
       {
@@ -1755,12 +1755,12 @@
         "name": "61",
         "n": 408,
         "w": 0.773,
-        "fitted": 0.9768,
-        "prior": 0.9109,
+        "fitted": 0.9767,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9614,
-        "sales_implied": 0.9307
+        "sales_implied": 0.9308
       },
       {
         "kind": "biome",
@@ -1768,9 +1768,9 @@
         "n": 601,
         "w": 0.834,
         "fitted": 0.9397,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9349,
         "sales_implied": 0.9368
       },
@@ -1780,11 +1780,11 @@
         "n": 403,
         "w": 0.771,
         "fitted": 0.9509,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9416,
-        "sales_implied": 0.9516
+        "sales_implied": 0.9517
       },
       {
         "kind": "biome",
@@ -1792,11 +1792,11 @@
         "n": 496,
         "w": 0.805,
         "fitted": 0.9632,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9528,
-        "sales_implied": 0.9311
+        "sales_implied": 0.9309
       },
       {
         "kind": "biome",
@@ -1808,18 +1808,18 @@
         "prior_source": "v1",
         "v1_prior": 0.9565,
         "blended": 0.9436,
-        "sales_implied": 0.9396
+        "sales_implied": 0.9394
       },
       {
         "kind": "biome",
         "name": "66",
         "n": 301,
         "w": 0.715,
-        "fitted": 0.9777,
+        "fitted": 0.9778,
         "prior": 0.9565,
         "prior_source": "v1",
         "v1_prior": 0.9565,
-        "blended": 0.9716,
+        "blended": 0.9717,
         "sales_implied": 0.9392
       },
       {
@@ -1832,18 +1832,18 @@
         "prior_source": "v1",
         "v1_prior": 0.9565,
         "blended": 0.9525,
-        "sales_implied": 0.9378
+        "sales_implied": 0.9382
       },
       {
         "kind": "biome",
         "name": "68",
         "n": 222,
         "w": 0.649,
-        "fitted": 1.0033,
+        "fitted": 1.0034,
         "prior": 0.9565,
         "prior_source": "v1",
         "v1_prior": 0.9565,
-        "blended": 0.9866,
+        "blended": 0.9867,
         "sales_implied": 0.9853
       },
       {
@@ -1864,9 +1864,9 @@
         "n": 478,
         "w": 0.799,
         "fitted": 0.9268,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9236,
         "sales_implied": 0.9369
       },
@@ -1876,23 +1876,23 @@
         "n": 402,
         "w": 0.77,
         "fitted": 0.9578,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9468,
-        "sales_implied": 0.895
+        "sales_implied": 0.8949
       },
       {
         "kind": "biome",
         "name": "72",
         "n": 474,
         "w": 0.798,
-        "fitted": 1.0019,
-        "prior": 0.9109,
+        "fitted": 1.0018,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
-        "blended": 0.9828,
-        "sales_implied": 0.978
+        "v1_prior": 0.911,
+        "blended": 0.9827,
+        "sales_implied": 0.9779
       },
       {
         "kind": "biome",
@@ -1903,20 +1903,20 @@
         "prior": 3.3705,
         "prior_source": "v1",
         "v1_prior": 3.3705,
-        "blended": 3.1524,
-        "sales_implied": 4.2963
+        "blended": 3.1525,
+        "sales_implied": 4.2972
       },
       {
         "kind": "biome",
         "name": "74",
         "n": 6,
         "w": 0.048,
-        "fitted": 5.3877,
+        "fitted": 5.3862,
         "prior": 11.9,
         "prior_source": "fixed",
-        "v1_prior": 6.7182,
+        "v1_prior": 6.7183,
         "blended": 11.9,
-        "sales_implied": 7.3225
+        "sales_implied": 7.323
       },
       {
         "kind": "biome",
@@ -1928,7 +1928,7 @@
         "prior_source": "v1",
         "v1_prior": 1.5486,
         "blended": 1.669,
-        "sales_implied": 1.6837
+        "sales_implied": 1.6835
       },
       {
         "kind": "biome",
@@ -1936,10 +1936,10 @@
         "n": 14,
         "w": 0.104,
         "fitted": 1.0666,
-        "prior": 4.7259,
+        "prior": 4.7261,
         "prior_source": "v1",
-        "v1_prior": 4.7259,
-        "blended": 4.0452,
+        "v1_prior": 4.7261,
+        "blended": 4.0453,
         "sales_implied": 0.8771
       },
       {
@@ -1950,32 +1950,32 @@
         "fitted": 1.0738,
         "prior": 6.38,
         "prior_source": "fixed",
-        "v1_prior": 5.5795,
+        "v1_prior": 5.5796,
         "blended": 6.38,
-        "sales_implied": 3.1215
+        "sales_implied": 3.1216
       },
       {
         "kind": "biome",
         "name": "78",
         "n": 9,
         "w": 0.07,
-        "fitted": 1.132,
+        "fitted": 1.1319,
         "prior": 5.6,
         "prior_source": "fixed",
-        "v1_prior": 5.0102,
+        "v1_prior": 5.0103,
         "blended": 5.6,
-        "sales_implied": 3.8048
+        "sales_implied": 3.8046
       },
       {
         "kind": "biome",
         "name": "79",
         "n": 9,
         "w": 0.07,
-        "fitted": 1.087,
-        "prior": 4.7259,
+        "fitted": 1.0869,
+        "prior": 4.7261,
         "prior_source": "v1",
-        "v1_prior": 4.7259,
-        "blended": 4.2654,
+        "v1_prior": 4.7261,
+        "blended": 4.2655,
         "sales_implied": 1.7737
       },
       {
@@ -1983,12 +1983,12 @@
         "name": "80",
         "n": 205,
         "w": 0.631,
-        "fitted": 0.9768,
+        "fitted": 0.9769,
         "prior": 1.5486,
         "prior_source": "v1",
         "v1_prior": 1.5486,
-        "blended": 1.158,
-        "sales_implied": 0.9724
+        "blended": 1.1581,
+        "sales_implied": 0.9725
       },
       {
         "kind": "biome",
@@ -1998,20 +1998,20 @@
         "fitted": 1.8981,
         "prior": 5.44,
         "prior_source": "fixed",
-        "v1_prior": 5.0102,
+        "v1_prior": 5.0103,
         "blended": 5.44,
-        "sales_implied": 2.0809
+        "sales_implied": 2.081
       },
       {
         "kind": "biome",
         "name": "82",
         "n": 53,
         "w": 0.306,
-        "fitted": 1.1801,
+        "fitted": 1.1802,
         "prior": 1.3664,
         "prior_source": "v1",
         "v1_prior": 1.3664,
-        "blended": 1.3064,
+        "blended": 1.3065,
         "sales_implied": 1.2249
       },
       {
@@ -2032,9 +2032,9 @@
         "n": 136,
         "w": 0.531,
         "fitted": 0.9509,
-        "prior": 1.1432,
+        "prior": 1.1433,
         "prior_source": "v1",
-        "v1_prior": 1.1432,
+        "v1_prior": 1.1433,
         "blended": 1.0367,
         "sales_implied": 0.9701
       },
@@ -2044,11 +2044,11 @@
         "n": 84,
         "w": 0.412,
         "fitted": 1.2315,
-        "prior": 1.2434,
+        "prior": 1.2435,
         "prior_source": "v1",
-        "v1_prior": 1.2434,
+        "v1_prior": 1.2435,
         "blended": 1.2385,
-        "sales_implied": 1.2596
+        "sales_implied": 1.2598
       },
       {
         "kind": "biome",
@@ -2060,7 +2060,7 @@
         "prior_source": "v1",
         "v1_prior": 1.0339,
         "blended": 1.0457,
-        "sales_implied": 0.9973
+        "sales_implied": 0.9974
       },
       {
         "kind": "biome",
@@ -2079,11 +2079,11 @@
         "name": "88",
         "n": 66,
         "w": 0.355,
-        "fitted": 1.0944,
+        "fitted": 1.0945,
         "prior": 1.5486,
         "prior_source": "v1",
         "v1_prior": 1.5486,
-        "blended": 1.3691,
+        "blended": 1.3692,
         "sales_implied": 1.0802
       },
       {
@@ -2092,11 +2092,11 @@
         "n": 157,
         "w": 0.567,
         "fitted": 0.9908,
-        "prior": 1.1432,
+        "prior": 1.1433,
         "prior_source": "v1",
-        "v1_prior": 1.1432,
+        "v1_prior": 1.1433,
         "blended": 1.0542,
-        "sales_implied": 0.958
+        "sales_implied": 0.9581
       },
       {
         "kind": "biome",
@@ -2104,11 +2104,11 @@
         "n": 141,
         "w": 0.54,
         "fitted": 0.8814,
-        "prior": 1.1432,
+        "prior": 1.1433,
         "prior_source": "v1",
-        "v1_prior": 1.1432,
+        "v1_prior": 1.1433,
         "blended": 0.9934,
-        "sales_implied": 0.8991
+        "sales_implied": 0.8992
       },
       {
         "kind": "biome",
@@ -2116,10 +2116,10 @@
         "n": 87,
         "w": 0.42,
         "fitted": 1.111,
-        "prior": 1.2434,
+        "prior": 1.2435,
         "prior_source": "v1",
-        "v1_prior": 1.2434,
-        "blended": 1.1859,
+        "v1_prior": 1.2435,
+        "blended": 1.186,
         "sales_implied": 1.0686
       },
       {
@@ -2127,12 +2127,12 @@
         "name": "1",
         "n": 8,
         "w": 0.062,
-        "fitted": 1.1207,
-        "prior": 11.3867,
+        "fitted": 1.1206,
+        "prior": 11.387,
         "prior_source": "v1",
-        "v1_prior": 11.3867,
-        "blended": 9.8507,
-        "sales_implied": 9.3141
+        "v1_prior": 11.387,
+        "blended": 9.8509,
+        "sales_implied": 9.3148
       },
       {
         "kind": "level",
@@ -2144,18 +2144,18 @@
         "prior_source": "v1",
         "v1_prior": 1.8219,
         "blended": 1.6194,
-        "sales_implied": 1.0082
+        "sales_implied": 1.0081
       },
       {
         "kind": "level",
         "name": "3",
         "n": 87,
         "w": 0.42,
-        "fitted": 1.155,
-        "prior": 1.5941,
+        "fitted": 1.1551,
+        "prior": 1.5942,
         "prior_source": "v1",
-        "v1_prior": 1.5941,
-        "blended": 1.3922,
+        "v1_prior": 1.5942,
+        "blended": 1.3923,
         "sales_implied": 1.1144
       },
       {
@@ -2164,11 +2164,11 @@
         "n": 96,
         "w": 0.444,
         "fitted": 1.073,
-        "prior": 1.5941,
+        "prior": 1.5942,
         "prior_source": "v1",
-        "v1_prior": 1.5941,
-        "blended": 1.3369,
-        "sales_implied": 0.9998
+        "v1_prior": 1.5942,
+        "blended": 1.337,
+        "sales_implied": 0.9993
       },
       {
         "kind": "level",
@@ -2180,19 +2180,19 @@
         "prior_source": "v1",
         "v1_prior": 1.8219,
         "blended": 1.6941,
-        "sales_implied": 1.4131
+        "sales_implied": 1.413
       },
       {
         "kind": "level",
         "name": "20",
         "n": 15,
         "w": 0,
-        "fitted": 21.3701,
-        "prior": 30.6636,
+        "fitted": 21.3666,
+        "prior": 30.6644,
         "prior_source": "sales",
-        "v1_prior": 11.3867,
-        "blended": 30.6636,
-        "sales_implied": 30.6636
+        "v1_prior": 11.387,
+        "blended": 30.6644,
+        "sales_implied": 30.6644
       },
       {
         "kind": "badge",
@@ -2200,31 +2200,31 @@
         "n": 99,
         "w": 0.452,
         "fitted": 2.5529,
-        "prior": 2.1225,
+        "prior": 2.1228,
         "prior_source": "sales",
         "v1_prior": 1.5598,
-        "blended": 2.3073,
-        "sales_implied": 2.1225
+        "blended": 2.3074,
+        "sales_implied": 2.1228
       }
     ],
     "multipliers": {
-      "baseline_multiple": 1.0977712412498124,
+      "baseline_multiple": 1.097744172960927,
       "zone": {
-        "Aetherking": 16.0816,
+        "Aetherking": 16.0815,
         "Akileaf": 1.0988,
         "Alto": 1.0361,
-        "Angel": 1.2269,
-        "Antenna": 8.3172,
+        "Angel": 1.227,
+        "Antenna": 8.3169,
         "Arc": 0.9658,
         "Aria": 1.6892,
-        "Avidana": 3.3702,
-        "Blossom": 1.1624,
-        "Blushing": 1.0621,
-        "Bubble": 1.2797,
+        "Avidana": 3.3704,
+        "Blossom": 1.1623,
+        "Blushing": 1.0622,
+        "Bubble": 1.2796,
         "Calyx": 1.0247,
         "Cradle": 1.2367,
         "Dhampir": 1.3911,
-        "Dread": 7.823,
+        "Dread": 7.8226,
         "Dynacrypts": 1.3678,
         "Ender": 1.0701,
         "Everglades": 1.0776,
@@ -2232,10 +2232,10 @@
         "First Earth": 2.3209,
         "Gemina": 4.9361,
         "Greysunn": 1.3742,
-        "Grove": 0.9965,
-        "Hypermage": 0.9609,
+        "Grove": 0.9964,
+        "Hypermage": 0.9612,
         "Hyphae": 0.9558,
-        "Intro Forest": 1.1793,
+        "Intro Forest": 1.1791,
         "Jadeite": 1.1296,
         "Kairo": 0.995,
         "Killscreen": 1.92,
@@ -2246,27 +2246,27 @@
         "Mori": 1.6136,
         "Mould": 1.6853,
         "Mt Zuka": 1.371,
-        "Muxtai X1": 1.1022,
+        "Muxtai X1": 1.1023,
         "Nightrose": 0.9582,
         "Ouallada": 0.9937,
         "Palace": 1.0237,
         "Pepo": 1.0994,
         "Promiselands": 1.5565,
         "Radiant": 1.4662,
-        "Riso": 0.9704,
+        "Riso": 0.9705,
         "Rocket": 1.3908,
         "Royal": 1.7738,
-        "Shahra": 17.0752,
+        "Shahra": 17.0739,
         "Shiro": 0.9736,
         "Tetsu": 2.2156,
         "Toad": 1.2978,
-        "Treasure": 1.6402,
-        "Uwo": 1.6131,
+        "Treasure": 1.6403,
+        "Uwo": 1.6132,
         "Valeria": 1.3101,
-        "Venmon": 1.5171,
+        "Venmon": 1.5172,
         "Warp": 1.0306,
         "Wastelands": 1.1901,
-        "Xleph": 1.5201,
+        "Xleph": 1.5202,
         "Zerinia": 1.0597,
         "[BLOOD]": 1.1331,
         "[BOSS]": 1.0546,
@@ -2287,24 +2287,24 @@
         "Holo": 1
       },
       "biome": {
-        "0": 2.5996,
-        "1": 1.2264,
+        "0": 2.5997,
+        "1": 1.2263,
         "2": 1.1799,
         "3": 1.0922,
-        "4": 1.0744,
+        "4": 1.0745,
         "5": 1.0373,
-        "6": 1.0926,
+        "6": 1.0927,
         "7": 1.0505,
         "8": 1.1581,
         "9": 1.5764,
         "10": 1.9692,
         "11": 1.8952,
         "12": 1.4029,
-        "13": 1.3112,
-        "14": 1.4909,
-        "15": 1.3292,
+        "13": 1.3113,
+        "14": 1.491,
+        "15": 1.3293,
         "16": 1.4786,
-        "17": 2.8697,
+        "17": 2.8698,
         "18": 1.3724,
         "19": 1.3667,
         "20": 1.4858,
@@ -2314,27 +2314,27 @@
         "24": 0.9998,
         "25": 1.1669,
         "26": 0.9963,
-        "27": 0.9885,
-        "28": 0.957,
+        "27": 0.9884,
+        "28": 0.9569,
         "29": 0.9881,
         "30": 0.9941,
         "31": 0.9679,
-        "32": 0.9642,
+        "32": 0.9643,
         "33": 0.941,
-        "34": 1.0115,
+        "34": 1.0116,
         "35": 1.0909,
         "36": 0.9956,
         "37": 1.0127,
-        "38": 1.0079,
+        "38": 1.0078,
         "39": 2.8318,
         "40": 1.0967,
         "41": 1.0163,
         "42": 1.2304,
         "43": 0.9321,
         "44": 0.9596,
-        "45": 0.982,
+        "45": 0.9826,
         "46": 1,
-        "47": 0.9554,
+        "47": 0.9555,
         "48": 0.9416,
         "49": 0.9766,
         "50": 0.9935,
@@ -2344,49 +2344,49 @@
         "54": 0.9838,
         "55": 0.939,
         "56": 0.9501,
-        "57": 0.9408,
+        "57": 0.9409,
         "58": 1.0268,
         "59": 0.9386,
-        "60": 0.9596,
+        "60": 0.9595,
         "61": 0.9614,
         "62": 0.9349,
         "63": 0.9416,
         "64": 0.9528,
         "65": 0.9436,
-        "66": 0.9716,
+        "66": 0.9717,
         "67": 0.9525,
-        "68": 0.9866,
+        "68": 0.9867,
         "69": 0.951,
         "70": 0.9236,
         "71": 0.9468,
-        "72": 0.9828,
-        "73": 3.1524,
+        "72": 0.9827,
+        "73": 3.1525,
         "74": 11.9,
         "75": 1.669,
-        "76": 4.0452,
+        "76": 4.0453,
         "77": 6.38,
         "78": 5.6,
-        "79": 4.2654,
-        "80": 1.158,
+        "79": 4.2655,
+        "80": 1.1581,
         "81": 5.44,
-        "82": 1.3064,
+        "82": 1.3065,
         "83": 0.9714,
         "84": 1.0367,
         "85": 1.2385,
         "86": 1.0457,
         "87": 1.6086,
-        "88": 1.3691,
+        "88": 1.3692,
         "89": 1.0542,
         "90": 0.9934,
-        "91": 1.1859
+        "91": 1.186
       },
       "level": {
-        "1": 9.8507,
+        "1": 9.8509,
         "2": 1.6194,
-        "3": 1.3922,
-        "18": 1.3369,
+        "3": 1.3923,
+        "18": 1.337,
         "19": 1.6941,
-        "20": 30.6636
+        "20": 30.6644
       },
       "chroma": {
         "Pulse": 0.9907,
@@ -2394,22 +2394,22 @@
       },
       "mode": {
         "DDTF": 0.9825,
-        "ORIG": 2.8209
+        "ORIG": 2.8206
       },
       "badge": {
-        "biome0_flow": 2.3073
+        "biome0_flow": 2.3074
       },
       "extra": {
         "one_of_one": 1.0311,
-        "one_of_one_non_terrain": 0.9613,
-        "s0": 0.9814,
+        "one_of_one_non_terrain": 0.9612,
+        "s0": 0.9815,
         "spine": 1.0642,
         "high_mystery_terrain": 1.0239
       },
-      "ddtf_biome_beta": -0.593477,
+      "ddtf_biome_beta": -0.593606,
       "mode_biome": {
         "DDTF": {
-          "0": 0.5667,
+          "0": 0.5666,
           "1": 0.885,
           "2": 0.9056,
           "3": 0.9535,
@@ -2418,13 +2418,13 @@
           "6": 0.9528,
           "7": 0.9717,
           "8": 0.9135,
-          "9": 0.7712,
+          "9": 0.7711,
           "10": 0.6705,
           "11": 0.6837,
           "12": 0.8173,
           "13": 0.8511,
-          "14": 0.7885,
-          "15": 0.8424,
+          "14": 0.7884,
+          "15": 0.8423,
           "16": 0.7927,
           "17": 0.535,
           "18": 0.8278,
@@ -2432,9 +2432,9 @@
           "20": 0.7909,
           "21": 0.9475,
           "22": 0.9923,
-          "23": 0.9609,
+          "23": 0.9608,
           "24": 0.9978,
-          "25": 0.9176,
+          "25": 0.9175,
           "26": 1,
           "27": 1,
           "28": 1,
@@ -2446,9 +2446,9 @@
           "34": 0.9921,
           "35": 0.9557,
           "36": 1,
-          "37": 0.9914,
+          "37": 0.9913,
           "38": 0.9929,
-          "39": 0.5406,
+          "39": 0.5405,
           "40": 0.9366,
           "41": 0.9853,
           "42": 0.8837,
@@ -2482,25 +2482,25 @@
           "70": 1,
           "71": 1,
           "72": 1,
-          "73": 0.5058,
-          "74": 0.23,
-          "75": 0.7416,
-          "76": 0.436,
+          "73": 0.5057,
+          "74": 0.2299,
+          "75": 0.7415,
+          "76": 0.4359,
           "77": 0.3329,
-          "78": 0.3597,
+          "78": 0.3596,
           "79": 0.4224,
           "80": 0.9009,
-          "81": 0.366,
-          "82": 0.8517,
+          "81": 0.3659,
+          "82": 0.8516,
           "83": 1,
-          "84": 0.9764,
+          "84": 0.9763,
           "85": 0.8798,
           "86": 0.9715,
           "87": 0.7533,
           "88": 0.829,
-          "89": 0.9639,
+          "89": 0.9638,
           "90": 0.9972,
-          "91": 0.902
+          "91": 0.9019
         }
       }
     }
@@ -2508,34 +2508,34 @@
   "money_sword_on": {
     "label": "money_sword_on",
     "bid_share": 0.2,
-    "holdout_median_pct_err": 0.1187017432189692,
+    "holdout_median_pct_err": 0.11865832988568137,
     "alpha": 3,
-    "weighted_r2": 0.7568387494711937,
-    "n": 29868,
+    "weighted_r2": 0.7568759992096445,
+    "n": 29869,
     "prior_audit": [
       {
         "kind": "zone",
         "name": "Aetherking",
         "n": 15,
         "w": 0.111,
-        "fitted": 11.5862,
-        "prior": 16.7543,
+        "fitted": 11.5836,
+        "prior": 16.7547,
         "prior_source": "sales",
-        "v1_prior": 7.2875,
-        "blended": 16.0816,
-        "sales_implied": 16.7543
+        "v1_prior": 7.2877,
+        "blended": 16.0815,
+        "sales_implied": 16.7547
       },
       {
         "kind": "zone",
         "name": "Akileaf",
         "n": 184,
         "w": 0.605,
-        "fitted": 1.0708,
-        "prior": 1.1432,
+        "fitted": 1.0707,
+        "prior": 1.1433,
         "prior_source": "v1",
-        "v1_prior": 1.1432,
+        "v1_prior": 1.1433,
         "blended": 1.0988,
-        "sales_implied": 1.0564
+        "sales_implied": 1.0563
       },
       {
         "kind": "zone",
@@ -2555,10 +2555,10 @@
         "n": 111,
         "w": 0.481,
         "fitted": 1.1677,
-        "prior": 1.2844,
+        "prior": 1.2845,
         "prior_source": "v1",
-        "v1_prior": 1.2844,
-        "blended": 1.2269,
+        "v1_prior": 1.2845,
+        "blended": 1.227,
         "sales_implied": 1.1456
       },
       {
@@ -2566,12 +2566,12 @@
         "name": "Antenna",
         "n": 15,
         "w": 0.111,
-        "fitted": 4.1811,
-        "prior": 9.0638,
+        "fitted": 4.1791,
+        "prior": 9.064,
         "prior_source": "v1",
-        "v1_prior": 9.0638,
-        "blended": 8.3172,
-        "sales_implied": 7.3018
+        "v1_prior": 9.064,
+        "blended": 8.3169,
+        "sales_implied": 7.3
       },
       {
         "kind": "zone",
@@ -2579,9 +2579,9 @@
         "n": 1162,
         "w": 0.906,
         "fitted": 0.9717,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9658,
         "sales_implied": 0.955
       },
@@ -2595,30 +2595,30 @@
         "prior_source": "v1",
         "v1_prior": 1.708,
         "blended": 1.6892,
-        "sales_implied": 1.7129
+        "sales_implied": 1.713
       },
       {
         "kind": "zone",
         "name": "Avidana",
         "n": 57,
         "w": 0.322,
-        "fitted": 3.31,
-        "prior": 3.3992,
+        "fitted": 3.3097,
+        "prior": 3.3996,
         "prior_source": "sales",
-        "v1_prior": 1.7763,
-        "blended": 3.3702,
-        "sales_implied": 3.3992
+        "v1_prior": 1.7764,
+        "blended": 3.3704,
+        "sales_implied": 3.3996
       },
       {
         "kind": "zone",
         "name": "Blossom",
         "n": 139,
         "w": 0.537,
-        "fitted": 1.2575,
-        "prior": 1.0612,
+        "fitted": 1.2573,
+        "prior": 1.0613,
         "prior_source": "v1",
-        "v1_prior": 1.0612,
-        "blended": 1.1624,
+        "v1_prior": 1.0613,
+        "blended": 1.1623,
         "sales_implied": 1.2401
       },
       {
@@ -2627,10 +2627,10 @@
         "n": 145,
         "w": 0.547,
         "fitted": 0.9994,
-        "prior": 1.1432,
+        "prior": 1.1433,
         "prior_source": "v1",
-        "v1_prior": 1.1432,
-        "blended": 1.0621,
+        "v1_prior": 1.1433,
+        "blended": 1.0622,
         "sales_implied": 0.977
       },
       {
@@ -2638,12 +2638,12 @@
         "name": "Bubble",
         "n": 148,
         "w": 0.552,
-        "fitted": 1.2758,
-        "prior": 1.2844,
+        "fitted": 1.2757,
+        "prior": 1.2845,
         "prior_source": "v1",
-        "v1_prior": 1.2844,
-        "blended": 1.2797,
-        "sales_implied": 1.2849
+        "v1_prior": 1.2845,
+        "blended": 1.2796,
+        "sales_implied": 1.285
       },
       {
         "kind": "zone",
@@ -2651,11 +2651,11 @@
         "n": 297,
         "w": 0.712,
         "fitted": 1.0103,
-        "prior": 1.0612,
+        "prior": 1.0613,
         "prior_source": "v1",
-        "v1_prior": 1.0612,
+        "v1_prior": 1.0613,
         "blended": 1.0247,
-        "sales_implied": 1.0284
+        "sales_implied": 1.0285
       },
       {
         "kind": "zone",
@@ -2663,9 +2663,9 @@
         "n": 131,
         "w": 0.522,
         "fitted": 1.1945,
-        "prior": 1.2844,
+        "prior": 1.2845,
         "prior_source": "v1",
-        "v1_prior": 1.2844,
+        "v1_prior": 1.2845,
         "blended": 1.2367,
         "sales_implied": 1.0935
       },
@@ -2679,19 +2679,19 @@
         "prior_source": "v1",
         "v1_prior": 1.3619,
         "blended": 1.3911,
-        "sales_implied": 1.409
+        "sales_implied": 1.4091
       },
       {
         "kind": "zone",
         "name": "Dread",
         "n": 28,
         "w": 0.189,
-        "fitted": 6.2248,
-        "prior": 8.2514,
+        "fitted": 6.2241,
+        "prior": 8.2512,
         "prior_source": "sales",
-        "v1_prior": 3.416,
-        "blended": 7.823,
-        "sales_implied": 8.2514
+        "v1_prior": 3.4161,
+        "blended": 7.8226,
+        "sales_implied": 8.2512
       },
       {
         "kind": "zone",
@@ -2699,11 +2699,11 @@
         "n": 411,
         "w": 0.774,
         "fitted": 1.3931,
-        "prior": 1.2844,
+        "prior": 1.2845,
         "prior_source": "v1",
-        "v1_prior": 1.2844,
+        "v1_prior": 1.2845,
         "blended": 1.3678,
-        "sales_implied": 1.2847
+        "sales_implied": 1.2841
       },
       {
         "kind": "zone",
@@ -2711,9 +2711,9 @@
         "n": 345,
         "w": 0.742,
         "fitted": 1.0458,
-        "prior": 1.1432,
+        "prior": 1.1433,
         "prior_source": "v1",
-        "v1_prior": 1.1432,
+        "v1_prior": 1.1433,
         "blended": 1.0701,
         "sales_implied": 1.0171
       },
@@ -2723,9 +2723,9 @@
         "n": 205,
         "w": 0.631,
         "fitted": 0.9723,
-        "prior": 1.2844,
+        "prior": 1.2845,
         "prior_source": "v1",
-        "v1_prior": 1.2844,
+        "v1_prior": 1.2845,
         "blended": 1.0776,
         "sales_implied": 0.9479
       },
@@ -2735,9 +2735,9 @@
         "n": 1539,
         "w": 0.928,
         "fitted": 0.9413,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9391,
         "sales_implied": 0.9459
       },
@@ -2746,60 +2746,60 @@
         "name": "First Earth",
         "n": 114,
         "w": 0.487,
-        "fitted": 2.2777,
-        "prior": 2.3628,
+        "fitted": 2.2776,
+        "prior": 2.3629,
         "prior_source": "sales",
         "v1_prior": 1.708,
         "blended": 2.3209,
-        "sales_implied": 2.3628
+        "sales_implied": 2.3629
       },
       {
         "kind": "zone",
         "name": "Gemina",
         "n": 26,
         "w": 0.178,
-        "fitted": 5.1905,
-        "prior": 4.8826,
+        "fitted": 5.1899,
+        "prior": 4.8827,
         "prior_source": "v1",
-        "v1_prior": 4.8826,
+        "v1_prior": 4.8827,
         "blended": 4.9361,
-        "sales_implied": 6.2653
+        "sales_implied": 6.2656
       },
       {
         "kind": "zone",
         "name": "Greysunn",
         "n": 135,
         "w": 0.529,
-        "fitted": 1.1983,
-        "prior": 1.6032,
+        "fitted": 1.1982,
+        "prior": 1.6033,
         "prior_source": "v1",
-        "v1_prior": 1.6032,
+        "v1_prior": 1.6033,
         "blended": 1.3742,
-        "sales_implied": 1.18
+        "sales_implied": 1.1793
       },
       {
         "kind": "zone",
         "name": "Grove",
         "n": 997,
         "w": 0.893,
-        "fitted": 1.0073,
-        "prior": 0.9109,
+        "fitted": 1.0072,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
-        "blended": 0.9965,
-        "sales_implied": 1.0021
+        "v1_prior": 0.911,
+        "blended": 0.9964,
+        "sales_implied": 1.002
       },
       {
         "kind": "zone",
         "name": "Hypermage",
-        "n": 2303,
+        "n": 2304,
         "w": 0.95,
-        "fitted": 0.9636,
-        "prior": 0.9109,
+        "fitted": 0.9639,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
-        "blended": 0.9609,
-        "sales_implied": 0.9588
+        "v1_prior": 0.911,
+        "blended": 0.9612,
+        "sales_implied": 0.9593
       },
       {
         "kind": "zone",
@@ -2807,9 +2807,9 @@
         "n": 1254,
         "w": 0.913,
         "fitted": 0.9602,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9558,
         "sales_implied": 0.9564
       },
@@ -2818,12 +2818,12 @@
         "name": "Intro Forest",
         "n": 256,
         "w": 0.681,
-        "fitted": 1.133,
-        "prior": 1.2844,
+        "fitted": 1.1327,
+        "prior": 1.2845,
         "prior_source": "v1",
-        "v1_prior": 1.2844,
-        "blended": 1.1793,
-        "sales_implied": 1.1392
+        "v1_prior": 1.2845,
+        "blended": 1.1791,
+        "sales_implied": 1.1385
       },
       {
         "kind": "zone",
@@ -2847,17 +2847,17 @@
         "prior_source": "v1",
         "v1_prior": 0.9838,
         "blended": 0.995,
-        "sales_implied": 0.972
+        "sales_implied": 0.9721
       },
       {
         "kind": "zone",
         "name": "Killscreen",
         "n": 100,
         "w": 0.455,
-        "fitted": 2.1079,
-        "prior": 1.7763,
+        "fitted": 2.1077,
+        "prior": 1.7764,
         "prior_source": "v1",
-        "v1_prior": 1.7763,
+        "v1_prior": 1.7764,
         "blended": 1.92,
         "sales_implied": 1.9503
       },
@@ -2867,11 +2867,11 @@
         "n": 163,
         "w": 0.576,
         "fitted": 1.1832,
-        "prior": 1.2844,
+        "prior": 1.2845,
         "prior_source": "v1",
-        "v1_prior": 1.2844,
+        "v1_prior": 1.2845,
         "blended": 1.2251,
-        "sales_implied": 1.1363
+        "sales_implied": 1.1364
       },
       {
         "kind": "zone",
@@ -2879,9 +2879,9 @@
         "n": 263,
         "w": 0.687,
         "fitted": 1.016,
-        "prior": 1.0612,
+        "prior": 1.0613,
         "prior_source": "v1",
-        "v1_prior": 1.0612,
+        "v1_prior": 1.0613,
         "blended": 1.03,
         "sales_implied": 0.9772
       },
@@ -2891,11 +2891,11 @@
         "n": 1153,
         "w": 0.906,
         "fitted": 0.973,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.967,
-        "sales_implied": 0.9682
+        "sales_implied": 0.9685
       },
       {
         "kind": "zone",
@@ -2903,9 +2903,9 @@
         "n": 984,
         "w": 0.891,
         "fitted": 0.9313,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9291,
         "sales_implied": 0.9429
       },
@@ -2914,10 +2914,10 @@
         "name": "Mori",
         "n": 121,
         "w": 0.502,
-        "fitted": 1.6239,
-        "prior": 1.6032,
+        "fitted": 1.6238,
+        "prior": 1.6033,
         "prior_source": "v1",
-        "v1_prior": 1.6032,
+        "v1_prior": 1.6033,
         "blended": 1.6136,
         "sales_implied": 1.5914
       },
@@ -2926,12 +2926,12 @@
         "name": "Mould",
         "n": 91,
         "w": 0.431,
-        "fitted": 1.6558,
+        "fitted": 1.6557,
         "prior": 1.708,
         "prior_source": "v1",
         "v1_prior": 1.708,
         "blended": 1.6853,
-        "sales_implied": 1.4411
+        "sales_implied": 1.4412
       },
       {
         "kind": "zone",
@@ -2951,11 +2951,11 @@
         "n": 221,
         "w": 0.648,
         "fitted": 1.0144,
-        "prior": 1.2844,
+        "prior": 1.2845,
         "prior_source": "v1",
-        "v1_prior": 1.2844,
-        "blended": 1.1022,
-        "sales_implied": 1.0068
+        "v1_prior": 1.2845,
+        "blended": 1.1023,
+        "sales_implied": 1.0069
       },
       {
         "kind": "zone",
@@ -2963,9 +2963,9 @@
         "n": 1565,
         "w": 0.929,
         "fitted": 0.9619,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9582,
         "sales_implied": 0.9629
       },
@@ -2975,9 +2975,9 @@
         "n": 224,
         "w": 0.651,
         "fitted": 1.0411,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9937,
         "sales_implied": 1.0423
       },
@@ -2987,11 +2987,11 @@
         "n": 405,
         "w": 0.771,
         "fitted": 1.0128,
-        "prior": 1.0612,
+        "prior": 1.0613,
         "prior_source": "v1",
-        "v1_prior": 1.0612,
+        "v1_prior": 1.0613,
         "blended": 1.0237,
-        "sales_implied": 0.981
+        "sales_implied": 0.9813
       },
       {
         "kind": "zone",
@@ -2999,9 +2999,9 @@
         "n": 237,
         "w": 0.664,
         "fitted": 1.0778,
-        "prior": 1.1432,
+        "prior": 1.1433,
         "prior_source": "v1",
-        "v1_prior": 1.1432,
+        "v1_prior": 1.1433,
         "blended": 1.0994,
         "sales_implied": 1.0123
       },
@@ -3010,24 +3010,24 @@
         "name": "Promiselands",
         "n": 106,
         "w": 0.469,
-        "fitted": 1.5053,
-        "prior": 1.6032,
+        "fitted": 1.5052,
+        "prior": 1.6033,
         "prior_source": "v1",
-        "v1_prior": 1.6032,
+        "v1_prior": 1.6033,
         "blended": 1.5565,
-        "sales_implied": 1.3425
+        "sales_implied": 1.3426
       },
       {
         "kind": "zone",
         "name": "Radiant",
         "n": 72,
         "w": 0.375,
-        "fitted": 1.2634,
-        "prior": 1.6032,
+        "fitted": 1.2633,
+        "prior": 1.6033,
         "prior_source": "v1",
-        "v1_prior": 1.6032,
+        "v1_prior": 1.6033,
         "blended": 1.4662,
-        "sales_implied": 1.2849
+        "sales_implied": 1.2848
       },
       {
         "kind": "zone",
@@ -3035,23 +3035,23 @@
         "n": 1356,
         "w": 0.919,
         "fitted": 0.9759,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
-        "blended": 0.9704,
-        "sales_implied": 0.9644
+        "v1_prior": 0.911,
+        "blended": 0.9705,
+        "sales_implied": 0.9643
       },
       {
         "kind": "zone",
         "name": "Rocket",
         "n": 61,
         "w": 0.337,
-        "fitted": 1.4497,
+        "fitted": 1.4496,
         "prior": 1.3619,
         "prior_source": "v1",
         "v1_prior": 1.3619,
         "blended": 1.3908,
-        "sales_implied": 1.3177
+        "sales_implied": 1.3178
       },
       {
         "kind": "zone",
@@ -3059,9 +3059,9 @@
         "n": 119,
         "w": 0.498,
         "fitted": 1.7713,
-        "prior": 1.7763,
+        "prior": 1.7764,
         "prior_source": "v1",
-        "v1_prior": 1.7763,
+        "v1_prior": 1.7764,
         "blended": 1.7738,
         "sales_implied": 1.7856
       },
@@ -3070,12 +3070,12 @@
         "name": "Shahra",
         "n": 12,
         "w": 0.091,
-        "fitted": 12.0135,
-        "prior": 17.6863,
+        "fitted": 12.0108,
+        "prior": 17.6851,
         "prior_source": "sales",
-        "v1_prior": 11.9333,
-        "blended": 17.0752,
-        "sales_implied": 17.6863
+        "v1_prior": 11.9336,
+        "blended": 17.0739,
+        "sales_implied": 17.6851
       },
       {
         "kind": "zone",
@@ -3083,9 +3083,9 @@
         "n": 746,
         "w": 0.861,
         "fitted": 0.9841,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9736,
         "sales_implied": 0.9678
       },
@@ -3107,11 +3107,11 @@
         "n": 165,
         "w": 0.579,
         "fitted": 1.3076,
-        "prior": 1.2844,
+        "prior": 1.2845,
         "prior_source": "v1",
-        "v1_prior": 1.2844,
+        "v1_prior": 1.2845,
         "blended": 1.2978,
-        "sales_implied": 1.2531
+        "sales_implied": 1.2532
       },
       {
         "kind": "zone",
@@ -3119,11 +3119,11 @@
         "n": 136,
         "w": 0.531,
         "fitted": 1.6736,
-        "prior": 1.6032,
+        "prior": 1.6033,
         "prior_source": "v1",
-        "v1_prior": 1.6032,
-        "blended": 1.6402,
-        "sales_implied": 1.4295
+        "v1_prior": 1.6033,
+        "blended": 1.6403,
+        "sales_implied": 1.4297
       },
       {
         "kind": "zone",
@@ -3131,11 +3131,11 @@
         "n": 111,
         "w": 0.481,
         "fitted": 1.6239,
-        "prior": 1.6032,
+        "prior": 1.6033,
         "prior_source": "v1",
-        "v1_prior": 1.6032,
-        "blended": 1.6131,
-        "sales_implied": 1.6136
+        "v1_prior": 1.6033,
+        "blended": 1.6132,
+        "sales_implied": 1.6137
       },
       {
         "kind": "zone",
@@ -3155,10 +3155,10 @@
         "n": 87,
         "w": 0.42,
         "fitted": 1.4059,
-        "prior": 1.6032,
+        "prior": 1.6033,
         "prior_source": "v1",
-        "v1_prior": 1.6032,
-        "blended": 1.5171,
+        "v1_prior": 1.6033,
+        "blended": 1.5172,
         "sales_implied": 1.2922
       },
       {
@@ -3167,9 +3167,9 @@
         "n": 280,
         "w": 0.7,
         "fitted": 1.0177,
-        "prior": 1.0612,
+        "prior": 1.0613,
         "prior_source": "v1",
-        "v1_prior": 1.0612,
+        "v1_prior": 1.0613,
         "blended": 1.0306,
         "sales_implied": 1.0008
       },
@@ -3178,10 +3178,10 @@
         "name": "Wastelands",
         "n": 157,
         "w": 0.567,
-        "fitted": 1.2273,
-        "prior": 1.1432,
+        "fitted": 1.2272,
+        "prior": 1.1433,
         "prior_source": "v1",
-        "v1_prior": 1.1432,
+        "v1_prior": 1.1433,
         "blended": 1.1901,
         "sales_implied": 1.0948
       },
@@ -3194,7 +3194,7 @@
         "prior": 1.708,
         "prior_source": "v1",
         "v1_prior": 1.708,
-        "blended": 1.5201,
+        "blended": 1.5202,
         "sales_implied": 1.4289
       },
       {
@@ -3203,11 +3203,11 @@
         "n": 355,
         "w": 0.747,
         "fitted": 1.0592,
-        "prior": 1.0612,
+        "prior": 1.0613,
         "prior_source": "v1",
-        "v1_prior": 1.0612,
+        "v1_prior": 1.0613,
         "blended": 1.0597,
-        "sales_implied": 1.0586
+        "sales_implied": 1.0587
       },
       {
         "kind": "zone",
@@ -3215,11 +3215,11 @@
         "n": 381,
         "w": 0.76,
         "fitted": 1.1299,
-        "prior": 1.1432,
+        "prior": 1.1433,
         "prior_source": "v1",
-        "v1_prior": 1.1432,
+        "v1_prior": 1.1433,
         "blended": 1.1331,
-        "sales_implied": 1.0715
+        "sales_implied": 1.0716
       },
       {
         "kind": "zone",
@@ -3227,9 +3227,9 @@
         "n": 400,
         "w": 0.769,
         "fitted": 1.0294,
-        "prior": 1.1432,
+        "prior": 1.1433,
         "prior_source": "v1",
-        "v1_prior": 1.1432,
+        "v1_prior": 1.1433,
         "blended": 1.0546,
         "sales_implied": 0.975
       },
@@ -3239,11 +3239,11 @@
         "n": 364,
         "w": 0.752,
         "fitted": 0.9638,
-        "prior": 1.0612,
+        "prior": 1.0613,
         "prior_source": "v1",
-        "v1_prior": 1.0612,
+        "v1_prior": 1.0613,
         "blended": 0.9871,
-        "sales_implied": 0.9745
+        "sales_implied": 0.9767
       },
       {
         "kind": "zone",
@@ -3251,9 +3251,9 @@
         "n": 376,
         "w": 0.758,
         "fitted": 1.0707,
-        "prior": 1.0612,
+        "prior": 1.0613,
         "prior_source": "v1",
-        "v1_prior": 1.0612,
+        "v1_prior": 1.0613,
         "blended": 1.0684,
         "sales_implied": 1.0622
       },
@@ -3263,9 +3263,9 @@
         "n": 168,
         "w": 0.583,
         "fitted": 1.1511,
-        "prior": 1.6032,
+        "prior": 1.6033,
         "prior_source": "v1",
-        "v1_prior": 1.6032,
+        "v1_prior": 1.6033,
         "blended": 1.3215,
         "sales_implied": 1.0119
       },
@@ -3299,9 +3299,9 @@
         "n": 487,
         "w": 0.802,
         "fitted": 0.973,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9604,
         "sales_implied": 0.9409
       },
@@ -3311,9 +3311,9 @@
         "n": 273,
         "w": 0.695,
         "fitted": 1.0427,
-        "prior": 1.0612,
+        "prior": 1.0613,
         "prior_source": "v1",
-        "v1_prior": 1.0612,
+        "v1_prior": 1.0613,
         "blended": 1.0483,
         "sales_implied": 1.0718
       },
@@ -3322,10 +3322,10 @@
         "name": "[NOV]",
         "n": 54,
         "w": 0.31,
-        "fitted": 1.5297,
-        "prior": 1.7763,
+        "fitted": 1.5296,
+        "prior": 1.7764,
         "prior_source": "v1",
-        "v1_prior": 1.7763,
+        "v1_prior": 1.7764,
         "blended": 1.6958,
         "sales_implied": 1.6962
       },
@@ -3335,9 +3335,9 @@
         "n": 645,
         "w": 0.843,
         "fitted": 1.0057,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9902,
         "sales_implied": 0.9872
       },
@@ -3346,24 +3346,24 @@
         "name": "[SOON]",
         "n": 16,
         "w": 0.118,
-        "fitted": 3.269,
-        "prior": 4.009,
+        "fitted": 3.2686,
+        "prior": 4.0091,
         "prior_source": "sales",
-        "v1_prior": 3.416,
+        "v1_prior": 3.4161,
         "blended": 3.9139,
-        "sales_implied": 4.009
+        "sales_implied": 4.0091
       },
       {
         "kind": "zone",
         "name": "[SUN]",
         "n": 28,
         "w": 0.189,
-        "fitted": 2.6528,
-        "prior": 3.416,
+        "fitted": 2.6525,
+        "prior": 3.4161,
         "prior_source": "v1",
-        "v1_prior": 3.416,
+        "v1_prior": 3.4161,
         "blended": 3.2564,
-        "sales_implied": 2.4941
+        "sales_implied": 2.4943
       },
       {
         "kind": "zone",
@@ -3371,11 +3371,11 @@
         "n": 393,
         "w": 0.766,
         "fitted": 0.9898,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9708,
-        "sales_implied": 0.9724
+        "sales_implied": 0.9725
       },
       {
         "kind": "zone",
@@ -3387,7 +3387,7 @@
         "prior_source": "v1",
         "v1_prior": 0.9838,
         "blended": 0.9571,
-        "sales_implied": 0.946
+        "sales_implied": 0.9459
       },
       {
         "kind": "zone",
@@ -3395,11 +3395,11 @@
         "n": 178,
         "w": 0.597,
         "fitted": 1.0424,
-        "prior": 1.2844,
+        "prior": 1.2845,
         "prior_source": "v1",
-        "v1_prior": 1.2844,
+        "v1_prior": 1.2845,
         "blended": 1.1338,
-        "sales_implied": 1.0361
+        "sales_implied": 1.036
       },
       {
         "kind": "biome",
@@ -3407,23 +3407,23 @@
         "n": 169,
         "w": 0.585,
         "fitted": 2.1617,
-        "prior": 3.3709,
+        "prior": 3.371,
         "prior_source": "v1",
-        "v1_prior": 3.3709,
-        "blended": 2.5996,
-        "sales_implied": 2.375
+        "v1_prior": 3.371,
+        "blended": 2.5997,
+        "sales_implied": 2.3751
       },
       {
         "kind": "biome",
         "name": "1",
         "n": 220,
         "w": 0.647,
-        "fitted": 1.2172,
-        "prior": 1.2434,
+        "fitted": 1.2171,
+        "prior": 1.2435,
         "prior_source": "v1",
-        "v1_prior": 1.2434,
-        "blended": 1.2264,
-        "sales_implied": 1.2216
+        "v1_prior": 1.2435,
+        "blended": 1.2263,
+        "sales_implied": 1.2215
       },
       {
         "kind": "biome",
@@ -3431,9 +3431,9 @@
         "n": 191,
         "w": 0.614,
         "fitted": 1.1416,
-        "prior": 1.2434,
+        "prior": 1.2435,
         "prior_source": "v1",
-        "v1_prior": 1.2434,
+        "v1_prior": 1.2435,
         "blended": 1.1799,
         "sales_implied": 1.034
       },
@@ -3447,7 +3447,7 @@
         "prior_source": "v1",
         "v1_prior": 0.9565,
         "blended": 1.0922,
-        "sales_implied": 1.1058
+        "sales_implied": 1.1059
       },
       {
         "kind": "biome",
@@ -3458,8 +3458,8 @@
         "prior": 1.0339,
         "prior_source": "v1",
         "v1_prior": 1.0339,
-        "blended": 1.0744,
-        "sales_implied": 1.0238
+        "blended": 1.0745,
+        "sales_implied": 1.0266
       },
       {
         "kind": "biome",
@@ -3482,8 +3482,8 @@
         "prior": 0.9565,
         "prior_source": "v1",
         "v1_prior": 0.9565,
-        "blended": 1.0926,
-        "sales_implied": 1.1121
+        "blended": 1.0927,
+        "sales_implied": 1.1122
       },
       {
         "kind": "biome",
@@ -3503,9 +3503,9 @@
         "n": 176,
         "w": 0.595,
         "fitted": 1.1033,
-        "prior": 1.2434,
+        "prior": 1.2435,
         "prior_source": "v1",
-        "v1_prior": 1.2434,
+        "v1_prior": 1.2435,
         "blended": 1.1581,
         "sales_implied": 1.0289
       },
@@ -3515,11 +3515,11 @@
         "n": 159,
         "w": 0.57,
         "fitted": 1.5325,
-        "prior": 1.6364,
+        "prior": 1.6365,
         "prior_source": "sales",
         "v1_prior": 1.0339,
         "blended": 1.5764,
-        "sales_implied": 1.6364
+        "sales_implied": 1.6365
       },
       {
         "kind": "biome",
@@ -3531,43 +3531,43 @@
         "prior_source": "v1",
         "v1_prior": 2.0952,
         "blended": 1.9692,
-        "sales_implied": 2.1384
+        "sales_implied": 2.1386
       },
       {
         "kind": "biome",
         "name": "11",
         "n": 50,
         "w": 0.294,
-        "fitted": 1.4897,
+        "fitted": 1.4896,
         "prior": 2.0952,
         "prior_source": "v1",
         "v1_prior": 2.0952,
         "blended": 1.8952,
-        "sales_implied": 1.351
+        "sales_implied": 1.3511
       },
       {
         "kind": "biome",
         "name": "12",
         "n": 91,
         "w": 0.431,
-        "fitted": 1.4524,
+        "fitted": 1.4525,
         "prior": 1.3664,
         "prior_source": "v1",
         "v1_prior": 1.3664,
         "blended": 1.4029,
-        "sales_implied": 1.1398
+        "sales_implied": 1.1399
       },
       {
         "kind": "biome",
         "name": "13",
         "n": 72,
         "w": 0.375,
-        "fitted": 1.2242,
+        "fitted": 1.2243,
         "prior": 1.3664,
         "prior_source": "v1",
         "v1_prior": 1.3664,
-        "blended": 1.3112,
-        "sales_implied": 1.1737
+        "blended": 1.3113,
+        "sales_implied": 1.1738
       },
       {
         "kind": "biome",
@@ -3578,7 +3578,7 @@
         "prior": 1.5486,
         "prior_source": "v1",
         "v1_prior": 1.5486,
-        "blended": 1.4909,
+        "blended": 1.491,
         "sales_implied": 1.6447
       },
       {
@@ -3590,7 +3590,7 @@
         "prior": 1.5486,
         "prior_source": "v1",
         "v1_prior": 1.5486,
-        "blended": 1.3292,
+        "blended": 1.3293,
         "sales_implied": 0.9883
       },
       {
@@ -3603,7 +3603,7 @@
         "prior_source": "v1",
         "v1_prior": 1.5486,
         "blended": 1.4786,
-        "sales_implied": 1.1767
+        "sales_implied": 1.1768
       },
       {
         "kind": "biome",
@@ -3611,11 +3611,11 @@
         "n": 40,
         "w": 0.25,
         "fitted": 2.4653,
-        "prior": 3.0188,
+        "prior": 3.0189,
         "prior_source": "sales",
         "v1_prior": 2.0952,
-        "blended": 2.8697,
-        "sales_implied": 3.0188
+        "blended": 2.8698,
+        "sales_implied": 3.0189
       },
       {
         "kind": "biome",
@@ -3627,7 +3627,7 @@
         "prior_source": "v1",
         "v1_prior": 1.5486,
         "blended": 1.3724,
-        "sales_implied": 1.026
+        "sales_implied": 1.0261
       },
       {
         "kind": "biome",
@@ -3639,14 +3639,14 @@
         "prior_source": "v1",
         "v1_prior": 1.5486,
         "blended": 1.3667,
-        "sales_implied": 0.9412
+        "sales_implied": 0.9413
       },
       {
         "kind": "biome",
         "name": "20",
         "n": 40,
         "w": 0.25,
-        "fitted": 1.3122,
+        "fitted": 1.3123,
         "prior": 1.5486,
         "prior_source": "v1",
         "v1_prior": 1.5486,
@@ -3663,7 +3663,7 @@
         "prior_source": "v1",
         "v1_prior": 1.0339,
         "blended": 1.0951,
-        "sales_implied": 1.0357
+        "sales_implied": 1.0323
       },
       {
         "kind": "biome",
@@ -3675,14 +3675,14 @@
         "prior_source": "v1",
         "v1_prior": 1.0339,
         "blended": 1.0096,
-        "sales_implied": 0.9362
+        "sales_implied": 0.9363
       },
       {
         "kind": "biome",
         "name": "23",
         "n": 244,
         "w": 0.67,
-        "fitted": 1.0848,
+        "fitted": 1.0849,
         "prior": 1.0339,
         "prior_source": "v1",
         "v1_prior": 1.0339,
@@ -3699,7 +3699,7 @@
         "prior_source": "v1",
         "v1_prior": 0.9565,
         "blended": 0.9998,
-        "sales_implied": 0.9626
+        "sales_implied": 0.9631
       },
       {
         "kind": "biome",
@@ -3723,18 +3723,18 @@
         "prior_source": "v1",
         "v1_prior": 1.0339,
         "blended": 0.9963,
-        "sales_implied": 0.9731
+        "sales_implied": 0.9732
       },
       {
         "kind": "biome",
         "name": "27",
         "n": 268,
         "w": 0.691,
-        "fitted": 1.0253,
-        "prior": 0.9109,
+        "fitted": 1.0252,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
-        "blended": 0.9885,
+        "v1_prior": 0.911,
+        "blended": 0.9884,
         "sales_implied": 0.9868
       },
       {
@@ -3742,11 +3742,11 @@
         "name": "28",
         "n": 287,
         "w": 0.705,
-        "fitted": 0.9572,
+        "fitted": 0.9571,
         "prior": 0.9565,
         "prior_source": "v1",
         "v1_prior": 0.9565,
-        "blended": 0.957,
+        "blended": 0.9569,
         "sales_implied": 0.9027
       },
       {
@@ -3759,7 +3759,7 @@
         "prior_source": "v1",
         "v1_prior": 0.9565,
         "blended": 0.9881,
-        "sales_implied": 0.9919
+        "sales_implied": 0.992
       },
       {
         "kind": "biome",
@@ -3779,22 +3779,22 @@
         "n": 527,
         "w": 0.815,
         "fitted": 0.9814,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9679,
-        "sales_implied": 0.945
+        "sales_implied": 0.9451
       },
       {
         "kind": "biome",
         "name": "32",
         "n": 559,
         "w": 0.823,
-        "fitted": 0.976,
-        "prior": 0.9109,
+        "fitted": 0.9761,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
-        "blended": 0.9642,
+        "v1_prior": 0.911,
+        "blended": 0.9643,
         "sales_implied": 0.9508
       },
       {
@@ -3803,23 +3803,23 @@
         "n": 514,
         "w": 0.811,
         "fitted": 0.9481,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.941,
-        "sales_implied": 0.9226
+        "sales_implied": 0.9225
       },
       {
         "kind": "biome",
         "name": "34",
         "n": 310,
         "w": 0.721,
-        "fitted": 1.0337,
+        "fitted": 1.0338,
         "prior": 0.9565,
         "prior_source": "v1",
         "v1_prior": 0.9565,
-        "blended": 1.0115,
-        "sales_implied": 1.0194
+        "blended": 1.0116,
+        "sales_implied": 1.0195
       },
       {
         "kind": "biome",
@@ -3831,7 +3831,7 @@
         "prior_source": "v1",
         "v1_prior": 0.9565,
         "blended": 1.0909,
-        "sales_implied": 1.0811
+        "sales_implied": 1.0808
       },
       {
         "kind": "biome",
@@ -3843,7 +3843,7 @@
         "prior_source": "v1",
         "v1_prior": 0.9565,
         "blended": 0.9956,
-        "sales_implied": 0.9995
+        "sales_implied": 0.9994
       },
       {
         "kind": "biome",
@@ -3862,12 +3862,12 @@
         "name": "38",
         "n": 358,
         "w": 0.749,
-        "fitted": 1.0257,
+        "fitted": 1.0256,
         "prior": 0.9565,
         "prior_source": "v1",
         "v1_prior": 0.9565,
-        "blended": 1.0079,
-        "sales_implied": 0.9941
+        "blended": 1.0078,
+        "sales_implied": 0.9942
       },
       {
         "kind": "biome",
@@ -3875,21 +3875,21 @@
         "n": 112,
         "w": 0.483,
         "fitted": 2.3803,
-        "prior": 3.33,
+        "prior": 3.3301,
         "prior_source": "sales",
         "v1_prior": 1.5486,
         "blended": 2.8318,
-        "sales_implied": 3.33
+        "sales_implied": 3.3301
       },
       {
         "kind": "biome",
         "name": "40",
         "n": 170,
         "w": 0.586,
-        "fitted": 1.0037,
-        "prior": 1.2434,
+        "fitted": 1.0036,
+        "prior": 1.2435,
         "prior_source": "v1",
-        "v1_prior": 1.2434,
+        "v1_prior": 1.2435,
         "blended": 1.0967,
         "sales_implied": 1.0099
       },
@@ -3903,7 +3903,7 @@
         "prior_source": "v1",
         "v1_prior": 1.0339,
         "blended": 1.0163,
-        "sales_implied": 0.9536
+        "sales_implied": 0.9538
       },
       {
         "kind": "biome",
@@ -3911,11 +3911,11 @@
         "n": 237,
         "w": 0.664,
         "fitted": 1.2238,
-        "prior": 1.2434,
+        "prior": 1.2435,
         "prior_source": "v1",
-        "v1_prior": 1.2434,
+        "v1_prior": 1.2435,
         "blended": 1.2304,
-        "sales_implied": 1.2094
+        "sales_implied": 1.2093
       },
       {
         "kind": "biome",
@@ -3923,11 +3923,11 @@
         "n": 883,
         "w": 0.88,
         "fitted": 0.935,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9321,
-        "sales_implied": 0.9406
+        "sales_implied": 0.9407
       },
       {
         "kind": "biome",
@@ -3935,23 +3935,23 @@
         "n": 951,
         "w": 0.888,
         "fitted": 0.9659,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9596,
         "sales_implied": 0.9498
       },
       {
         "kind": "biome",
         "name": "45",
-        "n": 687,
+        "n": 688,
         "w": 0.851,
-        "fitted": 0.995,
-        "prior": 0.9109,
+        "fitted": 0.9957,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
-        "blended": 0.982,
-        "sales_implied": 0.9713
+        "v1_prior": 0.911,
+        "blended": 0.9826,
+        "sales_implied": 0.9769
       },
       {
         "kind": "biome",
@@ -3959,11 +3959,11 @@
         "n": 988,
         "w": 0.892,
         "fitted": 0.961,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
-        "blended": 0.9554,
-        "sales_implied": 0.9316
+        "v1_prior": 0.911,
+        "blended": 0.9555,
+        "sales_implied": 0.9315
       },
       {
         "kind": "biome",
@@ -3971,9 +3971,9 @@
         "n": 1072,
         "w": 0.899,
         "fitted": 0.9451,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9416,
         "sales_implied": 0.9432
       },
@@ -3983,11 +3983,11 @@
         "n": 851,
         "w": 0.876,
         "fitted": 0.9862,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9766,
-        "sales_implied": 0.9584
+        "sales_implied": 0.9582
       },
       {
         "kind": "biome",
@@ -3995,9 +3995,9 @@
         "n": 815,
         "w": 0.872,
         "fitted": 1.0063,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9935,
         "sales_implied": 0.969
       },
@@ -4007,9 +4007,9 @@
         "n": 833,
         "w": 0.874,
         "fitted": 0.9664,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9592,
         "sales_implied": 0.9574
       },
@@ -4019,11 +4019,11 @@
         "n": 812,
         "w": 0.871,
         "fitted": 0.9677,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9602,
-        "sales_implied": 0.9699
+        "sales_implied": 0.97
       },
       {
         "kind": "biome",
@@ -4031,11 +4031,11 @@
         "n": 582,
         "w": 0.829,
         "fitted": 0.9856,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9724,
-        "sales_implied": 0.9551
+        "sales_implied": 0.955
       },
       {
         "kind": "biome",
@@ -4043,9 +4043,9 @@
         "n": 643,
         "w": 0.843,
         "fitted": 0.998,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9838,
         "sales_implied": 0.9669
       },
@@ -4055,11 +4055,11 @@
         "n": 883,
         "w": 0.88,
         "fitted": 0.9429,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.939,
-        "sales_implied": 0.948
+        "sales_implied": 0.9477
       },
       {
         "kind": "biome",
@@ -4067,22 +4067,22 @@
         "n": 805,
         "w": 0.87,
         "fitted": 0.9561,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9501,
-        "sales_implied": 0.9278
+        "sales_implied": 0.9279
       },
       {
         "kind": "biome",
         "name": "57",
         "n": 760,
         "w": 0.864,
-        "fitted": 0.9456,
-        "prior": 0.9109,
+        "fitted": 0.9457,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
-        "blended": 0.9408,
+        "v1_prior": 0.911,
+        "blended": 0.9409,
         "sales_implied": 0.9447
       },
       {
@@ -4103,22 +4103,22 @@
         "n": 526,
         "w": 0.814,
         "fitted": 0.945,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9386,
-        "sales_implied": 0.9432
+        "sales_implied": 0.9427
       },
       {
         "kind": "biome",
         "name": "60",
         "n": 349,
         "w": 0.744,
-        "fitted": 0.9769,
-        "prior": 0.9109,
+        "fitted": 0.9768,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
-        "blended": 0.9596,
+        "v1_prior": 0.911,
+        "blended": 0.9595,
         "sales_implied": 0.9549
       },
       {
@@ -4126,12 +4126,12 @@
         "name": "61",
         "n": 408,
         "w": 0.773,
-        "fitted": 0.9768,
-        "prior": 0.9109,
+        "fitted": 0.9767,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9614,
-        "sales_implied": 0.9307
+        "sales_implied": 0.9308
       },
       {
         "kind": "biome",
@@ -4139,9 +4139,9 @@
         "n": 601,
         "w": 0.834,
         "fitted": 0.9397,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9349,
         "sales_implied": 0.9368
       },
@@ -4151,11 +4151,11 @@
         "n": 403,
         "w": 0.771,
         "fitted": 0.9509,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9416,
-        "sales_implied": 0.9516
+        "sales_implied": 0.9517
       },
       {
         "kind": "biome",
@@ -4163,11 +4163,11 @@
         "n": 496,
         "w": 0.805,
         "fitted": 0.9632,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9528,
-        "sales_implied": 0.9311
+        "sales_implied": 0.9309
       },
       {
         "kind": "biome",
@@ -4179,18 +4179,18 @@
         "prior_source": "v1",
         "v1_prior": 0.9565,
         "blended": 0.9436,
-        "sales_implied": 0.9396
+        "sales_implied": 0.9394
       },
       {
         "kind": "biome",
         "name": "66",
         "n": 301,
         "w": 0.715,
-        "fitted": 0.9777,
+        "fitted": 0.9778,
         "prior": 0.9565,
         "prior_source": "v1",
         "v1_prior": 0.9565,
-        "blended": 0.9716,
+        "blended": 0.9717,
         "sales_implied": 0.9392
       },
       {
@@ -4203,18 +4203,18 @@
         "prior_source": "v1",
         "v1_prior": 0.9565,
         "blended": 0.9525,
-        "sales_implied": 0.9378
+        "sales_implied": 0.9382
       },
       {
         "kind": "biome",
         "name": "68",
         "n": 222,
         "w": 0.649,
-        "fitted": 1.0033,
+        "fitted": 1.0034,
         "prior": 0.9565,
         "prior_source": "v1",
         "v1_prior": 0.9565,
-        "blended": 0.9866,
+        "blended": 0.9867,
         "sales_implied": 0.9853
       },
       {
@@ -4235,9 +4235,9 @@
         "n": 478,
         "w": 0.799,
         "fitted": 0.9268,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9236,
         "sales_implied": 0.9369
       },
@@ -4247,23 +4247,23 @@
         "n": 402,
         "w": 0.77,
         "fitted": 0.9578,
-        "prior": 0.9109,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
+        "v1_prior": 0.911,
         "blended": 0.9468,
-        "sales_implied": 0.895
+        "sales_implied": 0.8949
       },
       {
         "kind": "biome",
         "name": "72",
         "n": 474,
         "w": 0.798,
-        "fitted": 1.0019,
-        "prior": 0.9109,
+        "fitted": 1.0018,
+        "prior": 0.911,
         "prior_source": "v1",
-        "v1_prior": 0.9109,
-        "blended": 0.9828,
-        "sales_implied": 0.978
+        "v1_prior": 0.911,
+        "blended": 0.9827,
+        "sales_implied": 0.9779
       },
       {
         "kind": "biome",
@@ -4274,20 +4274,20 @@
         "prior": 3.3705,
         "prior_source": "v1",
         "v1_prior": 3.3705,
-        "blended": 3.1524,
-        "sales_implied": 4.2963
+        "blended": 3.1525,
+        "sales_implied": 4.2972
       },
       {
         "kind": "biome",
         "name": "74",
         "n": 6,
         "w": 0.048,
-        "fitted": 5.3877,
+        "fitted": 5.3862,
         "prior": 11.9,
         "prior_source": "fixed",
-        "v1_prior": 6.7182,
+        "v1_prior": 6.7183,
         "blended": 11.9,
-        "sales_implied": 7.3225
+        "sales_implied": 7.323
       },
       {
         "kind": "biome",
@@ -4299,7 +4299,7 @@
         "prior_source": "v1",
         "v1_prior": 1.5486,
         "blended": 1.669,
-        "sales_implied": 1.6837
+        "sales_implied": 1.6835
       },
       {
         "kind": "biome",
@@ -4307,10 +4307,10 @@
         "n": 14,
         "w": 0.104,
         "fitted": 1.0666,
-        "prior": 4.7259,
+        "prior": 4.7261,
         "prior_source": "v1",
-        "v1_prior": 4.7259,
-        "blended": 4.0452,
+        "v1_prior": 4.7261,
+        "blended": 4.0453,
         "sales_implied": 0.8771
       },
       {
@@ -4321,32 +4321,32 @@
         "fitted": 1.0738,
         "prior": 6.38,
         "prior_source": "fixed",
-        "v1_prior": 5.5795,
+        "v1_prior": 5.5796,
         "blended": 6.38,
-        "sales_implied": 3.1215
+        "sales_implied": 3.1216
       },
       {
         "kind": "biome",
         "name": "78",
         "n": 9,
         "w": 0.07,
-        "fitted": 1.132,
+        "fitted": 1.1319,
         "prior": 5.6,
         "prior_source": "fixed",
-        "v1_prior": 5.0102,
+        "v1_prior": 5.0103,
         "blended": 5.6,
-        "sales_implied": 3.8048
+        "sales_implied": 3.8046
       },
       {
         "kind": "biome",
         "name": "79",
         "n": 9,
         "w": 0.07,
-        "fitted": 1.087,
-        "prior": 4.7259,
+        "fitted": 1.0869,
+        "prior": 4.7261,
         "prior_source": "v1",
-        "v1_prior": 4.7259,
-        "blended": 4.2654,
+        "v1_prior": 4.7261,
+        "blended": 4.2655,
         "sales_implied": 1.7737
       },
       {
@@ -4354,12 +4354,12 @@
         "name": "80",
         "n": 205,
         "w": 0.631,
-        "fitted": 0.9768,
+        "fitted": 0.9769,
         "prior": 1.5486,
         "prior_source": "v1",
         "v1_prior": 1.5486,
-        "blended": 1.158,
-        "sales_implied": 0.9724
+        "blended": 1.1581,
+        "sales_implied": 0.9725
       },
       {
         "kind": "biome",
@@ -4369,20 +4369,20 @@
         "fitted": 1.8981,
         "prior": 5.44,
         "prior_source": "fixed",
-        "v1_prior": 5.0102,
+        "v1_prior": 5.0103,
         "blended": 5.44,
-        "sales_implied": 2.0809
+        "sales_implied": 2.081
       },
       {
         "kind": "biome",
         "name": "82",
         "n": 53,
         "w": 0.306,
-        "fitted": 1.1801,
+        "fitted": 1.1802,
         "prior": 1.3664,
         "prior_source": "v1",
         "v1_prior": 1.3664,
-        "blended": 1.3064,
+        "blended": 1.3065,
         "sales_implied": 1.2249
       },
       {
@@ -4403,9 +4403,9 @@
         "n": 136,
         "w": 0.531,
         "fitted": 0.9509,
-        "prior": 1.1432,
+        "prior": 1.1433,
         "prior_source": "v1",
-        "v1_prior": 1.1432,
+        "v1_prior": 1.1433,
         "blended": 1.0367,
         "sales_implied": 0.9701
       },
@@ -4415,11 +4415,11 @@
         "n": 84,
         "w": 0.412,
         "fitted": 1.2315,
-        "prior": 1.2434,
+        "prior": 1.2435,
         "prior_source": "v1",
-        "v1_prior": 1.2434,
+        "v1_prior": 1.2435,
         "blended": 1.2385,
-        "sales_implied": 1.2596
+        "sales_implied": 1.2598
       },
       {
         "kind": "biome",
@@ -4431,7 +4431,7 @@
         "prior_source": "v1",
         "v1_prior": 1.0339,
         "blended": 1.0457,
-        "sales_implied": 0.9973
+        "sales_implied": 0.9974
       },
       {
         "kind": "biome",
@@ -4450,11 +4450,11 @@
         "name": "88",
         "n": 66,
         "w": 0.355,
-        "fitted": 1.0944,
+        "fitted": 1.0945,
         "prior": 1.5486,
         "prior_source": "v1",
         "v1_prior": 1.5486,
-        "blended": 1.3691,
+        "blended": 1.3692,
         "sales_implied": 1.0802
       },
       {
@@ -4463,11 +4463,11 @@
         "n": 157,
         "w": 0.567,
         "fitted": 0.9908,
-        "prior": 1.1432,
+        "prior": 1.1433,
         "prior_source": "v1",
-        "v1_prior": 1.1432,
+        "v1_prior": 1.1433,
         "blended": 1.0542,
-        "sales_implied": 0.958
+        "sales_implied": 0.9581
       },
       {
         "kind": "biome",
@@ -4475,11 +4475,11 @@
         "n": 141,
         "w": 0.54,
         "fitted": 0.8814,
-        "prior": 1.1432,
+        "prior": 1.1433,
         "prior_source": "v1",
-        "v1_prior": 1.1432,
+        "v1_prior": 1.1433,
         "blended": 0.9934,
-        "sales_implied": 0.8991
+        "sales_implied": 0.8992
       },
       {
         "kind": "biome",
@@ -4487,10 +4487,10 @@
         "n": 87,
         "w": 0.42,
         "fitted": 1.111,
-        "prior": 1.2434,
+        "prior": 1.2435,
         "prior_source": "v1",
-        "v1_prior": 1.2434,
-        "blended": 1.1859,
+        "v1_prior": 1.2435,
+        "blended": 1.186,
         "sales_implied": 1.0686
       },
       {
@@ -4498,12 +4498,12 @@
         "name": "1",
         "n": 8,
         "w": 0.062,
-        "fitted": 1.1207,
-        "prior": 11.3867,
+        "fitted": 1.1206,
+        "prior": 11.387,
         "prior_source": "v1",
-        "v1_prior": 11.3867,
-        "blended": 9.8507,
-        "sales_implied": 9.3141
+        "v1_prior": 11.387,
+        "blended": 9.8509,
+        "sales_implied": 9.3148
       },
       {
         "kind": "level",
@@ -4515,18 +4515,18 @@
         "prior_source": "v1",
         "v1_prior": 1.8219,
         "blended": 1.6194,
-        "sales_implied": 1.0082
+        "sales_implied": 1.0081
       },
       {
         "kind": "level",
         "name": "3",
         "n": 87,
         "w": 0.42,
-        "fitted": 1.155,
-        "prior": 1.5941,
+        "fitted": 1.1551,
+        "prior": 1.5942,
         "prior_source": "v1",
-        "v1_prior": 1.5941,
-        "blended": 1.3922,
+        "v1_prior": 1.5942,
+        "blended": 1.3923,
         "sales_implied": 1.1144
       },
       {
@@ -4535,11 +4535,11 @@
         "n": 96,
         "w": 0.444,
         "fitted": 1.073,
-        "prior": 1.5941,
+        "prior": 1.5942,
         "prior_source": "v1",
-        "v1_prior": 1.5941,
-        "blended": 1.3369,
-        "sales_implied": 0.9998
+        "v1_prior": 1.5942,
+        "blended": 1.337,
+        "sales_implied": 0.9993
       },
       {
         "kind": "level",
@@ -4551,19 +4551,19 @@
         "prior_source": "v1",
         "v1_prior": 1.8219,
         "blended": 1.6941,
-        "sales_implied": 1.4131
+        "sales_implied": 1.413
       },
       {
         "kind": "level",
         "name": "20",
         "n": 15,
         "w": 0,
-        "fitted": 21.3701,
-        "prior": 30.6636,
+        "fitted": 21.3666,
+        "prior": 30.6644,
         "prior_source": "sales",
-        "v1_prior": 11.3867,
-        "blended": 30.6636,
-        "sales_implied": 30.6636
+        "v1_prior": 11.387,
+        "blended": 30.6644,
+        "sales_implied": 30.6644
       },
       {
         "kind": "badge",
@@ -4571,31 +4571,31 @@
         "n": 99,
         "w": 0.452,
         "fitted": 2.5529,
-        "prior": 2.1225,
+        "prior": 2.1228,
         "prior_source": "sales",
         "v1_prior": 1.5598,
-        "blended": 2.3073,
-        "sales_implied": 2.1225
+        "blended": 2.3074,
+        "sales_implied": 2.1228
       }
     ],
     "multipliers": {
-      "baseline_multiple": 1.2909567731757268,
+      "baseline_multiple": 1.2908693199823282,
       "zone": {
-        "Aetherking": 16.0816,
+        "Aetherking": 16.0815,
         "Akileaf": 1.0988,
         "Alto": 1.0361,
-        "Angel": 1.2269,
-        "Antenna": 8.3172,
+        "Angel": 1.227,
+        "Antenna": 8.3169,
         "Arc": 0.9658,
         "Aria": 1.6892,
-        "Avidana": 3.3702,
-        "Blossom": 1.1624,
-        "Blushing": 1.0621,
-        "Bubble": 1.2797,
+        "Avidana": 3.3704,
+        "Blossom": 1.1623,
+        "Blushing": 1.0622,
+        "Bubble": 1.2796,
         "Calyx": 1.0247,
         "Cradle": 1.2367,
         "Dhampir": 1.3911,
-        "Dread": 7.823,
+        "Dread": 7.8226,
         "Dynacrypts": 1.3678,
         "Ender": 1.0701,
         "Everglades": 1.0776,
@@ -4603,10 +4603,10 @@
         "First Earth": 2.3209,
         "Gemina": 4.9361,
         "Greysunn": 1.3742,
-        "Grove": 0.9965,
-        "Hypermage": 0.9609,
+        "Grove": 0.9964,
+        "Hypermage": 0.9612,
         "Hyphae": 0.9558,
-        "Intro Forest": 1.1793,
+        "Intro Forest": 1.1791,
         "Jadeite": 1.1296,
         "Kairo": 0.995,
         "Killscreen": 1.92,
@@ -4617,27 +4617,27 @@
         "Mori": 1.6136,
         "Mould": 1.6853,
         "Mt Zuka": 1.371,
-        "Muxtai X1": 1.1022,
+        "Muxtai X1": 1.1023,
         "Nightrose": 0.9582,
         "Ouallada": 0.9937,
         "Palace": 1.0237,
         "Pepo": 1.0994,
         "Promiselands": 1.5565,
         "Radiant": 1.4662,
-        "Riso": 0.9704,
+        "Riso": 0.9705,
         "Rocket": 1.3908,
         "Royal": 1.7738,
-        "Shahra": 17.0752,
+        "Shahra": 17.0739,
         "Shiro": 0.9736,
         "Tetsu": 2.2156,
         "Toad": 1.2978,
-        "Treasure": 1.6402,
-        "Uwo": 1.6131,
+        "Treasure": 1.6403,
+        "Uwo": 1.6132,
         "Valeria": 1.3101,
-        "Venmon": 1.5171,
+        "Venmon": 1.5172,
         "Warp": 1.0306,
         "Wastelands": 1.1901,
-        "Xleph": 1.5201,
+        "Xleph": 1.5202,
         "Zerinia": 1.0597,
         "[BLOOD]": 1.1331,
         "[BOSS]": 1.0546,
@@ -4658,24 +4658,24 @@
         "Holo": 1
       },
       "biome": {
-        "0": 2.5996,
-        "1": 1.2264,
+        "0": 2.5997,
+        "1": 1.2263,
         "2": 1.1799,
         "3": 1.0922,
-        "4": 1.0744,
+        "4": 1.0745,
         "5": 1.0373,
-        "6": 1.0926,
+        "6": 1.0927,
         "7": 1.0505,
         "8": 1.1581,
         "9": 1.5764,
         "10": 1.9692,
         "11": 1.8952,
         "12": 1.4029,
-        "13": 1.3112,
-        "14": 1.4909,
-        "15": 1.3292,
+        "13": 1.3113,
+        "14": 1.491,
+        "15": 1.3293,
         "16": 1.4786,
-        "17": 2.8697,
+        "17": 2.8698,
         "18": 1.3724,
         "19": 1.3667,
         "20": 1.4858,
@@ -4685,27 +4685,27 @@
         "24": 0.9998,
         "25": 1.1669,
         "26": 0.9963,
-        "27": 0.9885,
-        "28": 0.957,
+        "27": 0.9884,
+        "28": 0.9569,
         "29": 0.9881,
         "30": 0.9941,
         "31": 0.9679,
-        "32": 0.9642,
+        "32": 0.9643,
         "33": 0.941,
-        "34": 1.0115,
+        "34": 1.0116,
         "35": 1.0909,
         "36": 0.9956,
         "37": 1.0127,
-        "38": 1.0079,
+        "38": 1.0078,
         "39": 2.8318,
         "40": 1.0967,
         "41": 1.0163,
         "42": 1.2304,
         "43": 0.9321,
         "44": 0.9596,
-        "45": 0.982,
+        "45": 0.9826,
         "46": 1,
-        "47": 0.9554,
+        "47": 0.9555,
         "48": 0.9416,
         "49": 0.9766,
         "50": 0.9935,
@@ -4715,49 +4715,49 @@
         "54": 0.9838,
         "55": 0.939,
         "56": 0.9501,
-        "57": 0.9408,
+        "57": 0.9409,
         "58": 1.0268,
         "59": 0.9386,
-        "60": 0.9596,
+        "60": 0.9595,
         "61": 0.9614,
         "62": 0.9349,
         "63": 0.9416,
         "64": 0.9528,
         "65": 0.9436,
-        "66": 0.9716,
+        "66": 0.9717,
         "67": 0.9525,
-        "68": 0.9866,
+        "68": 0.9867,
         "69": 0.951,
         "70": 0.9236,
         "71": 0.9468,
-        "72": 0.9828,
-        "73": 3.1524,
+        "72": 0.9827,
+        "73": 3.1525,
         "74": 11.9,
         "75": 1.669,
-        "76": 4.0452,
+        "76": 4.0453,
         "77": 6.38,
         "78": 5.6,
-        "79": 4.2654,
-        "80": 1.158,
+        "79": 4.2655,
+        "80": 1.1581,
         "81": 5.44,
-        "82": 1.3064,
+        "82": 1.3065,
         "83": 0.9714,
         "84": 1.0367,
         "85": 1.2385,
         "86": 1.0457,
         "87": 1.6086,
-        "88": 1.3691,
+        "88": 1.3692,
         "89": 1.0542,
         "90": 0.9934,
-        "91": 1.1859
+        "91": 1.186
       },
       "level": {
-        "1": 9.8507,
+        "1": 9.8509,
         "2": 1.6194,
-        "3": 1.3922,
-        "18": 1.3369,
+        "3": 1.3923,
+        "18": 1.337,
         "19": 1.6941,
-        "20": 30.6636
+        "20": 30.6644
       },
       "chroma": {
         "Pulse": 0.9907,
@@ -4765,22 +4765,22 @@
       },
       "mode": {
         "DDTF": 0.9825,
-        "ORIG": 2.8209
+        "ORIG": 2.8206
       },
       "badge": {
-        "biome0_flow": 2.3073
+        "biome0_flow": 2.3074
       },
       "extra": {
         "one_of_one": 1.0311,
-        "one_of_one_non_terrain": 0.9613,
-        "s0": 0.9814,
+        "one_of_one_non_terrain": 0.9612,
+        "s0": 0.9815,
         "spine": 1.0642,
         "high_mystery_terrain": 1.0239
       },
-      "ddtf_biome_beta": -0.593477,
+      "ddtf_biome_beta": -0.593606,
       "mode_biome": {
         "DDTF": {
-          "0": 0.5667,
+          "0": 0.5666,
           "1": 0.885,
           "2": 0.9056,
           "3": 0.9535,
@@ -4789,13 +4789,13 @@
           "6": 0.9528,
           "7": 0.9717,
           "8": 0.9135,
-          "9": 0.7712,
+          "9": 0.7711,
           "10": 0.6705,
           "11": 0.6837,
           "12": 0.8173,
           "13": 0.8511,
-          "14": 0.7885,
-          "15": 0.8424,
+          "14": 0.7884,
+          "15": 0.8423,
           "16": 0.7927,
           "17": 0.535,
           "18": 0.8278,
@@ -4803,9 +4803,9 @@
           "20": 0.7909,
           "21": 0.9475,
           "22": 0.9923,
-          "23": 0.9609,
+          "23": 0.9608,
           "24": 0.9978,
-          "25": 0.9176,
+          "25": 0.9175,
           "26": 1,
           "27": 1,
           "28": 1,
@@ -4817,9 +4817,9 @@
           "34": 0.9921,
           "35": 0.9557,
           "36": 1,
-          "37": 0.9914,
+          "37": 0.9913,
           "38": 0.9929,
-          "39": 0.5406,
+          "39": 0.5405,
           "40": 0.9366,
           "41": 0.9853,
           "42": 0.8837,
@@ -4853,38 +4853,38 @@
           "70": 1,
           "71": 1,
           "72": 1,
-          "73": 0.5058,
-          "74": 0.23,
-          "75": 0.7416,
-          "76": 0.436,
+          "73": 0.5057,
+          "74": 0.2299,
+          "75": 0.7415,
+          "76": 0.4359,
           "77": 0.3329,
-          "78": 0.3597,
+          "78": 0.3596,
           "79": 0.4224,
           "80": 0.9009,
-          "81": 0.366,
-          "82": 0.8517,
+          "81": 0.3659,
+          "82": 0.8516,
           "83": 1,
-          "84": 0.9764,
+          "84": 0.9763,
           "85": 0.8798,
           "86": 0.9715,
           "87": 0.7533,
           "88": 0.829,
-          "89": 0.9639,
+          "89": 0.9638,
           "90": 0.9972,
-          "91": 0.902
+          "91": 0.9019
         }
       }
     }
   },
   "floor_calibration": {
-    "value": 0.8561,
-    "measured_at": "2026-12-25T03:21:09.377Z",
+    "value": 0.8567,
+    "measured_at": "2026-12-26T03:20:34.573Z",
     "method": "median(sale_price / (live_floor_at_sale * fitted_multiple))",
     "window_days": 30,
-    "n_sales": 158,
+    "n_sales": 157,
     "iqr": [
-      0.817,
-      0.896
+      0.818,
+      0.901
     ],
     "note": "Solved against settled sales, not against the index/live-floor ratio — that ratio measures the lag between a trailing index and a point sample, and swings hardest exactly when the floor moves. Re-measured every 24h by ops/daily-refit.sh, after the fit it corrects."
   }
