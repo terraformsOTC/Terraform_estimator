@@ -3150,6 +3150,16 @@ app.listen(PORT, async () => {
         console.warn(`[startup] ${label} warm-up failed (fills on first request): ${err.message}`);
       }
     }
+    // Then keep listings fresh with nobody visiting. Stale-while-revalidate alone
+    // hands the first visitor after a quiet spell a list of any age, and #6884, listed
+    // 18 minutes before the next fetch, was missing from the home page's carousel
+    // (2026-12-26). Forced, because a fetch lands some seconds after its tick: at the
+    // next one the cache is just under the TTL and a plain get() would skip every
+    // other refresh. A failure keeps the held list, and the next tick tries again.
+    setInterval(() => {
+      rawListingsResource.get({ force: true })
+        .catch(err => console.warn(`[listings] scheduled refresh failed: ${err.message}`));
+    }, LISTINGS_CACHE_TTL_MS).unref();
     // Then the names of everyone who ever bought or sold, newest first. Nearly all
     // arrive with the handoff; a cold start takes a few hours at OpenSea's pace.
     await walletNames.fill(salesHistory.wallets());
