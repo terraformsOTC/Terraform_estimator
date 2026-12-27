@@ -203,7 +203,7 @@ function OfferCard({ parcel }) {
             {offer.price.toFixed(2)}
           </a>
         </div>
-        <p className="hidden lg:block text-xs opacity-75 mt-0.5">{zone}/B{biome}/{chroma || 'Flow'}/L{level}/{(mode || 'Terrain').replace('Origin ', '')}</p>
+        <p className="hidden lg:block text-xs opacity-75 mt-0.5">{zone}/B{biome}/{chroma || 'Flow'}/L{level}/{mode || 'Terrain'}</p>
         {offerScope(offer) && <p className="hidden lg:block text-xs opacity-55 mt-0.5 truncate" title={offerScope(offer)}>{offerScope(offer)}</p>}
         <div className="hidden lg:flex items-center gap-1 flex-wrap mt-1">
           {showCategoryBadge && (

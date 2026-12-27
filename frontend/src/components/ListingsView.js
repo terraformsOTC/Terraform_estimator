@@ -307,7 +307,7 @@ function ListingCard({ parcel, fills }) {
             {fillStar(fills)} {fills.map(f => f.label).join(', ')}
           </p>
         )}
-        <p className="hidden lg:block text-xs opacity-75 mt-0.5">{zone}/B{biome}/{chroma || 'Flow'}/L{level}/{(mode || 'Terrain').replace('Origin ', '')}</p>
+        <p className="hidden lg:block text-xs opacity-75 mt-0.5">{zone}/B{biome}/{chroma || 'Flow'}/L{level}/{mode || 'Terrain'}</p>
         <div className="hidden lg:flex items-center gap-1 flex-wrap mt-1">
           {showCategoryBadge && (
             <span

@@ -451,13 +451,14 @@ export function WalletLink({ address, ens, openSea, opacity = 0.9, fit = false }
   );
 }
 
-// Stacked L / Z / B / C property block used in both feed tables. Trait values are
+// Stacked L / Z / B / M / C property block used in the feed tables. Trait values are
 // tinted by rarity category (zone/biome/level); special + auto badges (godmode,
 // plague, basement, biome0, …) — and the mystery outlier flag for listings —
 // wrap underneath so no rarity signal is lost in the compact layout.
-// position, antennaOn and showMode are for the sales table, which says what the sales
-// bot's post says: "17 at {2, 7}", "Daydream Flow [A]". An origin has its own badge.
-export function PropertyStack({ traits, pricing, showMystery = false, opacity = 0.85, position = null, antennaOn = false, showMode = false }) {
+// Mode has a row of its own (M), never sharing the chroma's: Terrain is not a chroma.
+// Origins are named in full there and on the cards, "Origin Daydream" (2026-12-27).
+// position and antennaOn are for the sales table.
+export function PropertyStack({ traits, pricing, showMystery = false, opacity = 0.85, position = null, antennaOn = false }) {
   const { zone, biome, level, chroma, mode, specialType } = traits || {};
   const { zoneCategory, biomeCategory } = pricing || {};
   const levelCategory = getLevelCategory(level);
@@ -480,7 +481,8 @@ export function PropertyStack({ traits, pricing, showMystery = false, opacity = 
         <Row k="L" color={catColor(levelCategory)}>{level}{position && ` at {${position[0]}, ${position[1]}}`}</Row>
         <Row k="Z" color={catColor(zoneCategory)}>{zone}</Row>
         <Row k="B" color={catColor(biomeCategory)}>{biome}</Row>
-        <Row k="C">{showMode && mode && !mode.startsWith('Origin') ? `${mode} ` : ''}{chroma || 'Flow'}{antennaOn && <span title="antenna on"> [A]</span>}</Row>
+        <Row k="M">{mode || 'Terrain'}{antennaOn && <span title="antenna on"> [A]</span>}</Row>
+        <Row k="C">{chroma || 'Flow'}</Row>
       </div>
       {showBadgeRow && (
         <div className="flex items-center gap-1 flex-wrap">

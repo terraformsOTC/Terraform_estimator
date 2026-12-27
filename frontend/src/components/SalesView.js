@@ -255,7 +255,7 @@ function SaleRow({ sale, bundleEdge }) {
         </a>
       </td>
       <td className={CELL}>
-        <PropertyStack traits={traits} pricing={pricing} position={position} antennaOn={antennaOn} showMode />
+        <PropertyStack traits={traits} pricing={pricing} position={position} antennaOn={antennaOn} />
       </td>
       <td className={`${CELL} hidden lg:table-cell text-xs`}>
         <WalletLink address={seller} ens={sellerEns} openSea={sellerOpenSea} fit />

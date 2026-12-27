@@ -48,7 +48,7 @@ function TraitParcelCard({ parcel }) {
           <a href={href} className="no-underline">{isUnminted ? `#${unmintedId} U` : tokenId}</a>
         </div>
         <p className="hidden lg:block text-xs opacity-75 mt-0.5">
-          {zone}/B{biome}/{chroma || 'Flow'}/L{level}/{(mode || 'Terrain').replace('Origin ', '')}
+          {zone}/B{biome}/{chroma || 'Flow'}/L{level}/{mode || 'Terrain'}
         </p>
         <div className="hidden lg:flex items-center gap-1 flex-wrap mt-1">
           {specialBadge && <SpecialBadge config={specialBadge} opacity={0.8} />}
