@@ -6,7 +6,7 @@ import { ParcelGlyphRows, useAnimationHeight } from './ParcelGlyphRows';
 
 export default function ParcelResult({ parcel, ethUsd }) {
   const { tokenId, traits, pricing, pricingV2, evidence, listing, owner } = parcel;
-  const { zone, biome, level, chroma, mode, specialType, isOneOfOne, isGodmode, isS0, isLith0like, isGm, mysteryValue, mysteryOutlier, seed, x, y } = traits;
+  const { zone, biome, level, chroma, mode, specialType, isOneOfOne, isGodmode, isS0, isLith0like, isGm, isSynchro, mysteryValue, mysteryOutlier, seed, x, y } = traits;
   const { estimatedValue, floor, zoneCategory, biomeCategory, isSpecial } = pricing;
 
   const levelCategory = getLevelCategory(level);
@@ -56,7 +56,7 @@ export default function ParcelResult({ parcel, ethUsd }) {
           {mysteryValue != null && <MysteryRow value={mysteryValue} outlier={mysteryOutlier} />}
           {seed != null && <SimpleRow label="seed" value={seed} />}
           <ParcelGlyphRows biome={biome} seed={seed} mode={mode} />
-          <SpecialTypeRow mode={mode} specialType={specialType} isOneOfOne={isOneOfOne} isGodmode={isGodmode} isS0={isS0} isLith0like={isLith0like} isGm={isGm} biome={biome} level={level} zone={zone} chroma={chroma} mysteryOutlier={mysteryOutlier} mysteryValue={mysteryValue} />
+          <SpecialTypeRow mode={mode} specialType={specialType} isOneOfOne={isOneOfOne} isGodmode={isGodmode} isS0={isS0} isLith0like={isLith0like} isGm={isGm} isSynchro={isSynchro} biome={biome} level={level} zone={zone} chroma={chroma} mysteryOutlier={mysteryOutlier} mysteryValue={mysteryValue} />
         </div>
 
         <ExternalLinks tokenId={tokenId} zone={zone} />
@@ -67,8 +67,8 @@ export default function ParcelResult({ parcel, ethUsd }) {
   );
 }
 
-function SpecialTypeRow({ mode, specialType, isOneOfOne, isGodmode, isS0, isLith0like, isGm, biome, level, zone, chroma, mysteryOutlier, mysteryValue }) {
-  const traits = { mode, specialType, isOneOfOne, isGodmode, isS0, isLith0like, isGm, biome, level, zone, chroma, mysteryOutlier, mysteryValue };
+function SpecialTypeRow({ mode, specialType, isOneOfOne, isGodmode, isS0, isLith0like, isGm, isSynchro, biome, level, zone, chroma, mysteryOutlier, mysteryValue }) {
+  const traits = { mode, specialType, isOneOfOne, isGodmode, isS0, isLith0like, isGm, isSynchro, biome, level, zone, chroma, mysteryOutlier, mysteryValue };
   const headline   = headlineBadges(mode, specialType);
   const hasNothing = headline.length === 0 && !hasBadges(traits);
 

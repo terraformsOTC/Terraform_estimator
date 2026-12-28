@@ -233,7 +233,7 @@ function detectSpecialType(attributes) {
 // Special-token lists, the 1of1 set, the S0 window and the ??? thresholds live in
 // snapshotTraits.js, shared with the offline pricing scripts so they cannot drift.
 const {
-  SPECIAL_TOKEN_LOOKUP, ONE_OF_ONE_IDS, GODMODE_IDS, GM_IDS, LITH0LIKE_IDS,
+  SPECIAL_TOKEN_LOOKUP, ONE_OF_ONE_IDS, GODMODE_IDS, GM_IDS, LITH0LIKE_IDS, SYNCHRO_IDS,
   MYSTERY_P5, mysteryOutlierFlag, computeIsS0, snapshotTraits,
 } = require('./snapshotTraits');
 
@@ -243,8 +243,8 @@ const {
 // Used by /listings and the weekly report to skip ~9911 RPC trait fetches.
 //
 // We store only attribute-derived fields. Lookup-derived fields (specialType,
-// isOneOfOne, isGodmode, isLith0like, isGm) are applied at query time so
-// changes to special-tokens.json / one-of-one-ids.json take effect immediately.
+// isOneOfOne, isGodmode, isLith0like, isGm, isSynchro) are applied at query time so
+// changes to special-tokens.json / one-of-one-ids.json / synchro-ids.json take effect immediately.
 let MINTED_TRAITS_SNAPSHOT = null;
 try {
   const snapshot = require('./minted-traits.json');
@@ -1508,7 +1508,7 @@ async function getParcelTraits(tokenId, { includeSeed = true, includeCoords = tr
 
     let zone = null, level = null, biome = null, chroma = null, mode = null,
         specialType = null, isOneOfOne = false, isGodmode = false, isS0 = false,
-        isLith0like = false, isGm = false, mysteryValue = null, seed = null,
+        isLith0like = false, isGm = false, isSynchro = false, mysteryValue = null, seed = null,
         x = null, y = null;
 
     {
@@ -1529,6 +1529,7 @@ async function getParcelTraits(tokenId, { includeSeed = true, includeCoords = tr
       isGodmode   = GODMODE_IDS.has(Number(tokenId));
       isLith0like = LITH0LIKE_IDS.has(Number(tokenId));
       isGm        = GM_IDS.has(Number(tokenId));
+      isSynchro   = SYNCHRO_IDS.has(Number(tokenId));
       // S0 (Season 0) — parcels whose antenna was first turned on during the
       // V2 launch window (2023-12-24 → 2024-01-13 UTC). Antenna state and
       // activation timestamps live on a separate contract; see antennaState.
@@ -1555,6 +1556,7 @@ async function getParcelTraits(tokenId, { includeSeed = true, includeCoords = tr
       isS0,
       isLith0like,
       isGm,
+      isSynchro,
       mysteryValue,
       mysteryOutlier: mysteryOutlierFlag(mysteryValue),
       seed,
@@ -2105,7 +2107,7 @@ app.use('/unminted', standardLimiter);
 function unmintedTraits(parcel) {
   const isGm = parcel.biome === 71 && parcel.mode === 'Terrain'
     && parcel.mysteryValue != null && parcel.mysteryValue < MYSTERY_P5;
-  return { ...parcel, isS0: false, isGodmode: false, isOneOfOne: false, isLith0like: false, isGm };
+  return { ...parcel, isS0: false, isGodmode: false, isOneOfOne: false, isLith0like: false, isGm, isSynchro: !!parcel.isSynchro };
 }
 
 async function resolveUnminted(parcel, res) {
@@ -2193,6 +2195,7 @@ function augmentUnmintedTraits(parcel) {
     isOneOfOne: parcel.specialType === '1of1',
     isLith0like: false,
     isGm,
+    isSynchro: !!parcel.isSynchro,
   };
 }
 

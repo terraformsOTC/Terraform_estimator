@@ -115,7 +115,8 @@ test('the visual traits are tags, not premiums', () => {
   assert.strictEqual(price({ ...b71, mysteryValue: 20000, isGm: true }), price(b71));            // gm
   const b58 = { ...plain, biome: 58, zone: 'Intro Forest' };
   assert.ok(!estimateHedonic(b58, FLOOR).breakdown.on.some((p) => /matrix/i.test(p.label)));     // Matrix
-  assert.strictEqual(price({ ...plain, specialType: 'Synchro' }), price(plain));                  // Synchro
+  assert.strictEqual(price({ ...plain, specialType: 'Synchro' }), price(plain));                  // Synchro (legacy)
+  assert.strictEqual(price({ ...plain, isSynchro: true }), price(plain));                         // Synchro (orthogonal)
   assert.strictEqual(price({ ...plain, biome: 0, isLith0like: true }), price({ ...plain, biome: 0 })); // Lith0-like
   const blood = { ...plain, zone: '[BLOOD]', biome: 32 };
   const pulse = estimateHedonic({ ...blood, chroma: 'Pulse' }, FLOOR);

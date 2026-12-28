@@ -315,7 +315,7 @@ export function SpecialBadge({ type, config: cfg, opacity = 0.85 }) {
 // Shared badge stack — renders all applicable special badges for a parcel.
 // Used in ParcelResult (special + standard views) and WalletView (card grid).
 export function AutoBadgeStack({ traits, opacity = 0.85 }) {
-  const { mode, specialType, biome, level, zone, chroma, isOneOfOne, isGodmode, isS0, isLith0like, isGm, mysteryOutlier, mysteryValue } = traits;
+  const { mode, specialType, biome, level, zone, chroma, isOneOfOne, isGodmode, isS0, isLith0like, isGm, isSynchro, mysteryOutlier, mysteryValue } = traits;
   const isTerrain = mode === 'Terrain';
   return (
     <>
@@ -329,6 +329,7 @@ export function AutoBadgeStack({ traits, opacity = 0.85 }) {
       {isTerrain && biome === 58 && zone === 'Intro Forest'  && <SpecialBadge type="Matrix" opacity={opacity} />}
       {/* 30000: manually determined from parcel animations — independent of MYSTERY_P5 (20000) */}
       {isTerrain && biome === 39 && mysteryValue != null && mysteryValue < 30000 && <SpecialBadge type="Mesa" opacity={opacity} />}
+      {isSynchro                                        && <SpecialBadge type="Synchro" opacity={opacity} />}
       {level === 1                                      && <SpecialBadge type="Basement" opacity={opacity} />}
       {level === 20                                     && <SpecialBadge type="Penthouse" opacity={opacity} />}
     </>
@@ -336,7 +337,7 @@ export function AutoBadgeStack({ traits, opacity = 0.85 }) {
 }
 
 export function hasBadges(traits) {
-  const { mode, specialType, biome, level, zone, chroma, isOneOfOne, isGodmode, isS0, isLith0like, isGm, mysteryValue } = traits;
+  const { mode, specialType, biome, level, zone, chroma, isOneOfOne, isGodmode, isS0, isLith0like, isGm, isSynchro, mysteryValue } = traits;
   const isTerrain = mode === 'Terrain';
   return isGodmode
     || isOneOfOne
@@ -344,6 +345,7 @@ export function hasBadges(traits) {
     || (biome === 0 && specialType !== 'Lith0')
     || isLith0like
     || isGm
+    || isSynchro
     || (isTerrain && zone === '[BLOOD]' && chroma === 'Pulse')
     || (isTerrain && biome === 58 && zone === 'Intro Forest')
     || (isTerrain && biome === 39 && mysteryValue != null && mysteryValue < 30000)

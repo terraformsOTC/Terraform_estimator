@@ -37,6 +37,7 @@ const ALL_HIGHLIGHTS = [
   { key: 'mystery_low',   label: 'low ???',      color: '#f87171' },
   { key: 'S0',            label: 's0',           color: '#9ebbc1' },
   { key: '1of1',          label: '1 of 1',       color: '#cb8175' },
+  { key: 'Synchro',       label: 'synchro',      color: '#c4a675' },
   { key: 'gm',            label: 'gm',           color: '#f7c948' },
   { key: 'Matrix',        label: 'matrix',       color: '#369e40' },
   { key: 'Heartbeat',     label: 'heartbeat',    color: '#ee0000' },
@@ -62,7 +63,7 @@ function computeOwnedHighlights(parcels) {
     const { traits } = parcel;
     const {
       mode, specialType, biome, level, zone, chroma,
-      isOneOfOne, isGodmode, isS0, isLith0like, isGm,
+      isOneOfOne, isGodmode, isS0, isLith0like, isGm, isSynchro,
       mysteryOutlier, mysteryValue,
     } = traits;
     const isTerrain = mode === 'Terrain';
@@ -77,6 +78,7 @@ function computeOwnedHighlights(parcels) {
     if (biome === 0 && specialType !== 'Lith0') owned.add('Biome0');
     if (isLith0like) owned.add('Lith0like');
     if (isGm) owned.add('gm');
+    if (isSynchro) owned.add('Synchro');
     if (isTerrain && zone === '[BLOOD]' && chroma === 'Pulse') owned.add('Heartbeat');
     if (isTerrain && biome === 58 && zone === 'Intro Forest') owned.add('Matrix');
     if (isTerrain && biome === 39 && mysteryValue != null && mysteryValue < 30000) owned.add('Mesa');
@@ -93,7 +95,7 @@ function computeOwnedHighlights(parcels) {
 // Returns true if a parcel carries the given highlight key.
 function parcelHasBadge(parcel, key) {
   const { traits } = parcel;
-  const { mode, specialType, biome, level, zone, chroma, isOneOfOne, isGodmode, isS0, isLith0like, isGm, mysteryOutlier, mysteryValue } = traits;
+  const { mode, specialType, biome, level, zone, chroma, isOneOfOne, isGodmode, isS0, isLith0like, isGm, isSynchro, mysteryOutlier, mysteryValue } = traits;
   const isTerrain = mode === 'Terrain';
 
   if (key.startsWith('tier_')) {
@@ -113,6 +115,7 @@ function parcelHasBadge(parcel, key) {
     case 'Biome0':           return biome === 0 && specialType !== 'Lith0';
     case 'Lith0like':        return !!isLith0like;
     case 'gm':               return !!isGm;
+    case 'Synchro':          return !!isSynchro;
     case 'Heartbeat':        return isTerrain && zone === '[BLOOD]' && chroma === 'Pulse';
     case 'Matrix':           return isTerrain && biome === 58 && zone === 'Intro Forest';
     case 'Mesa':             return isTerrain && biome === 39 && mysteryValue != null && mysteryValue < 30000;

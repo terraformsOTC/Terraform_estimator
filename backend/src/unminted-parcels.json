@@ -139,7 +139,8 @@
     "mysteryValue": 29248,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 11,
@@ -167,7 +168,8 @@
     "mysteryValue": 37704,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 13,
@@ -265,7 +267,8 @@
     "mysteryValue": 48828,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 20,
@@ -321,7 +324,8 @@
     "mysteryValue": 48062,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 24,
@@ -349,7 +353,8 @@
     "mysteryValue": 40299,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 26,
@@ -377,7 +382,8 @@
     "mysteryValue": 42018,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 28,
@@ -489,7 +495,8 @@
     "mysteryValue": 28860,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 36,
@@ -573,7 +580,8 @@
     "mysteryValue": 36794,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 42,
@@ -629,7 +637,8 @@
     "mysteryValue": 41548,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 46,
@@ -741,7 +750,8 @@
     "mysteryValue": 46189,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 54,
@@ -1063,7 +1073,8 @@
     "mysteryValue": 44161,
     "mysteryOutlier": null,
     "specialType": "1of1",
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 77,
@@ -1105,7 +1116,8 @@
     "mysteryValue": 34088,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 80,
@@ -1189,7 +1201,8 @@
     "mysteryValue": 23109,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 86,
@@ -1343,7 +1356,8 @@
     "mysteryValue": 36632,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 97,
@@ -1637,7 +1651,8 @@
     "mysteryValue": 28707,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 118,
@@ -1931,7 +1946,8 @@
     "mysteryValue": 21469,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 139,
@@ -2225,7 +2241,8 @@
     "mysteryValue": 44525,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 160,
@@ -2309,7 +2326,8 @@
     "mysteryValue": 51916,
     "mysteryOutlier": "high",
     "specialType": "1of1",
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 166,
@@ -2575,7 +2593,8 @@
     "mysteryValue": 50541,
     "mysteryOutlier": "high",
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 185,
@@ -2687,7 +2706,8 @@
     "mysteryValue": 39473,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 193,
@@ -2757,7 +2777,8 @@
     "mysteryValue": 38158,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 198,
@@ -2897,7 +2918,8 @@
     "mysteryValue": 24594,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 208,
@@ -2967,7 +2989,8 @@
     "mysteryValue": 45143,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 213,
@@ -3149,7 +3172,8 @@
     "mysteryValue": 28448,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 226,
@@ -3695,7 +3719,8 @@
     "mysteryValue": 32038,
     "mysteryOutlier": null,
     "specialType": "1of1",
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 265,
@@ -4157,7 +4182,8 @@
     "mysteryValue": 19207,
     "mysteryOutlier": "low",
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 298,
@@ -4171,7 +4197,8 @@
     "mysteryValue": 23232,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 299,
@@ -4241,7 +4268,8 @@
     "mysteryValue": 52322,
     "mysteryOutlier": "high",
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 304,
@@ -4311,7 +4339,8 @@
     "mysteryValue": 43293,
     "mysteryOutlier": null,
     "specialType": "1of1",
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 309,
@@ -4325,7 +4354,8 @@
     "mysteryValue": 23438,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 310,
@@ -4493,7 +4523,8 @@
     "mysteryValue": 23079,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 322,
@@ -4507,7 +4538,8 @@
     "mysteryValue": 25824,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 323,
@@ -5081,7 +5113,8 @@
     "mysteryValue": 28400,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 364,
@@ -5137,7 +5170,8 @@
     "mysteryValue": 21109,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 368,
@@ -5151,7 +5185,8 @@
     "mysteryValue": 50404,
     "mysteryOutlier": "high",
     "specialType": "1of1",
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 369,
@@ -5207,7 +5242,8 @@
     "mysteryValue": 27406,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 373,
@@ -5403,7 +5439,8 @@
     "mysteryValue": 7516,
     "mysteryOutlier": "low",
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 387,
@@ -5543,7 +5580,8 @@
     "mysteryValue": 41925,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 397,
@@ -5739,7 +5777,8 @@
     "mysteryValue": 50649,
     "mysteryOutlier": "high",
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 411,
@@ -5991,7 +6030,8 @@
     "mysteryValue": 44129,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 429,
@@ -6005,7 +6045,8 @@
     "mysteryValue": 53450,
     "mysteryOutlier": "high",
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 430,
@@ -6075,7 +6116,8 @@
     "mysteryValue": 50455,
     "mysteryOutlier": "high",
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 435,
@@ -6103,7 +6145,8 @@
     "mysteryValue": 45951,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 437,
@@ -6229,7 +6272,8 @@
     "mysteryValue": 22996,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 446,
@@ -6411,7 +6455,8 @@
     "mysteryValue": 27326,
     "mysteryOutlier": null,
     "specialType": "1of1",
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 459,
@@ -6425,7 +6470,8 @@
     "mysteryValue": 28769,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 460,
@@ -6509,7 +6555,8 @@
     "mysteryValue": 36837,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 466,
@@ -6565,7 +6612,8 @@
     "mysteryValue": 45813,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 470,
@@ -6831,7 +6879,8 @@
     "mysteryValue": 45703,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 489,
@@ -6845,7 +6894,8 @@
     "mysteryValue": 44797,
     "mysteryOutlier": null,
     "specialType": "1of1",
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 490,
@@ -6873,7 +6923,8 @@
     "mysteryValue": 35599,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 492,
@@ -6943,7 +6994,8 @@
     "mysteryValue": 40463,
     "mysteryOutlier": null,
     "specialType": "1of1",
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 497,
@@ -6971,7 +7023,8 @@
     "mysteryValue": 25469,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 499,
@@ -8735,7 +8788,8 @@
     "mysteryValue": 44589,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 625,
@@ -9799,7 +9853,8 @@
     "mysteryValue": 8141,
     "mysteryOutlier": "low",
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 701,
@@ -9925,7 +9980,8 @@
     "mysteryValue": 44995,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 710,
@@ -11633,7 +11689,8 @@
     "mysteryValue": 52595,
     "mysteryOutlier": "high",
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 832,
@@ -12767,7 +12824,8 @@
     "mysteryValue": 44960,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 913,
@@ -13131,7 +13189,8 @@
     "mysteryValue": 31270,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 939,
@@ -13439,7 +13498,8 @@
     "mysteryValue": 50230,
     "mysteryOutlier": "high",
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 961,
@@ -13803,7 +13863,8 @@
     "mysteryValue": 25760,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 987,
@@ -14475,7 +14536,8 @@
     "mysteryValue": 34941,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 1035,
@@ -15147,7 +15209,8 @@
     "mysteryValue": 31764,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 1083,
@@ -15189,7 +15252,8 @@
     "mysteryValue": 44615,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 1086,
@@ -15357,7 +15421,8 @@
     "mysteryValue": 49282,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 1098,
@@ -15371,7 +15436,8 @@
     "mysteryValue": 48824,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 1099,
@@ -15399,7 +15465,8 @@
     "mysteryValue": 29452,
     "mysteryOutlier": null,
     "specialType": "1of1",
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 1101,
@@ -15441,7 +15508,8 @@
     "mysteryValue": 45649,
     "mysteryOutlier": null,
     "specialType": "1of1",
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 1104,
@@ -15553,7 +15621,8 @@
     "mysteryValue": 31480,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 1112,
@@ -15567,7 +15636,8 @@
     "mysteryValue": 36772,
     "mysteryOutlier": null,
     "specialType": "1of1",
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 1113,
@@ -15861,7 +15931,8 @@
     "mysteryValue": 42423,
     "mysteryOutlier": null,
     "specialType": null,
-    "mode": "Terrain"
+    "mode": "Terrain",
+    "isSynchro": true
   },
   {
     "id": 1134,

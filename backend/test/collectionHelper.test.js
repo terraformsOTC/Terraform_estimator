@@ -156,7 +156,7 @@ test('special traits can be picked one at a time into one group', () => {
   assert.equal(all[0].targets.length, catalog().fields.trait.length);
   assert.throws(() => buildRubric({ presets: ['trait:origin-daydream'] }), RubricError); // a mode, not a special
   assert.throws(() => buildRubric({ presets: ['trait:nope'] }), RubricError);
-  const res = evaluate({ groups: [g], owned: [parcel({ specialType: 'Synchro' })], universe: [parcel({ specialType: 'Synchro' })], listings: [], ownWallets: new Set() });
+  const res = evaluate({ groups: [g], owned: [parcel({ specialType: 'Spine', isSynchro: true })], universe: [parcel({ specialType: 'Spine', isSynchro: true })], listings: [], ownWallets: new Set() });
   assert.equal(res.groups[0].met, 1);
   assert.equal(res.groups[0].total, 2);
   const { trait } = catalog().fields;

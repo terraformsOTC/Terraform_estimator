@@ -16,6 +16,10 @@ const SPECIAL_TOKEN_LOOKUP = require('./special-tokens.json');
 // cannot be used. To re-verify: verify_1of1.js in git history, commit 8848717.
 const ONE_OF_ONE_IDS = new Set(require('./one-of-one-ids.json'));
 
+// Curated continuous-wave Synchro parcels (orthogonal boolean so Spine/Lith0/Seed/1of1
+// tokens keep their priced specialType intact). Updated 2026-12-28.
+const SYNCHRO_IDS = new Set(require('./synchro-ids.json'));
+
 // X-Seed + Origin Daydream, the rarest combination (3 tokens). They stay
 // specialType='X-Seed' in the lookup and are priced as Godmode.
 const GODMODE_IDS = new Set([83, 124, 1955]);
@@ -75,6 +79,7 @@ function snapshotTraits(rec) {
     isS0: computeIsS0(rec.antennaOn, rec.antennaFirstTs),
     isLith0like: LITH0LIKE_IDS.has(id),
     isGm: GM_IDS.has(id),
+    isSynchro: SYNCHRO_IDS.has(id),
     mysteryValue: rec.mysteryValue,
     mysteryOutlier: mysteryOutlierFlag(rec.mysteryValue),
     seed: null,
@@ -89,6 +94,7 @@ module.exports = {
   GODMODE_IDS,
   GM_IDS,
   LITH0LIKE_IDS,
+  SYNCHRO_IDS,
   MYSTERY_P5,
   MYSTERY_P95,
   mysteryOutlierFlag,
