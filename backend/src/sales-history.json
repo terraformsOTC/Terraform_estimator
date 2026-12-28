@@ -1,9 +1,9 @@
 {
 "version":1,
-"exportedAt":"2026-12-27T03:20:24.170Z",
+"exportedAt":"2026-12-28T03:20:23.283Z",
 "source":"sales database/terraforms_sales.db via export_sales_history.js",
 "columns":["unix","tokenId","price","currency","legs","kind","buyer","seller","tx","total","deal"],
-"chain":{"block":26718917},
+"chain":{"block":26726066},
 "currencies":["ETH","WETH","BETH"],
 "kinds":["single","sweep","bundle"],
 "addresses":[
@@ -38646,5 +38646,6 @@
 [1798314719,5679,1.3,1,1,0,5661,7297,"0x55a536d506760dbe0fb28b2924c0d833fbc3ee43aa88442dad166e2053ffb1fc"],
 [1798314767,4078,0.9,1,1,0,5661,7297,"0x4dacc0517f247e1016c05fda9e40ea453f3a13200389b0d97d44e0bd4185e7c2"],
 [1798335755,6884,0.214,0,1,0,8172,8352,"0x9b28459a2ca732d7f86369de0d37475fa210701d0495aabfa7436e048de6009b"],
-[1798335767,6884,0.217,1,1,0,8323,8172,"0x3e4a61d16d37a890ffa71076ed7122d81af843094faad3ecd64a47bf0635a6eb"]
+[1798335767,6884,0.217,1,1,0,8323,8172,"0x3e4a61d16d37a890ffa71076ed7122d81af843094faad3ecd64a47bf0635a6eb"],
+[1798385603,5843,0.9,1,1,0,8267,7297,"0x6b1ffa7f9ba82a2062ba99f6f66ef6242ad145e1b69d0781df48e9fe8e4d46bb"]
 ]}
