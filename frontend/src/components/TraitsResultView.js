@@ -1,7 +1,8 @@
 'use client';
 
-import { parcelImage, CATEGORY_COLORS, SPECIAL_TYPE_BADGES, SpecialBadge, AutoBadgeStack, MysteryBadge } from './shared';
+import { CATEGORY_COLORS, SPECIAL_TYPE_BADGES, SpecialBadge, AutoBadgeStack, MysteryBadge } from './shared';
 import { getWalletGridTemplate } from '@/lib/walletGrid.mjs';
+import ParcelThumb from './ParcelThumb';
 import UnmintedStaticThumb from './UnmintedStaticThumb';
 
 const CATEGORY_ORDER = { Mythical: 0, Rare: 1, Premium: 2, 'Uncommon': 3, Floor: 4 };
@@ -67,17 +68,7 @@ function MintedThumbnail({ tokenId }) {
   return (
     <>
       <span className="absolute inset-0 bg-placeholder animate-pulse" />
-      <img
-        src={parcelImage(tokenId)}
-        alt={`Parcel ${tokenId}`}
-        className="absolute inset-0 w-full h-full cursor-pointer transition-opacity opacity-100"
-        loading="lazy"
-        style={{ transitionDuration: '300ms', objectFit: 'cover' }}
-        onError={e => {
-          e.target.style.opacity = 0;
-          e.target.parentNode.querySelector('span')?.classList.remove('animate-pulse');
-        }}
-      />
+      <ParcelThumb tokenId={tokenId} fill className="absolute inset-0" />
     </>
   );
 }

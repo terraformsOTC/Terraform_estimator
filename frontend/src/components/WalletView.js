@@ -1,7 +1,8 @@
 'use client';
 
 import { useMemo, useState, useEffect } from 'react';
-import { EthIcon, CATEGORY_COLORS, SPECIAL_TYPE_BADGES, SpecialBadge, AutoBadgeStack, MysteryBadge, parcelImage, getLevelCategory, WalletLink, RareStar, RareListNote } from './shared';
+import { EthIcon, CATEGORY_COLORS, SPECIAL_TYPE_BADGES, SpecialBadge, AutoBadgeStack, MysteryBadge, getLevelCategory, WalletLink, RareStar, RareListNote } from './shared';
+import ParcelThumb from './ParcelThumb';
 import { rareNote } from '@/lib/rareNote.mjs';
 import { getWalletGridTemplate } from '@/lib/walletGrid.mjs';
 import { parcelHighlightTier, parcelTierRank } from '@/lib/walletTier.mjs';
@@ -601,19 +602,12 @@ function ParcelCard({ parcel, onZoom, fills }) {
   return (
     <div className="relative">
       <div
-        className="relative w-full overflow-hidden"
+        className="relative w-full overflow-hidden cursor-pointer"
         style={{ aspectRatio: '277 / 400', ...(fills ? fillOutline(fills) : {}) }}
+        onClick={() => onZoom?.(tokenId)}
       >
         <span className="absolute inset-0 bg-placeholder animate-pulse" />
-        <img
-          src={parcelImage(tokenId)}
-          alt={`Parcel ${tokenId}`}
-          className="absolute inset-0 w-full h-full cursor-pointer transition-opacity opacity-100"
-          loading="lazy"
-          style={{ transitionDuration: '300ms', objectFit: 'cover' }}
-          onClick={() => onZoom?.(tokenId)}
-          onError={e => { e.target.style.opacity = 0; e.target.parentNode.querySelector('span').classList.remove('animate-pulse'); }}
-        />
+        <ParcelThumb tokenId={tokenId} fill className="absolute inset-0" />
       </div>
       <div className="flex flex-col">
         <div className="flex justify-between items-center mt-1">

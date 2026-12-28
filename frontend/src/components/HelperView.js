@@ -18,7 +18,8 @@
 
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import Header from '@/components/Header';
-import { API_URL, Footer, shortAddr, vsModelColor, parcelImage } from '@/components/shared';
+import { API_URL, Footer, shortAddr, vsModelColor } from '@/components/shared';
+import ParcelThumb from '@/components/ParcelThumb';
 import { SET_COLORS } from '@/lib/setsGlossary';
 import { FilterChip } from '@/components/ParcelFilters';
 import { BLADES, ORIGIN_SET_COUNTS, abbreviateGlyphs, originGlyphSet } from '@/lib/parcelGlyphs';
@@ -866,7 +867,7 @@ function ShoppingList({ plan }) {
               return (
                 <div key={p.tokenId} className="flex gap-3 items-center text-sm">
                   <a href={`/?token=${p.tokenId}`} className="shrink-0">
-                    <img src={parcelImage(p.tokenId)} alt={`Parcel ${p.tokenId}`} width={38} height={55} loading="lazy" style={{ width: 38, height: 55 }} />
+                    <ParcelThumb tokenId={p.tokenId} width={38} height={55} />
                   </a>
                   <div className="flex flex-col min-w-0">
                     <span className="flex flex-wrap gap-x-3 items-baseline">
