@@ -91,10 +91,7 @@ export default function GlossaryPage() {
           <GlossaryRow badge={<SpecialBadge type="gm" />}          description={TRAIT_DESCRIPTIONS['gm']} />
           <GlossaryRow badge={<SpecialBadge type="Matrix" />}      description={TRAIT_DESCRIPTIONS['matrix']} />
           <GlossaryRow badge={<SpecialBadge type="Heartbeat" />}   description={TRAIT_DESCRIPTIONS['heartbeat']} />
-          <GlossaryRow
-            badge={<SpecialBadge type="Synchro" />}
-            description="[redacted]"
-          />
+          <GlossaryRow badge={<SpecialBadge type="Synchro" />}     description={TRAIT_DESCRIPTIONS['synchro']} />
           <GlossaryRow badge={<SpecialBadge type="Penthouse" />}   description={TRAIT_DESCRIPTIONS['penthouse']} />
           <GlossaryRow badge={<SpecialBadge type="Basement" />}    description={TRAIT_DESCRIPTIONS['basement']} />
           <GlossaryRow

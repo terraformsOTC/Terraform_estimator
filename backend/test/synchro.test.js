@@ -2,11 +2,24 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 
 const { SYNCHRO_IDS, SPECIAL_TOKEN_LOOKUP, ONE_OF_ONE_IDS, snapshotTraits } = require('../src/snapshotTraits');
+const { TRAIT_TYPES, matchesTrait } = require('../src/traitTypes');
 const synchroList = require('../src/synchro-ids.json');
 const minted = require('../src/minted-traits.json');
 const unminted = require('../src/unminted-parcels.json');
 
 const mintedById = new Map(minted.map((r) => [Number(r.tokenId), r]));
+
+test('synchro is registered in TRAIT_TYPES and matchesTrait agrees with isSynchro', () => {
+  const entry = TRAIT_TYPES.find((t) => t.type === 'synchro');
+  assert.deepEqual(entry, { type: 'synchro', label: 'Synchro', group: 'visual' });
+  assert.equal(matchesTrait(snapshotTraits(mintedById.get(5989)), 'synchro'), true);
+  assert.equal(matchesTrait(snapshotTraits(mintedById.get(3951)), 'synchro'), true);
+  assert.equal(matchesTrait(snapshotTraits(mintedById.get(343)), 'synchro'), true);
+  assert.equal(matchesTrait(snapshotTraits(mintedById.get(658)), 'synchro'), true);
+  assert.equal(matchesTrait(snapshotTraits(mintedById.get(4078)), 'synchro'), false);
+  assert.equal(matchesTrait(snapshotTraits(mintedById.get(1649)), 'synchro'), false);
+  assert.equal(matchesTrait(unminted.find((u) => u.id === 1), 'synchro'), true);
+});
 
 test('synchro-ids.json holds 463 sorted, unique minted token IDs', () => {
   assert.equal(synchroList.length, 463);

@@ -23,13 +23,11 @@ const ALL_BIOMES = Object.keys(BIOME_MULTIPLES).map(Number).sort((a, b) => a - b
 const LEVELS = Array.from({ length: 20 }, (_, i) => i + 1);
 // The /traits catalogue minus its mode entries (the mode row has those), its level
 // entries (Penthouse and Basement are levels 20 and 1 in the level menu) and Biome
-// 0 (in the biome menu), plus Synchro, a visual trait with no /traits page.
-// `group` is the catalogue's (special / visual), for the page's picker.
-const SPECIAL_TRAITS = [
-  ...TRAIT_TYPES.filter(t => t.group !== 'mode' && t.group !== 'level' && t.type !== 'biome0')
-    .map(t => ({ id: t.type, label: t.label, group: t.group })),
-  { id: 'synchro', label: 'Synchro', group: 'visual' },
-];
+// 0 (in the biome menu). `group` is the catalogue's (special / visual), for the
+// page's picker.
+const SPECIAL_TRAITS = TRAIT_TYPES
+  .filter(t => t.group !== 'mode' && t.group !== 'level' && t.type !== 'biome0')
+  .map(t => ({ id: t.type, label: t.label, group: t.group }));
 const SPECIAL_LABEL = Object.fromEntries(SPECIAL_TRAITS.map(s => [s.id, s.label]));
 
 const OWNED_SHOWN = 12;     // owned token ids listed per target; the count is always exact
@@ -38,7 +36,7 @@ const LISTINGS_SHOWN = 3;   // cheapest listings listed per unmet target
 const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 function hasTrait(t, id) {
-  return id === 'synchro' ? !!(t.isSynchro || t.specialType === 'Synchro') : matchesTrait(t, id);
+  return matchesTrait(t, id);
 }
 
 // Blades and origin glyph sets, picked as the v2 renderer picks them (the

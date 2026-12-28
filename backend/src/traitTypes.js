@@ -19,6 +19,7 @@ const TRAIT_TYPES = [
   { type: 'matrix',           label: 'Matrix',           group: 'visual' },
   { type: 'heartbeat',        label: 'Heartbeat',        group: 'visual' },
   { type: 'gm',               label: 'gm',               group: 'visual' },
+  { type: 'synchro',          label: 'Synchro',          group: 'visual' },
   { type: 'basement',         label: 'Basement',         group: 'level' },
   { type: 'penthouse',        label: 'Penthouse',        group: 'level' },
 ];
@@ -26,7 +27,7 @@ const TRAIT_TYPES = [
 // Mirrors AutoBadgeStack / hasBadges logic in frontend/src/components/shared.js.
 // Keep in sync — drift between the two is what causes badge-vs-search disagreements.
 function matchesTrait(traits, type) {
-  const { zone, biome, level, chroma, mode, specialType, isOneOfOne, isGodmode, isS0, isLith0like, isGm, mysteryValue } = traits;
+  const { zone, biome, level, chroma, mode, specialType, isOneOfOne, isGodmode, isS0, isLith0like, isGm, isSynchro, mysteryValue } = traits;
   const isTerrain = mode === 'Terrain';
   switch (type) {
     case 'godmode':          return !!isGodmode;
@@ -45,6 +46,7 @@ function matchesTrait(traits, type) {
     case 'matrix':           return isTerrain && biome === 58 && zone === 'Intro Forest';
     case 'heartbeat':        return isTerrain && zone === '[BLOOD]' && chroma === 'Pulse';
     case 'gm':               return !!isGm;
+    case 'synchro':          return !!(isSynchro || specialType === 'Synchro');
     case 'basement':         return level === 1;
     case 'penthouse':        return level === 20;
     default: return false;

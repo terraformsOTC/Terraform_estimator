@@ -26,6 +26,7 @@ export const TRAIT_DESCRIPTIONS = {
   'matrix': 'Terrain mode parcels with the Intro Forest zone colour palette and Biome 58 character set. Digital rain in the Hypercastle.',
   'heartbeat': 'Terrain mode parcels with the [BLOOD] zone and a Pulse chroma. The beating heart of the Hypercastle.',
   'gm': 'Terrain mode parcels with a low ??? value and Biome 71 character set. Parcels with this trait print a clean "gm" in the heightmap animation.',
+  'synchro': 'Terrain mode parcels whose colours sweep across the heightmap as a single continuous, phase-locked wave rather than drifting out of sync. This is created by the intersection of hidden onchain animation parameters (Pulse or Hyper chroma, all seven interior elevation bands animated, and zero duration drift between bands — the opposite of Terraforms’ evolving animations) with smooth linear colour blending or banded and monochrome zone palettes.',
   'basement': 'Parcels on level 1, the bottom of the Hypercastle.',
   'penthouse': 'Parcels on level 20, the top of the Hypercastle.',
 };

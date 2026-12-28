@@ -23,6 +23,7 @@ const BADGE_KEY = {
   'matrix': 'Matrix',
   'heartbeat': 'Heartbeat',
   'gm': 'gm',
+  'synchro': 'Synchro',
   'basement': 'Basement',
   'penthouse': 'Penthouse',
 };
