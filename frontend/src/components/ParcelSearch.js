@@ -1,10 +1,10 @@
 'use client';
 import { useState } from 'react';
-import { parseParcelInput, MAX_MINTED_TOKEN_ID } from '@/lib/unmintedCoords.mjs';
+import { parseParcelInput, MAX_LEGACY_TOKEN_ID } from '@/lib/unmintedCoords.mjs';
 
-// One box, two kinds of answer: a minted token id or unminted coordinates
-// (e.g. 1-0-3 or Level 1 at {0, 3}) gives a valuation, an address or ENS name
-// gives everything that wallet holds.
+// One box, two kinds of answer: a token id (1–11,104, where 9,912–11,104 map
+// cleanly to unminted parcels — coordinates like 1-0-3 are also accepted) gives
+// a valuation, and an address or ENS name gives everything that wallet holds.
 const ADDRESS = /^0x[a-fA-F0-9]{40}$/;
 const ENS = /^[a-z0-9-]+(\.[a-z0-9-]+)*\.eth$/i;
 // Several wallets, comma-separated, open as one combined view. Matches the
@@ -51,7 +51,7 @@ export default function ParcelSearch({ onSearch, onAddress, loading }) {
     }
 
     if (/^\d+$/.test(raw)) {
-      setError(`Minted token IDs run 1–${MAX_MINTED_TOKEN_ID.toLocaleString('en-US')}. For unminted parcels, enter coordinates like 1-0-3.`);
+      setError(`Token IDs run 1–${MAX_LEGACY_TOKEN_ID.toLocaleString('en-US')}.`);
       return;
     }
 
@@ -59,13 +59,13 @@ export default function ParcelSearch({ onSearch, onAddress, loading }) {
     // entry used to get.
     setError(raw.startsWith('0x')
       ? 'That looks like an address but is not 42 characters.'
-      : 'Enter a token ID (1–9,911), unminted coordinates (e.g. 1-0-3), an ETH address, or an ENS name.');
+      : 'Enter a token ID, an ETH address, or an ENS name.');
   }
 
   return (
     <div className="max-w-3xl">
       <p className="mb-4 opacity-75 text-sm">
-        Enter a token ID (1–9,911), unminted coordinates (e.g. 1-0-3), or ETH address to get a valuation estimate. Input multiple ETH addresses separated by a comma for an aggregate view of their parcels.
+        Enter a token ID (1–11,104) or ETH address to get a valuation estimate. Input multiple ETH addresses separated by a comma for an aggregate view of their parcels.
       </p>
       <form onSubmit={handleSubmit} className="flex gap-2 items-center">
         <input
@@ -78,7 +78,7 @@ export default function ParcelSearch({ onSearch, onAddress, loading }) {
           inputMode="text"
           autoComplete="off"
           spellCheck="false"
-          aria-label="Token ID, unminted coordinates, or ETH address"
+          aria-label="Token ID or ETH address"
         />
         <button
           type="submit"
@@ -90,7 +90,7 @@ export default function ParcelSearch({ onSearch, onAddress, loading }) {
       </form>
       {error && <p className="mt-3 text-xs" style={{ color: '#f87171' }}>{error}</p>}
       <p className="mt-6 opacity-55 text-xs">
-        Estimates are based on a hedonic pricing model weighted toward recent sales. This is not financial advice.
+        Estimates are based on a hedonic pricing model weighted toward recent sales. This is not financial advice. Unminted IDs are based on level and will not correspond to the true parcel number when minted.
       </p>
     </div>
   );
