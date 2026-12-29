@@ -1,6 +1,8 @@
 import { API_URL } from '@/components/shared';
+import { isUnmintedSlug } from '@/lib/unmintedCoords.mjs';
 
-// Edge-cached proxy for the backend's /image/:tokenId.
+// Edge-cached proxy for the backend's /image/:tokenId (minted) and
+// /unminted/svg/:coords (unminted).
 //
 // The listings page is ~145 thumbnails, each a ~30KB SVG served straight from
 // Render with no CDN in front of it (Render's own Cloudflare returns
@@ -28,22 +30,34 @@ const CACHE = 'public, max-age=3600, s-maxage=3600, stale-while-revalidate=86400
 export async function GET(request, { params }) {
   const { tokenId } = await params;
 
-  if (!/^\d+$/.test(tokenId)) {
-    return new Response('Invalid token ID', { status: 400 });
-  }
-  const id = parseInt(tokenId, 10);
-  if (id < 1 || id > MAX_TOKEN_ID) {
+  let upstreamUrl;
+  if (/^\d+$/.test(tokenId)) {
+    const id = parseInt(tokenId, 10);
+    if (id < 1 || id > MAX_TOKEN_ID) {
+      return new Response('Invalid token ID', { status: 400 });
+    }
+    upstreamUrl = `${API_URL}/image/${id}`;
+  } else if (isUnmintedSlug(tokenId)) {
+    upstreamUrl = `${API_URL}/unminted/svg/${tokenId}`;
+  } else {
     return new Response('Invalid token ID', { status: 400 });
   }
 
   let upstream;
   try {
     // no-store: the CDN is the cache layer here, not Next's data cache.
-    upstream = await fetch(`${API_URL}/image/${id}`, { cache: 'no-store' });
+    upstream = await fetch(upstreamUrl, { cache: 'no-store' });
   } catch (err) {
-    console.warn(`[img] ${id}: upstream unreachable — ${err?.message || err}`);
+    console.warn(`[img] ${tokenId}: upstream unreachable — ${err?.message || err}`);
     return new Response('Upstream unavailable', {
       status: 502,
+      headers: { 'Cache-Control': 'no-store' },
+    });
+  }
+
+  if (upstream.status === 404) {
+    return new Response('Not found', {
+      status: 404,
       headers: { 'Cache-Control': 'no-store' },
     });
   }

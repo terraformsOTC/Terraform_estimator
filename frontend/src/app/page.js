@@ -11,6 +11,7 @@ import UnmintedResult from '@/components/UnmintedResult';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import { EthIcon, API_URL, Footer, shortAddr } from '@/components/shared';
 import { useWishlistMarks } from '@/lib/wishlist';
+import { parseParcelInput, formatUnmintedSlug } from '@/lib/unmintedCoords.mjs';
 
 function PortfolioStats({ data }) {
   // Totals come from the backend already summed on both sides: totalEstimatedValue
@@ -51,10 +52,10 @@ function TokenParamHandler({ onToken, onAddress }) {
   const onAddressRef = useRef(onAddress);
 
   useEffect(() => {
-    const token = searchParams.get('token');
+    const token = searchParams.get('token') || searchParams.get('parcel');
     if (token) {
-      const id = parseInt(token, 10);
-      if (!isNaN(id) && id >= 1 && id <= 11104) onTokenRef.current(id);
+      const parsed = parseParcelInput(token);
+      if (parsed) onTokenRef.current(parsed);
     }
     const address = searchParams.get('address');
     if (address) onAddressRef.current(address);
@@ -74,7 +75,7 @@ function TokenParamHandler({ onToken, onAddress }) {
 function LandingCarousel({ suppressed }) {
   const searchParams = useSearchParams();
   if (suppressed) return null;
-  if (searchParams.get('token') || searchParams.get('address')) return null;
+  if (searchParams.get('token') || searchParams.get('parcel') || searchParams.get('address')) return null;
   return (
     <div className="px-6">
       <BestTerrainCarousel />
@@ -123,6 +124,7 @@ export default function Home() {
   const [error, setError] = useState(null);
   const [ethUsd, setEthUsd] = useState(null);
   const walletFetchId = useRef(0);
+  const searchFetchId = useRef(0);
   const walletAddressRef = useRef(walletAddress);
   useEffect(() => { walletAddressRef.current = walletAddress; }, [walletAddress]);
 
@@ -177,14 +179,14 @@ export default function Home() {
   useEffect(() => {
     const onPop = () => {
       const params = new URLSearchParams(window.location.search);
-      const token = params.get('token');
+      const token = params.get('token') || params.get('parcel');
       const address = params.get('address');
 
       if (token) {
-        const id = parseInt(token, 10);
-        if (!Number.isNaN(id) && id >= 1 && id <= 11104) {
+        const parsed = parseParcelInput(token);
+        if (parsed) {
           setView('search');
-          searchParcel(id);
+          searchParcel(parsed);
           return;
         }
       }
@@ -194,6 +196,7 @@ export default function Home() {
       }
       // Bare "/" — back to the landing page, results cleared so the rail returns.
       walletFetchId.current += 1;   // abandon any wallet fetch still in flight
+      searchFetchId.current += 1;   // abandon any parcel fetch still in flight
       setSearchResult(null);
       setUnmintedResult(null);
       setWhaleData(null);
@@ -253,31 +256,50 @@ export default function Home() {
 
   // Same contract as loadWalletByAddress: `pushUrl` when the search box is the
   // caller, so the result is linkable and the back button works; not set when the
-  // ?token= deep link is, which would push the entry twice. No resolution step
-  // here — a token id is already canonical, so there is nothing to replace after.
-  async function searchParcel(tokenId, { pushUrl = false } = {}) {
+  // ?token= deep link is, which would push the entry twice. Legacy unminted queue
+  // IDs (9912–11104) resolve and canonicalise via replaceState to ?token=L-x-y.
+  async function searchParcel(query, { pushUrl = false } = {}) {
+    const parsed = typeof query === 'object' && query !== null ? query : parseParcelInput(query);
+    if (!parsed) return;
+    const myId = ++searchFetchId.current;
     setLoading(true);
     setError(null);
     setSearchResult(null);
     setUnmintedResult(null);
-    if (pushUrl) window.history.pushState({}, '', `/?token=${tokenId}`);
+    if (pushUrl) {
+      const initialParam = parsed.kind === 'unminted-coords' ? parsed.slug : parsed.tokenId;
+      window.history.pushState({}, '', `/?token=${initialParam}`);
+    }
     try {
-      if (tokenId >= 1 && tokenId <= 9911) {
-        const res = await fetch(`${API_URL}/estimate/${tokenId}`);
+      if (parsed.kind === 'minted') {
+        const res = await fetch(`${API_URL}/estimate/${parsed.tokenId}`);
+        if (myId !== searchFetchId.current) return;
         const data = await res.json();
         if (!res.ok) throw new Error(data.error);
         setSearchResult(data);
-      } else {
-        const unmintedId = tokenId - 9911;
-        const res = await fetch(`${API_URL}/unminted/search?id=${unmintedId}`);
+      } else if (parsed.kind === 'unminted-coords') {
+        const res = await fetch(`${API_URL}/unminted/search?level=${parsed.level}&x=${parsed.x}&y=${parsed.y}`);
+        if (myId !== searchFetchId.current) return;
         const data = await res.json();
         if (!res.ok) throw new Error(data.error);
         setUnmintedResult(data);
+        if (!pushUrl && window.location.search !== `?token=${parsed.slug}`) {
+          window.history.replaceState({}, '', `/?token=${parsed.slug}`);
+        }
+      } else {
+        const res = await fetch(`${API_URL}/unminted/search?id=${parsed.unmintedId}`);
+        if (myId !== searchFetchId.current) return;
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        setUnmintedResult(data);
+        const slug = data.traits?.coords || formatUnmintedSlug(data.traits.level, data.traits.x, data.traits.y);
+        if (slug) window.history.replaceState({}, '', `/?token=${slug}`);
       }
     } catch (err) {
+      if (myId !== searchFetchId.current) return;
       setError(err.message || 'Failed to fetch parcel data.');
     } finally {
-      setLoading(false);
+      if (myId === searchFetchId.current) setLoading(false);
     }
   }
 

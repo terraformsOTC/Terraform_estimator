@@ -1,15 +1,19 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import { SpecialBadge, AutoBadgeStack, TraitRow, SimpleRow, MysteryRow, getLevelCategory, getZoneLoreUrl, HedonicEstimate, LowConfidenceFooter } from './shared';
 import { lowConfidenceNote } from '../lib/rareNote.mjs';
-import TerraformAnimation from './TerraformAnimation';
+import { formatUnmintedSlug, formatUnmintedTitle } from '../lib/unmintedCoords.mjs';
+import { loadParcelHtml } from '../lib/parcelPauser';
 import { ParcelGlyphRows, useAnimationHeight } from './ParcelGlyphRows';
 
 export default function UnmintedResult({ parcel, ethUsd }) {
-  const { traits, pricing, pricingV2, evidence, animData } = parcel;
-  const { id, level, x, y, biome, zone, chroma, seed, mysteryValue, mysteryOutlier, specialType } = traits;
+  const { traits, pricing, pricingV2, evidence } = parcel;
+  const { level, x, y, biome, zone, chroma, seed, mysteryValue, mysteryOutlier } = traits;
   const { estimatedValue, floor, zoneCategory, biomeCategory, isSpecial } = pricing;
 
+  const coords = traits.coords || formatUnmintedSlug(level, x, y);
+  const title = formatUnmintedTitle(level, x, y);
   const levelCategory = getLevelCategory(level);
   const lowConf = lowConfidenceNote(pricingV2, traits, evidence);
   const { columnRef, rowsRef, width, height } = useAnimationHeight();
@@ -18,9 +22,13 @@ export default function UnmintedResult({ parcel, ethUsd }) {
     <div className="max-w-3xl">
       <div className="flex flex-col md:flex-row gap-8">
       <div className="flex-shrink-0">
-        <UnmintedAnimation animData={animData} width={width} height={height} />
+        <UnmintedFrame coords={coords} title={title} width={width} height={height} />
         <div className="mt-1">
-          <p className="opacity-75 text-xs">#{id} · X{x}/Y{y}</p>
+          <p className="opacity-75 text-xs">
+            <a href={`https://terraforms.art/parcel/${coords}`} target="_blank" rel="noopener noreferrer" className="no-underline">
+              {title}
+            </a>
+          </p>
           <p className="opacity-55 text-xs">{zone}/B{biome}/{chroma || 'Flow'}/L{level}</p>
         </div>
       </div>
@@ -55,7 +63,7 @@ export default function UnmintedResult({ parcel, ethUsd }) {
           <UnmintedSpecialRow traits={traits} />
         </div>
 
-        <UnmintedLinks level={level} x={x} y={y} zone={zone} />
+        <UnmintedLinks coords={coords} level={level} x={x} y={y} zone={zone} />
       </div>
       </div>
       <LowConfidenceFooter note={lowConf} />
@@ -77,15 +85,56 @@ function UnmintedSpecialRow({ traits }) {
   );
 }
 
-function UnmintedAnimation({ animData, width, height }) {
-  return <TerraformAnimation animData={animData} width={width} height={height} />;
+// Sandboxed iframe running the exact on-chain tokenHTML (matching ParcelResult
+// and terraforms.art/parcel/L-x-y). Uses srcDoc fetched via loadParcelHtml so
+// strict frame-src / X-Frame-Options stay intact and hover-cached parcels open
+// immediately.
+function UnmintedFrame({ coords, title, width, height }) {
+  const [html, setHtml] = useState(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    setHtml(null);
+    loadParcelHtml(coords).then(
+      (doc) => { if (!cancelled) setHtml(doc); },
+      () => {},
+    );
+    return () => { cancelled = true; };
+  }, [coords]);
+
+  return (
+    <div className="relative" style={{ width, height }}>
+      <span className="flex bg-placeholder w-full animate-pulse absolute top-0 left-0" style={{ height: '100%' }} />
+      {html && (
+        <iframe
+          srcDoc={html}
+          title={title}
+          scrolling="no"
+          sandbox="allow-scripts"
+          style={{
+            width,
+            height,
+            border: 'none',
+            display: 'block',
+            position: 'absolute',
+            top: 0,
+            left: 0,
+          }}
+        />
+      )}
+    </div>
+  );
 }
 
-function UnmintedLinks({ level, x, y, zone }) {
+function UnmintedLinks({ coords, level, x, y, zone }) {
+  const terraformsArtUrl = `https://terraforms.art/parcel/${coords}`;
   const terrafansUrl = `https://terrafans.xyz/all/index.php?level=${level}&x=${x}&y=${y}`;
   const loreUrl = getZoneLoreUrl(zone);
   return (
-    <div className="flex gap-1.5 mt-1">
+    <div className="flex gap-1.5 mt-1 flex-wrap">
+      <a href={terraformsArtUrl} target="_blank" rel="noopener noreferrer" className="btn-primary btn-xs no-underline">
+        [terraforms.art ↗]
+      </a>
       <a href={terrafansUrl} target="_blank" rel="noopener noreferrer" className="btn-primary btn-xs no-underline">
         [terrafans ↗]
       </a>

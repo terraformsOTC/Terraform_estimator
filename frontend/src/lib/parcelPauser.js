@@ -34,13 +34,23 @@ export function withPauser(html) {
   return PAUSER + html;
 }
 
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+const COORD_SLUG = /^\d{1,2}-\d{1,2}-\d{1,2}$/;
+
 const cache = new Map();
 
-/** tokenHTML for a parcel, once per page per parcel (mathcastles serves it with CORS open). */
+/**
+ * tokenHTML for a parcel, once per page per parcel.
+ * Minted token IDs load from Mathcastles (CORS open); unminted coordinate
+ * slugs ("1-0-3") load exact on-chain tokenHTML from the Estimator API.
+ */
 export function loadParcelHtml(tokenId) {
   const key = String(tokenId);
   if (!cache.has(key)) {
-    const p = fetch(`https://tokens.mathcastles.xyz/terraforms/token-html/${key}`)
+    const url = COORD_SLUG.test(key)
+      ? `${API_URL}/unminted/html/${key}`
+      : `https://tokens.mathcastles.xyz/terraforms/token-html/${key}`;
+    const p = fetch(url)
       .then((r) => {
         if (!r.ok) throw new Error(`token-html ${r.status}`);
         return r.text();

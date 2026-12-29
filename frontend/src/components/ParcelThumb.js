@@ -2,6 +2,7 @@
 
 import { parcelImage } from './shared';
 import usePausableParcel from './usePausableParcel';
+import { formatParcelAlt } from '@/lib/unmintedCoords.mjs';
 
 // Static SVG thumbnail that plays the parcel's on-chain tokenHTML while hovered and,
 // on leaving, holds still on the frame it reached; the next hover carries on from
@@ -19,12 +20,13 @@ export default function ParcelThumb({
   onImgError = null,
 }) {
   const { boxRef, frameRef, html, shown, onEnter: enter, onLeave: leave, onFrameLoad } = usePausableParcel(tokenId);
+  const label = formatParcelAlt(tokenId);
 
   const iframe = html ? (
     <iframe
       ref={frameRef}
       srcDoc={html}
-      title={`Parcel ${tokenId} animation`}
+      title={`${label} animation`}
       scrolling="no"
       sandbox="allow-scripts"
       aria-hidden="true"
@@ -54,7 +56,7 @@ export default function ParcelThumb({
       >
         <img
           src={parcelImage(tokenId)}
-          alt={`Parcel ${tokenId}`}
+          alt={label}
           className={imgClassName || 'absolute inset-0 w-full h-full cursor-pointer transition-opacity opacity-100'}
           loading="lazy"
           decoding="async"
@@ -76,7 +78,7 @@ export default function ParcelThumb({
     >
       <img
         src={parcelImage(tokenId)}
-        alt={`Parcel ${tokenId}`}
+        alt={label}
         width={width}
         height={height}
         loading="lazy"
