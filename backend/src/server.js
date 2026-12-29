@@ -2053,18 +2053,23 @@ app.get('/wallet/:address/activity', async (req, res) => {
 });
 
 // ─── UNMINTED PARCELS ──────────────────────────────────────────────────────────
+const {
+  parseUnmintedCoords,
+  buildUnmintedSvg,
+  buildUnmintedHtml,
+} = require('./unmintedRenderer');
 const UNMINTED_PARCELS = require('./unminted-parcels.json');
 // Build lookup maps: by coordinate and by sequential ID
 const UNMINTED_LOOKUP    = new Map(UNMINTED_PARCELS.map(p => [`${p.level}/${p.x}/${p.y}`, p]));
 const UNMINTED_ID_LOOKUP = new Map(UNMINTED_PARCELS.map(p => [p.id, p]));
 
-// Animation data (grid + colors per parcel) — optional, loaded separately.
+// Animation data (grid + colors + exact on-chain easing per parcel) — optional,
+// loaded separately.
 // UNMINTED_ANIM_LOOKUP: keyed by coord, includes inline fontData (used by
-//   /unminted/search to serve the full preview in one round-trip).
-// UNMINTED_ANIM_BY_ID: keyed by sequential id, fontIndex only (used by
-//   /unminted/anim/:id for thumbnail cards — payload stays ~2KB).
-// UNMINTED_FONT_ARRAY: served on-demand via /unminted/font/:idx so thumb
-//   cards can dedupe font fetches by index.
+//   /unminted/search, /unminted/html/:coords, and /unminted/svg/:coords).
+// UNMINTED_ANIM_BY_ID: keyed by sequential id, fontIndex only (legacy alias
+//   for /unminted/anim/:id).
+// UNMINTED_FONT_ARRAY: served on-demand via /unminted/font/:idx.
 let UNMINTED_ANIM_LOOKUP = new Map();
 let UNMINTED_ANIM_BY_ID  = new Map();
 let UNMINTED_FONT_ARRAY  = [];
@@ -2078,6 +2083,11 @@ try {
       fontSize: p.fontSize || 15,
       fontWeight: p.fontWeight || null,
       animClasses: p.animClasses || [],
+      easing: p.easing || 'steps(1)',
+      isPlague: !!p.isPlague,
+      altColors: p.altColors || null,
+      bgDuration: p.bgDuration || 0,
+      bgDelay: p.bgDelay || 0,
       fontIndex: p.fontIndex ?? null,
     };
     UNMINTED_ANIM_LOOKUP.set(`${p.level}/${p.x}/${p.y}`, {
@@ -2097,6 +2107,44 @@ try {
   console.warn('[startup] unminted-animation.json not found — animations disabled');
 }
 
+function lookupUnmintedByParam(raw) {
+  if (typeof raw !== 'string') return null;
+  const parsed = parseUnmintedCoords(raw);
+  if (parsed) return UNMINTED_LOOKUP.get(parsed.key) || null;
+  if (/^\d+$/.test(raw.trim())) {
+    const id = parseInt(raw.trim(), 10);
+    return UNMINTED_ID_LOOKUP.get(id) || null;
+  }
+  return null;
+}
+
+// Static frame-0 SVG and exact on-chain animated HTML for unminted parcels.
+// Mounted with imageLimiter (1000/min, matching /image/:tokenId) before the
+// 200/min /unminted limiter so /traits pages with dozens of unminted cards
+// never 429 on shift-refresh or rapid hover.
+app.get('/unminted/svg/:coords', imageLimiter, (req, res) => {
+  const parcel = lookupUnmintedByParam(req.params.coords);
+  if (!parcel) return res.status(404).send('Unminted parcel not found');
+  const anim = UNMINTED_ANIM_LOOKUP.get(`${parcel.level}/${parcel.x}/${parcel.y}`);
+  if (!anim) return res.status(503).send('Animation data unavailable');
+  const svg = buildUnmintedSvg(anim, anim.fontData);
+  setSvgResponseHeaders(res);
+  res.setHeader('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
+  res.send(svg);
+});
+
+app.get('/unminted/html/:coords', imageLimiter, (req, res) => {
+  const parcel = lookupUnmintedByParam(req.params.coords);
+  if (!parcel) return res.status(404).send('Unminted parcel not found');
+  const anim = UNMINTED_ANIM_LOOKUP.get(`${parcel.level}/${parcel.x}/${parcel.y}`);
+  if (!anim) return res.status(503).send('Animation data unavailable');
+  const html = buildUnmintedHtml(anim, anim.fontData);
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', 'public, max-age=3600, stale-while-revalidate=86400');
+  res.send(html);
+});
+
 app.use('/unminted', standardLimiter);
 
 // Shared handler: resolve a parcel, price it, and attach anim data
@@ -2107,7 +2155,8 @@ app.use('/unminted', standardLimiter);
 function unmintedTraits(parcel) {
   const isGm = parcel.biome === 71 && parcel.mode === 'Terrain'
     && parcel.mysteryValue != null && parcel.mysteryValue < MYSTERY_P5;
-  return { ...parcel, isS0: false, isGodmode: false, isOneOfOne: false, isLith0like: false, isGm, isSynchro: !!parcel.isSynchro };
+  const coords = `${parcel.level}-${parcel.x}-${parcel.y}`;
+  return { ...parcel, coords, isS0: false, isGodmode: false, isOneOfOne: false, isLith0like: false, isGm, isSynchro: !!parcel.isSynchro };
 }
 
 async function resolveUnminted(parcel, res) {
@@ -2125,10 +2174,21 @@ async function resolveUnminted(parcel, res) {
   res.json({ traits, pricing, pricingV2, evidence: evidenceFor(traits), floorIsLive, animData });
 }
 
-// GET /unminted/search?id=N  — lookup by sequential id (1–1193)
+// GET /unminted/search?coords=1-0-3  — canonical lookup by Hypercastle coordinates
 // GET /unminted/search?level=L&x=X&y=Y  — lookup by coordinates
+// GET /unminted/search?id=N  — legacy lookup by sequential id (1–1193)
 app.get('/unminted/search', async (req, res) => {
   try {
+    if (req.query.coords !== undefined) {
+      const parsed = parseUnmintedCoords(String(req.query.coords));
+      if (!parsed) {
+        return res.status(400).json({ error: 'Invalid coordinates (expected e.g. 1-0-3).' });
+      }
+      const parcel = UNMINTED_LOOKUP.get(parsed.key);
+      if (!parcel) return res.status(404).json({ error: `No unminted parcel found at Level ${parsed.level} at {${parsed.x}, ${parsed.y}}.` });
+      return await resolveUnminted(parcel, res);
+    }
+
     if (req.query.id !== undefined) {
       const id = parseInt(req.query.id, 10);
       if (isNaN(id) || id < 1 || id > UNMINTED_PARCELS.length) {
@@ -2143,10 +2203,10 @@ app.get('/unminted/search', async (req, res) => {
     const x     = parseInt(req.query.x, 10);
     const y     = parseInt(req.query.y, 10);
     if (isNaN(level) || isNaN(x) || isNaN(y)) {
-      return res.status(400).json({ error: 'Provide either id=N or level=L&x=X&y=Y.' });
+      return res.status(400).json({ error: 'Provide coords=L-x-y, level=L&x=X&y=Y, or id=N.' });
     }
     const parcel = UNMINTED_LOOKUP.get(`${level}/${x}/${y}`);
-    if (!parcel) return res.status(404).json({ error: `No unminted parcel found at L${level}/X${x}/Y${y}.` });
+    if (!parcel) return res.status(404).json({ error: `No unminted parcel found at Level ${level} at {${x}, ${y}}.` });
     return await resolveUnminted(parcel, res);
   } catch (err) {
     console.error('[unminted/search]', err.message);
@@ -2188,8 +2248,10 @@ const { TRAIT_TYPES, matchesTrait } = require('./traitTypes');
 function augmentUnmintedTraits(parcel) {
   const isGm = parcel.biome === 71 && parcel.mode === 'Terrain'
     && parcel.mysteryValue != null && parcel.mysteryValue < MYSTERY_P5;
+  const coords = `${parcel.level}-${parcel.x}-${parcel.y}`;
   return {
     ...parcel,
+    coords,
     isS0: false,
     isGodmode: false,
     isOneOfOne: parcel.specialType === '1of1',
@@ -2221,9 +2283,10 @@ function getTraitsIndex() {
   for (const parcel of UNMINTED_PARCELS) {
     const traits = augmentUnmintedTraits(parcel);
     const tokenId = 9911 + parcel.id;
+    const coords = traits.coords;
     for (const t of TRAIT_TYPES) {
       if (matchesTrait(traits, t.type)) {
-        index[t.type].parcels.push({ tokenId, unmintedId: parcel.id, traits, isUnminted: true });
+        index[t.type].parcels.push({ tokenId, unmintedId: parcel.id, coords, traits, isUnminted: true });
       }
     }
   }
