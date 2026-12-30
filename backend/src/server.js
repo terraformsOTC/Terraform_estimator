@@ -2539,6 +2539,19 @@ setInterval(() => {
   console.log(`[mem] rss ${m.rss} MB, heap ${m.heapUsed}/${m.heapLimit} MB, external ${m.external} MB, bid spans ${LIVE_BIDS.size}`);
 }, 15 * 60 * 1000).unref();
 
+const SECURITY_TXT = [
+  'Contact: mailto:terraformsotc@protonmail.com',
+  'Expires: 2027-12-29T00:00:00.000Z',
+  'Preferred-Languages: en',
+  'Canonical: https://terraform-estimator.onrender.com/.well-known/security.txt',
+  'Policy: https://github.com/terraformsOTC/Terraform_estimator/blob/main/SECURITY.md',
+  '',
+].join('\n');
+
+app.get('/.well-known/security.txt', standardLimiter, (_req, res) => {
+  res.set({ 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=86400' }).send(SECURITY_TXT);
+});
+
 app.use('/health', standardLimiter);
 app.get('/health', async (_req, res) => {
   const ageH = (iso) => {

@@ -187,7 +187,7 @@ export function Footer() {
       <a href="https://x.com/TerraformsOTC" target="_blank" rel="noopener noreferrer">
         TerraformsOTC
       </a>
-      . Want help buying or selling a parcel? Contact{' '}
+      . Want help buying or selling a parcel, or have a bug or security issue to report? Contact{' '}
       <a href="mailto:terraformsotc@protonmail.com">
         terraformsotc@protonmail.com
       </a>
