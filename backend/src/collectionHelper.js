@@ -156,7 +156,7 @@ const PICKS = {
   biome: { group: 'biomes', label: 'Biomes', noun: 'biome', description: 'One parcel in each chosen biome', parse: inList(ALL_BIOMES, Number), target: target.biome },
   chroma: { group: 'chromas', label: 'Chromas', noun: 'chroma', description: 'One parcel in each chosen chroma', parse: inList(CHROMAS, String), target: target.chroma },
   level: { group: 'levels', label: 'Levels', noun: 'level', description: 'One parcel at each chosen level', parse: inList(LEVELS, Number), target: target.level },
-  trait: { group: 'specials', all: 'specials', label: 'Special traits', noun: 'special trait', description: 'One parcel with each chosen special trait', parse: v => (SPECIAL_LABEL[v] ? v : null), target: target.trait },
+  trait: { group: 'specials', all: 'specials', label: 'Special traits', noun: 'special trait', description: 'One parcel with each chosen special trait', parse: v => (Object.hasOwn(SPECIAL_LABEL, v) ? v : null), target: target.trait },
   blade: { group: 'blades', all: 'blades', label: 'Blades', noun: 'blade', description: 'One parcel with each chosen blade', parse: inList(BLADES, Number), target: target.blade },
   glyph: { group: 'glyphs', all: 'glyphs', label: 'Origin glyph sets', noun: 'glyph set', description: 'One origin parcel animating each chosen glyph set', parse: inList(GLYPH_SETS, Number), target: target.glyph },
 };
@@ -177,10 +177,11 @@ function buildRubric({ presets = [] } = {}) {
   const seen = new Set();
   const picked = new Map(); // pick kind -> its group, while built from single picks
   for (const id of presets) {
-    const sid = MOVED_GOALS[String(id)] ?? String(id);
+    const raw = String(id);
+    const sid = Object.hasOwn(MOVED_GOALS, raw) ? MOVED_GOALS[raw] : raw;
     const colon = sid.indexOf(':');
     const kind = colon > 0 ? sid.slice(0, colon) : null;
-    const pick = kind ? PICKS[kind] : null;
+    const pick = kind && Object.hasOwn(PICKS, kind) ? PICKS[kind] : null;
     if (pick) {
       const value = pick.parse(sid.slice(colon + 1));
       if (value == null) throw new RubricError(`unknown ${pick.noun} "${sid.slice(colon + 1, colon + 41)}"`);

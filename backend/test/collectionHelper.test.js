@@ -335,3 +335,9 @@ test('the catalog offers both neighbour goals', () => {
   const n = c.presets.filter(p => p.category === 'neighbours').map(p => [p.id, p.label]);
   assert.deepEqual(n, [['neighbours', 'Neighbours'], ['diagonals', 'Diagonal neighbours']]);
 });
+
+test('buildRubric rejects Object.prototype keys as RubricError instead of throwing TypeError', () => {
+  for (const bad of ['__proto__', 'constructor', 'toString', 'constructor:x', '__proto__:x', 'trait:constructor', 'trait:__proto__']) {
+    assert.throws(() => buildRubric({ presets: [bad] }), RubricError, `expected RubricError for ${bad}`);
+  }
+});
