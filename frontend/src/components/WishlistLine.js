@@ -39,7 +39,7 @@ export default function WishlistLine({ wishlist, count, page = 'listings', extra
   const words = WORDS[page];
   const star = <span style={{ color: WISHLIST_COLOR }}>★</span>;
   if (wishlist?.error && status !== 'on') {
-    return <div className="mb-4 text-xs" style={{ color: '#e8b86c' }}>{star} {wishlist.error}</div>;
+    return <div className="mb-4 text-xs est-note-text inline-block">{star} {wishlist.error}</div>;
   }
   if (status === 'off') return null;
   const edit = <a href="/helper" className="opacity-70 hover:opacity-100">[edit wishlist]</a>;

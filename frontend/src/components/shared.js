@@ -71,7 +71,7 @@ export function LowConfidenceTag({ note }) {
     <p className="mt-1.5">
       <span
         className="inline-block text-xs px-1 opacity-55"
-        style={{ border: '1px solid currentColor' }}
+        style={{ border: '1px solid currentColor', borderRadius: '3px' }}
         title={rareTitle(note)}
       >
         Low confidence estimate*
@@ -94,8 +94,9 @@ export function UniquelyDesirableTag({ desirable }) {
   return (
     <p className="mt-1.5">
       <span
-        className="inline-block text-xs px-1"
-        style={{ color: '#7dd3a0', border: '1px solid #7dd3a0', opacity: 0.9 }}
+        className="inline-block text-xs px-1 est-badge"
+        data-badge-kind="good"
+        style={{ '--std-color': '#7dd3a0', opacity: 0.9 }}
         title={desirable.text}
       >
         {desirable.label || 'Uniquely desirable'}
@@ -159,7 +160,7 @@ function ListingRow({ listing }) {
         target="_blank"
         rel="noopener noreferrer"
         className="no-underline"
-        style={{ color: '#7dd3a0' }}
+        style={{ color: 'var(--est-listing-link)' }}
       >
         {listing.price.toFixed(2)} {listing.currency} ↗
       </a>
@@ -199,7 +200,11 @@ export function MysteryBadge({ outlier, opacity = 0.8 }) {
   if (!outlier) return null;
   const color = outlier === 'high' ? '#ffd700' : '#f87171';
   return (
-    <span className="text-xs px-1" style={{ color, border: `1px solid ${color}`, opacity }}>
+    <span
+      className="text-xs px-1 est-badge"
+      data-badge-kind={outlier === 'high' ? 'warn' : 'bad'}
+      style={{ '--std-color': color, opacity }}
+    >
       {outlier === 'high' ? 'high ???' : 'low ???'}
     </span>
   );
@@ -247,22 +252,22 @@ export function getZoneLoreUrl(zone) {
 export function vsModelColor(discount) {
   const sig = -discount; // positive when overpriced
   const mag = Math.abs(sig);
-  if (mag < 0.05) return 'rgba(232,232,232,0.5)';
+  if (mag < 0.05) return 'var(--est-delta-neutral)';
   if (sig < 0) {
-    if (mag >= 0.4) return '#4ade80';
-    if (mag >= 0.2) return '#86efac';
-    return '#d1fae5';
+    if (mag >= 0.4) return 'var(--est-delta-good-strong)';
+    if (mag >= 0.2) return 'var(--est-delta-good-mid)';
+    return 'var(--est-delta-good-soft)';
   }
-  if (mag >= 0.4) return '#f87171';
-  if (mag >= 0.2) return '#fca5a5';
-  return '#fecaca';
+  if (mag >= 0.4) return 'var(--est-delta-bad-strong)';
+  if (mag >= 0.2) return 'var(--est-delta-bad-mid)';
+  return 'var(--est-delta-bad-soft)';
 }
 
 export const CATEGORY_COLORS = {
-  Mythical: '#ffe401',
-  Rare: '#84488b',
-  Premium: '#b0d6fa',
-  'Uncommon': '#7ffcc4',
+  Mythical: 'var(--tier-mythical)',
+  Rare: 'var(--tier-rare)',
+  Premium: 'var(--tier-premium)',
+  'Uncommon': 'var(--tier-uncommon)',
   Floor: 'inherit',
 };
 
@@ -306,7 +311,7 @@ export function SpecialBadge({ type, config: cfg, opacity = 0.85 }) {
   const config = cfg ?? SPECIAL_TYPE_BADGES[type];
   if (!config) return null;
   return (
-    <span className="text-xs px-1" style={{ color: config.color, border: `1px solid ${config.color}`, opacity }}>
+    <span className="text-xs px-1 est-badge" style={{ '--std-color': config.color, opacity }}>
       {config.label}
     </span>
   );
@@ -376,12 +381,12 @@ export function topCategory(zoneCategory, biomeCategory, level) {
 export function TraitRow({ label, value, category }) {
   const color = CATEGORY_COLORS[category] || 'inherit';
   return (
-    <div className="flex justify-between items-center border-b pb-2 mb-2" style={{ borderColor: 'rgba(232,232,232,0.08)' }}>
+    <div className="flex justify-between items-center border-b pb-2 mb-2" style={{ borderColor: 'var(--border-subtle)' }}>
       <span className="text-sm opacity-65">{label}</span>
       <div className="flex items-center gap-2">
         <span className="text-sm">{value}</span>
         {category && category !== 'Floor' && (
-          <span className="text-xs px-1" style={{ color, border: `1px solid ${color}`, opacity: 0.85 }}>
+          <span className="text-xs px-1 est-badge" data-badge-kind="tier" style={{ '--std-color': color, opacity: 0.85 }}>
             {category}
           </span>
         )}
@@ -392,7 +397,7 @@ export function TraitRow({ label, value, category }) {
 
 export function SimpleRow({ label, value }) {
   return (
-    <div className="flex justify-between items-center border-b pb-2 mb-2" style={{ borderColor: 'rgba(232,232,232,0.08)' }}>
+    <div className="flex justify-between items-center border-b pb-2 mb-2" style={{ borderColor: 'var(--border-subtle)' }}>
       <span className="text-sm opacity-65">{label}</span>
       <span className="text-sm">{value}</span>
     </div>
@@ -404,12 +409,16 @@ export function MysteryRow({ value, outlier }) {
   const isLow  = outlier === 'low';
   const accent = isHigh ? '#ffd700' : isLow ? '#f87171' : null;
   return (
-    <div className="flex justify-between items-center border-b pb-2 mb-2" style={{ borderColor: 'rgba(232,232,232,0.08)' }}>
+    <div className="flex justify-between items-center border-b pb-2 mb-2" style={{ borderColor: 'var(--border-subtle)' }}>
       <span className="text-sm" style={{ opacity: accent ? 0.8 : 0.5 }}>???</span>
       <div className="flex items-center gap-2">
         <span className="text-sm" style={{ opacity: accent ? 1 : 0.5 }}>{value.toLocaleString('en-US')}</span>
         {accent && (
-          <span className="text-xs px-1" style={{ color: accent, border: `1px solid ${accent}`, opacity: 0.85 }}>
+          <span
+            className="text-xs px-1 est-badge"
+            data-badge-kind={isHigh ? 'warn' : 'bad'}
+            style={{ '--std-color': accent, opacity: 0.85 }}
+          >
             {isHigh ? 'high ???' : 'low ???'}
           </span>
         )}

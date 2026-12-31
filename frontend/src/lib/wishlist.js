@@ -17,10 +17,10 @@ import { API_URL } from '@/components/shared';
 
 const KEY = 'helper:v1';
 
-// Pink: not a colour the listings page already uses for a trait, a tier or the
-// price-vs-model badge.
-export const WISHLIST_COLOR = '#f472b6';
-export const WISHLIST_TINT = 'rgba(244,114,182,0.08)';
+// Classic Standard mode uses pink; on-chain zone themes remap these variables
+// to pure smart-contract colours in globals.css.
+export const WISHLIST_COLOR = 'var(--est-wishlist)';
+export const WISHLIST_TINT = 'var(--est-wishlist-tint)';
 
 // ─── storage ─────────────────────────────────────────────────────────────────
 export function readHelper() {

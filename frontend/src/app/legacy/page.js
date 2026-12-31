@@ -108,7 +108,7 @@ export default function LegacyPage() {
         </div>
 
         <div className="px-6">
-          <div className="mb-8 max-w-lg border px-4 py-3" style={{ borderColor: 'rgba(232, 232, 232, 0.12)' }}>
+          <div className="mb-8 max-w-lg border px-4 py-3" style={{ borderColor: 'var(--border-color)' }}>
             <p className="text-xs opacity-70">retired model — the site prices on the current one.</p>
             <p className="text-xs opacity-45 mt-2">
               v1 set its multipliers by hand against rarity tiers. It reads high against what parcels
@@ -147,7 +147,7 @@ export default function LegacyPage() {
           </form>
           <p className="text-xs opacity-45 mb-8">minted parcels only ({MIN_TOKEN_ID}–{MAX_TOKEN_ID.toLocaleString()}).</p>
 
-          {error && <p className="text-sm mb-8" style={{ color: '#e06c6c' }}>{error}</p>}
+          {error && <p className="text-sm mb-8 est-error-text inline-block">{error}</p>}
 
           {parcel && (
             <ErrorBoundary>

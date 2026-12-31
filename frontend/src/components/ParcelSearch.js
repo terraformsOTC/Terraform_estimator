@@ -88,7 +88,7 @@ export default function ParcelSearch({ onSearch, onAddress, loading }) {
           {loading ? '[loading...]' : '[estimate]'}
         </button>
       </form>
-      {error && <p className="mt-3 text-xs" style={{ color: '#f87171' }}>{error}</p>}
+      {error && <p className="mt-3 text-xs est-error-text inline-block">{error}</p>}
       <p className="mt-6 opacity-55 text-xs">
         Estimates are based on a hedonic pricing model weighted toward recent sales. This is not financial advice. Unminted IDs are based on level and will not correspond to the true parcel number when minted.
       </p>

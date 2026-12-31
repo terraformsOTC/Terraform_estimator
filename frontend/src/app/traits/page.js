@@ -107,13 +107,13 @@ function TraitRow({ trait }) {
   );
   if (disabled) {
     return (
-      <div className={className} style={{ borderColor: 'rgba(232,232,232,0.08)' }}>
+      <div className={className} style={{ borderColor: 'var(--border-subtle)' }}>
         {content}
       </div>
     );
   }
   return (
-    <a href={`/traits/${trait.type}`} className={className} style={{ borderColor: 'rgba(232,232,232,0.08)' }}>
+    <a href={`/traits/${trait.type}`} className={className} style={{ borderColor: 'var(--border-subtle)' }}>
       {content}
     </a>
   );

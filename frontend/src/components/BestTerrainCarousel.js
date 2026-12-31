@@ -56,11 +56,11 @@ function ParcelCard({ parcel, rank }) {
         <ParcelArt tokenId={tokenId} width={CARD_W} height={CARD_H} />
         <span
           className="absolute top-1 left-1 text-xs px-1"
-          style={{ background: 'var(--bg-primary)', color: vsModelColor(discount), border: `1px solid ${vsModelColor(discount)}` }}
+          style={{ background: 'var(--bg-primary)', color: vsModelColor(discount), border: `1px solid ${vsModelColor(discount)}`, borderRadius: '3px' }}
         >
           {formatPct(discount)}
         </span>
-        <span className="absolute top-1 right-1 text-xs px-1 opacity-35" style={{ background: 'var(--bg-primary)' }}>
+        <span className="absolute top-1 right-1 text-xs px-1 opacity-35" style={{ background: 'var(--bg-primary)', borderRadius: '3px' }}>
           #{rank}
         </span>
       </div>

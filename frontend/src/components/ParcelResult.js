@@ -73,7 +73,7 @@ function SpecialTypeRow({ mode, specialType, isOneOfOne, isGodmode, isS0, isLith
   const hasNothing = headline.length === 0 && !hasBadges(traits);
 
   return (
-    <div className="flex justify-between items-center border-b pb-2 mb-2" style={{ borderColor: 'rgba(232,232,232,0.08)' }}>
+    <div className="flex justify-between items-center border-b pb-2 mb-2" style={{ borderColor: 'var(--border-subtle)' }}>
       <span className="text-sm opacity-65">special</span>
       <div className="flex items-center gap-2 flex-wrap justify-end">
         {headline.map(b => <SpecialBadge key={b.label} config={b} />)}

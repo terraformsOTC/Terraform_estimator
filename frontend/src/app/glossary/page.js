@@ -29,23 +29,23 @@ export default function GlossaryPage() {
             <li><strong>Scarcity</strong> is the number of the 9,911 minted parcels which carry that specific trait.</li>
           </ul>
           <GlossaryRow
-            badge={<CategoryBadge label="Mythical" color={CATEGORY_COLORS.Mythical} />}
+            badge={<CategoryBadge label="Mythical" color={CATEGORY_COLORS.Mythical} kind="tier" />}
             description="The most coveted traits in the collection. Parcels carrying a Mythical trait command a price multiple over 2.5×, and/or have a scarcity of 25 parcels or less where there is not enough sales data to calculate the multiple."
           />
           <GlossaryRow
-            badge={<CategoryBadge label="Rare" color={CATEGORY_COLORS.Rare} />}
+            badge={<CategoryBadge label="Rare" color={CATEGORY_COLORS.Rare} kind="tier" />}
             description="High-demand traits with a price multiple of 1.3× or more, and a scarcity of 100 parcels or less (<1% of the collection)."
           />
           <GlossaryRow
-            badge={<CategoryBadge label="Premium" color={CATEGORY_COLORS.Premium} />}
+            badge={<CategoryBadge label="Premium" color={CATEGORY_COLORS.Premium} kind="tier" />}
             description="Desirable traits that carry a price multiple of 1.1× or more, but fall short of Rare on either multiple or scarcity."
           />
           <GlossaryRow
-            badge={<CategoryBadge label="Uncommon" color={CATEGORY_COLORS['Uncommon']} />}
+            badge={<CategoryBadge label="Uncommon" color={CATEGORY_COLORS['Uncommon']} kind="tier" />}
             description="No significant multiple (under 1.1×), but has a scarcity value of 200 parcels or less."
           />
           <GlossaryRow
-            badge={<CategoryBadge label="Floor" color="rgba(232,232,232,0.4)" />}
+            badge={<CategoryBadge label="Floor" color="var(--tier-floor)" kind="muted" />}
             description="The most common traits with no price multiple and a scarcity value of 200 parcels or more."
           />
           <p className="text-sm opacity-65 leading-relaxed">
@@ -80,11 +80,11 @@ export default function GlossaryPage() {
           <GlossaryRow badge={<SpecialBadge type="Biome0" />}      description={TRAIT_DESCRIPTIONS['biome0']} />
           <GlossaryRow badge={<SpecialBadge type="Lith0like" />}   description={TRAIT_DESCRIPTIONS['lith0like']} />
           <GlossaryRow
-            badge={<CategoryBadge label="high ???" color="#ffd700" />}
+            badge={<CategoryBadge label="high ???" color="#ffd700" kind="warn" />}
             description="Parcels with a ??? value above 50,000. We still do not fully understand what this trait does, but it appears visually on parcels as a &quot;water level&quot; for cycling characters in the animation. This may be a resource that could be &quot;tapped&quot; in the future."
           />
           <GlossaryRow
-            badge={<CategoryBadge label="low ???" color="#f87171" />}
+            badge={<CategoryBadge label="low ???" color="#f87171" kind="bad" />}
             description="Parcels with a ??? value below 20,000. These are recognisable for their low &quot;water level&quot; of animated cycling characters, and are rarer than their high ??? value counterparts."
           />
           <GlossaryRow badge={<SpecialBadge type="Mesa" />}        description={TRAIT_DESCRIPTIONS['mesa']} />
@@ -121,7 +121,7 @@ function Section({ title, children }) {
   return (
     <section className="mb-12">
       <h2 className="text-lg mb-1 opacity-80">{title}</h2>
-      <div className="mb-4" style={{ borderBottom: '1px solid rgba(232,232,232,0.1)' }} />
+      <div className="mb-4" style={{ borderBottom: '1px solid var(--border-subtle)' }} />
       {children}
     </section>
   );
@@ -138,9 +138,9 @@ function GlossaryRow({ badge, description }) {
   );
 }
 
-function CategoryBadge({ label, color }) {
+function CategoryBadge({ label, color, kind }) {
   return (
-    <span className="text-xs px-1" style={{ color, border: `1px solid ${color}`, opacity: 0.85 }}>
+    <span className="text-xs px-1 est-badge" data-badge-kind={kind} style={{ '--std-color': color, opacity: 0.85 }}>
       {label}
     </span>
   );
@@ -151,7 +151,7 @@ function SetGlossaryRow({ name, color, description }) {
   return (
     <div className="mb-6">
       <div className="flex items-center gap-3 mb-1">
-        <span className="text-xs px-1" style={{ color, border: `1px solid ${color}`, opacity: 0.85 }}>
+        <span className="text-xs px-1 est-badge" data-badge-kind="set" style={{ '--std-color': color, opacity: 0.85 }}>
           {name}
         </span>
       </div>

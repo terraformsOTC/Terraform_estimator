@@ -1,0 +1,300 @@
+{
+  "source": {
+    "network": "ethereum-mainnet",
+    "terraforms": "0x4e1f41613c9084fdb9e34e11fae9412427480e56",
+    "terraformsData": "0xa5afc9fe76a28fb12c60954ed6e2e5f8cef64ff2",
+    "terraformsZones": "0x1baa1a790de69893b48932a151ef9bdb914bfbae",
+    "method": "tokenZone(uint256)",
+    "blockNumber": 26749016
+  },
+  "order": [
+    "wastelands",
+    "alto",
+    "greysunn",
+    "ouallada",
+    "hypermage",
+    "kippsun",
+    "gemina",
+    "pepo",
+    "home",
+    "menu"
+  ],
+  "zones": {
+    "wastelands": {
+      "id": "wastelands",
+      "index": 53,
+      "name": "Wastelands",
+      "bg": "#1a1e1d",
+      "duotone": false,
+      "rawColors": [
+        "#ff0e0e",
+        "#fbf0df",
+        "#2f3635",
+        "#52665c",
+        "#688679",
+        "#fff0ee",
+        "#fbf0df",
+        "#2f3635",
+        "#52665c",
+        "#1a1e1d"
+      ],
+      "uniqueColors": [
+        "#ff0e0e",
+        "#fbf0df",
+        "#2f3635",
+        "#52665c",
+        "#688679",
+        "#fff0ee",
+        "#1a1e1d"
+      ]
+    },
+    "alto": {
+      "id": "alto",
+      "index": 0,
+      "name": "Alto",
+      "bg": "#e4e6f2",
+      "duotone": false,
+      "rawColors": [
+        "#303030",
+        "#0974f8",
+        "#fe81dd",
+        "#ff9000",
+        "#006e15",
+        "#fe81dd",
+        "#fbd81c",
+        "#608a1a",
+        "#202020",
+        "#e4e6f2"
+      ],
+      "uniqueColors": [
+        "#303030",
+        "#0974f8",
+        "#fe81dd",
+        "#ff9000",
+        "#006e15",
+        "#fbd81c",
+        "#608a1a",
+        "#202020",
+        "#e4e6f2"
+      ]
+    },
+    "greysunn": {
+      "id": "greysunn",
+      "index": 4,
+      "name": "Greysunn",
+      "bg": "#202020",
+      "duotone": false,
+      "rawColors": [
+        "#bbbbbb",
+        "#282828",
+        "#292929",
+        "#242424",
+        "#393939",
+        "#323232",
+        "#242424",
+        "#313131",
+        "#343434",
+        "#202020"
+      ],
+      "uniqueColors": [
+        "#bbbbbb",
+        "#282828",
+        "#292929",
+        "#242424",
+        "#393939",
+        "#323232",
+        "#313131",
+        "#343434",
+        "#202020"
+      ]
+    },
+    "ouallada": {
+      "id": "ouallada",
+      "index": 1,
+      "name": "Ouallada",
+      "bg": "#171717",
+      "duotone": false,
+      "rawColors": [
+        "#078e56",
+        "#b14e39",
+        "#03643b",
+        "#cf553d",
+        "#284356",
+        "#e05534",
+        "#f7e7c6",
+        "#282c2f",
+        "#0a8b3b",
+        "#171717"
+      ],
+      "uniqueColors": [
+        "#078e56",
+        "#b14e39",
+        "#03643b",
+        "#cf553d",
+        "#284356",
+        "#e05534",
+        "#f7e7c6",
+        "#282c2f",
+        "#0a8b3b",
+        "#171717"
+      ]
+    },
+    "hypermage": {
+      "id": "hypermage",
+      "index": 28,
+      "name": "Hypermage",
+      "bg": "#1a1a1a",
+      "duotone": false,
+      "rawColors": [
+        "#e40513",
+        "#fefefe",
+        "#fefefe",
+        "#c9cdc3",
+        "#e40513",
+        "#0173b8",
+        "#c9cdc3",
+        "#272022",
+        "#c9cdc3",
+        "#1a1a1a"
+      ],
+      "uniqueColors": [
+        "#e40513",
+        "#fefefe",
+        "#c9cdc3",
+        "#0173b8",
+        "#272022",
+        "#1a1a1a"
+      ]
+    },
+    "kippsun": {
+      "id": "kippsun",
+      "index": 57,
+      "name": "Kippsun",
+      "bg": "#081612",
+      "duotone": false,
+      "rawColors": [
+        "#045939",
+        "#e2b8d1",
+        "#6390b5",
+        "#fff4c0",
+        "#60a278",
+        "#b1becd",
+        "#66aeb6",
+        "#a0a9b8",
+        "#60a278",
+        "#081612"
+      ],
+      "uniqueColors": [
+        "#045939",
+        "#e2b8d1",
+        "#6390b5",
+        "#fff4c0",
+        "#60a278",
+        "#b1becd",
+        "#66aeb6",
+        "#a0a9b8",
+        "#081612"
+      ]
+    },
+    "gemina": {
+      "id": "gemina",
+      "index": 16,
+      "name": "Gemina",
+      "bg": "#e6e8e5",
+      "duotone": false,
+      "rawColors": [
+        "#1e1e1e",
+        "#d0daeb",
+        "#f6afbc",
+        "#1e1e1e",
+        "#eae6df",
+        "#1e1e1e",
+        "#eae6df",
+        "#b0d6fa",
+        "#1e1e1e",
+        "#e6e8e5"
+      ],
+      "uniqueColors": [
+        "#1e1e1e",
+        "#d0daeb",
+        "#f6afbc",
+        "#eae6df",
+        "#b0d6fa",
+        "#e6e8e5"
+      ]
+    },
+    "pepo": {
+      "id": "pepo",
+      "index": 12,
+      "name": "Pepo",
+      "bg": "#d3cac3",
+      "duotone": false,
+      "rawColors": [
+        "#d77c11",
+        "#d3cac3",
+        "#61785c",
+        "#3f5c39",
+        "#d77c11",
+        "#d3cac3",
+        "#332a1d",
+        "#303d2d",
+        "#d77c11",
+        "#d3cac3"
+      ],
+      "uniqueColors": [
+        "#d77c11",
+        "#d3cac3",
+        "#61785c",
+        "#3f5c39",
+        "#332a1d",
+        "#303d2d"
+      ]
+    },
+    "home": {
+      "id": "home",
+      "index": 36,
+      "name": "[HOME]",
+      "bg": "#fff5e6",
+      "duotone": true,
+      "rawColors": [
+        "#303030",
+        "#303030",
+        "#303030",
+        "#303030",
+        "#303030",
+        "#303030",
+        "#303030",
+        "#303030",
+        "#303030",
+        "#fff5e6"
+      ],
+      "uniqueColors": [
+        "#303030",
+        "#fff5e6"
+      ]
+    },
+    "menu": {
+      "id": "menu",
+      "index": 37,
+      "name": "[MENU]",
+      "bg": "#000084",
+      "duotone": true,
+      "rawColors": [
+        "#f8f7ff",
+        "#f8f7ff",
+        "#f8f7ff",
+        "#f8f7ff",
+        "#f8f7ff",
+        "#f8f7ff",
+        "#f8f7ff",
+        "#f8f7ff",
+        "#f8f7ff",
+        "#000084"
+      ],
+      "uniqueColors": [
+        "#f8f7ff",
+        "#000084"
+      ]
+    }
+  }
+}

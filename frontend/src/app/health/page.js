@@ -32,17 +32,19 @@ function ago(iso, { coarse = false } = {}) {
 
 const COLLAPSED_COMMITS = 25;
 
-const GOOD = '#4ade80';
-const WARN = '#fbbf24';
-const BAD = '#f87171';
-const DIM = 'rgba(232,232,232,0.45)';
+const STATUS_CLASS = {
+  good: 'est-status-good',
+  warn: 'est-status-warn',
+  bad: 'est-status-bad',
+  dim: 'opacity-45',
+};
 
-function Row({ label, value, color, hint }) {
+function Row({ label, value, tone, hint }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 py-1.5" style={{ borderBottom: '1px solid rgba(232,232,232,0.06)' }}>
+    <div className="flex items-baseline justify-between gap-4 py-1.5" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
       <span className="text-xs opacity-50 whitespace-nowrap">{label}</span>
-      <span className="text-sm text-right" style={color ? { color } : undefined}>
-        {value}
+      <span className="text-sm text-right">
+        <span className={tone ? STATUS_CLASS[tone] : undefined}>{value}</span>
         {hint && <span className="text-xs opacity-35 ml-2">{hint}</span>}
       </span>
     </div>
@@ -54,7 +56,7 @@ function Panel({ title, status, children }) {
     <section className="mb-8">
       <div className="flex items-baseline gap-3 mb-2">
         <h2 className="text-sm tracking-widest uppercase opacity-60 m-0 font-normal">{title}</h2>
-        {status && <span className="text-xs" style={{ color: status.color }}>{status.label}</span>}
+        {status && <span className={`text-xs ${STATUS_CLASS[status.tone] || ''}`}>{status.label}</span>}
       </div>
       {children}
     </section>
@@ -112,8 +114,8 @@ export default function HealthPage() {
 
   const model = data?.model;
   const calib = data?.calibration;
-  const modelColor = model ? (model.stale ? BAD : model.ageHours > 26 ? WARN : GOOD) : DIM;
-  const calibColor = calib ? (calib.stale ? BAD : calib.ageHours > 26 ? WARN : GOOD) : DIM;
+  const modelTone = model ? (model.stale ? 'bad' : model.ageHours > 26 ? 'warn' : 'good') : 'dim';
+  const calibTone = calib ? (calib.stale ? 'bad' : calib.ageHours > 26 ? 'warn' : 'good') : 'dim';
 
   return (
     <div className="content-wrapper">
@@ -128,7 +130,7 @@ export default function HealthPage() {
         </div>
 
         {error && (
-          <div className="mb-8 text-sm" style={{ color: BAD }}>
+          <div className="mb-8 text-sm est-status-bad inline-block">
             [api unreachable: {error}]
           </div>
         )}
@@ -136,17 +138,17 @@ export default function HealthPage() {
         {data && (
           <>
             <div
-              className="mb-10 px-4 py-3 text-sm"
-              style={{ border: `1px solid ${data.stale ? BAD : GOOD}`, color: data.stale ? BAD : GOOD }}
+              className={`mb-10 px-4 py-3 text-sm ${data.stale ? 'est-status-bad' : 'est-status-good'}`}
+              style={{ border: `1px solid ${data.stale ? 'var(--status-bad)' : 'var(--status-good)'}`, borderRadius: '4px' }}
             >
               {data.stale
                 ? 'STALE — the model or its calibration is over 48h old. Estimates may be drifting. Check the daily refit on the mac mini.'
                 : 'Model and calibration are current. Estimates are being priced off fresh data.'}
             </div>
 
-            <Panel title="Pricing model" status={{ label: model.stale ? 'stale' : 'fresh', color: modelColor }}>
-              <Row label="fitted" value={ago(model.built)} color={modelColor} hint={model.built?.slice(0, 16).replace('T', ' ')} />
-              <Row label="age" value={model.ageHours != null ? `${model.ageHours}h` : '—'} color={modelColor} hint={`stale after ${data.staleAfterHours}h`} />
+            <Panel title="Pricing model" status={{ label: model.stale ? 'stale' : 'fresh', tone: modelTone }}>
+              <Row label="fitted" value={ago(model.built)} tone={modelTone} hint={model.built?.slice(0, 16).replace('T', ' ')} />
+              <Row label="age" value={model.ageHours != null ? `${model.ageHours}h` : '—'} tone={modelTone} hint={`stale after ${data.staleAfterHours}h`} />
               <Row label="sales fitted" value={model.salesFitted?.toLocaleString() ?? '—'} />
               <Row label="median model error" value={model.holdoutMedianPctErr != null ? `${(model.holdoutMedianPctErr * 100).toFixed(1)}%` : '—'} />
               <Row label="baseline multiple" value={model.baselineMultiple?.toFixed(4) ?? '—'} />
@@ -156,17 +158,17 @@ export default function HealthPage() {
 
             <Panel title="Floor">
               <Row label="live floor" value={data.floor ? `${data.floor.eth.toFixed(4)} ETH` : '—'}
-                   color={data.floor?.isLive ? undefined : WARN}
+                   tone={data.floor?.isLive ? undefined : 'warn'}
                    hint={data.floor?.isLive ? 'cheapest ask' : 'fallback — alchemy unreachable'} />
               <Row label="top collection bid" value={data.floor?.topBid ? `${data.floor.topBid.toFixed(4)} WETH` : '—'} />
               <Row label="synthetic floor" value={data.floor && calib.value ? `${(data.floor.eth * calib.value).toFixed(4)} ETH` : '—'} />
               <Row label="history samples" value={data.data?.floorHistorySamples ?? '—'} />
             </Panel>
 
-            <Panel title="Floor calibration" status={{ label: calib.stale ? 'stale' : 'fresh', color: calibColor }}>
-              <Row label="recent sale-to-ask ratio" value={calib.value ?? '—'} color={calibColor}
+            <Panel title="Floor calibration" status={{ label: calib.stale ? 'stale' : 'fresh', tone: calibTone }}>
+              <Row label="recent sale-to-ask ratio" value={calib.value ?? '—'} tone={calibTone}
                    hint={calib.value ? `live floor x ${calib.value}` : null} />
-              <Row label="measured" value={ago(calib.measuredAt)} color={calibColor}
+              <Row label="measured" value={ago(calib.measuredAt)} tone={calibTone}
                    hint={calib.nSales ? `${calib.nSales} sales over ${calib.windowDays}d` : null} />
               <Row label="spread across those sales" value={calib.iqr ? `${calib.iqr[0]} – ${calib.iqr[1]}` : '—'} />
             </Panel>
@@ -177,7 +179,7 @@ export default function HealthPage() {
                   key={name}
                   label={name}
                   value={f.warm ? ago(new Date(Date.now() - f.ageSeconds * 1000).toISOString()) : 'cold'}
-                  color={f.warm ? (f.ageSeconds > 3600 ? WARN : GOOD) : WARN}
+                  tone={f.warm ? (f.ageSeconds > 3600 ? 'warn' : 'good') : 'warn'}
                   hint={[f.refreshing ? 'refreshing' : null, f.lastFailureAt ? 'had a failure' : null].filter(Boolean).join(' · ') || null}
                 />
               ))}
@@ -192,7 +194,7 @@ export default function HealthPage() {
         )}
 
         <Panel title="Changelog">
-          {logError && <p className="text-sm" style={{ color: WARN }}>[{logError}]</p>}
+          {logError && <p className="text-sm est-status-warn inline-block">[{logError}]</p>}
           {!log && !logError && <p className="text-sm opacity-40">[loading...]</p>}
           {log && (
             <>

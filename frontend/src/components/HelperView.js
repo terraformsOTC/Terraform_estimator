@@ -33,9 +33,10 @@ const MOVED_GOALS = { 'trait:penthouse': 'level:20', 'trait:basement': 'level:1'
 const cleanGoals = goals => [...new Set(goals.filter(g => g && !RETIRED_GOALS.has(g)).map(g => MOVED_GOALS[g] ?? g))];
 const MAX_WALLETS = 10;
 const TF = '0x4E1f41613c9084FdB9E34E11fAE9412427480e56';
-const BOX = { border: '1px solid rgba(232,232,232,0.15)' };
+const BOX = { border: '1px solid var(--border-dim)', borderRadius: '4px' };
 const SELECT = {
-  background: 'var(--bg-primary)', color: 'var(--text-primary)', border: '1px solid rgba(232,232,232,0.3)',
+  background: 'var(--bg-primary)', color: 'var(--text-primary)', border: '1px solid var(--border-strong)',
+  borderRadius: '4px',
   fontFamily: "'Courier New', Courier, monospace", fontSize: '14px', padding: '3px 6px',
 };
 // Price against the model's value, as % over it (negative: at least that far
@@ -299,7 +300,7 @@ export default function HelperView() {
           {catalog && <GoalsPanel state={state} catalog={catalog} update={update} />}
           <OptionsPanel state={state} update={update} />
 
-          {error && <p className="text-sm" style={{ color: '#e06c6c' }}>[{error}]</p>}
+          {error && <p className="text-sm est-error-text inline-block">[{error}]</p>}
           {state.wallets.length === 0 && (
             <p className="text-sm opacity-60">Add a wallet to see what your collection is missing.</p>
           )}
@@ -404,7 +405,7 @@ function GoalsPanel({ state, catalog, update }) {
   const menuValues = { zone: zones, biome: catalog.fields.biome, chroma: catalog.fields.chroma || [], level: catalog.fields.level };
   const Check = ({ p }) => (
     <label className="flex items-baseline gap-2 cursor-pointer text-sm" title={p.description}>
-      <input type="checkbox" checked={state.goals.includes(p.id)} onChange={() => toggle(p.id)} style={{ accentColor: '#e8e8e8' }} />
+      <input type="checkbox" checked={state.goals.includes(p.id)} onChange={() => toggle(p.id)} style={{ accentColor: 'var(--text-primary)' }} />
       <span>{p.label}</span>
       {p.category !== 'neighbours' && <span className="text-xs opacity-45">{p.targets}{p.attainability ? ` · ${p.attainability.toLowerCase()}` : ''}</span>}
     </label>
@@ -567,7 +568,7 @@ function InfoTip({ label, children }) {
       <span
         role="tooltip"
         className="hidden group-hover:block group-focus-within:block absolute z-30 left-0 right-0 top-6 max-w-sm p-2 text-xs leading-snug normal-case tracking-normal"
-        style={{ background: 'var(--bg-primary)', color: 'var(--text-primary)', border: '1px solid rgba(232,232,232,0.3)' }}
+        style={{ background: 'var(--bg-primary)', color: 'var(--text-primary)', border: '1px solid var(--border-strong)', borderRadius: '4px' }}
       >
         {children}
       </span>
@@ -596,7 +597,7 @@ function MultiPicker({ preset, prefix, items, sections = null, columns, info = n
     <div className={columns}>
       {items.filter(t => section == null || t.section === section).map(t => (
         <label key={t.id} className="flex items-baseline gap-1.5 cursor-pointer min-w-0" title={t.title}>
-          <input type="checkbox" checked={chosen.has(t.id)} onChange={() => toggle(t.id)} style={{ accentColor: '#e8e8e8' }} />
+          <input type="checkbox" checked={chosen.has(t.id)} onChange={() => toggle(t.id)} style={{ accentColor: 'var(--text-primary)' }} />
           {t.label}
         </label>
       ))}
@@ -611,7 +612,7 @@ function MultiPicker({ preset, prefix, items, sections = null, columns, info = n
             checked={chosen.size === all.length}
             ref={el => { if (el) el.indeterminate = some; }}
             onChange={() => choose(chosen.size === all.length ? new Set() : new Set(all))}
-            style={{ accentColor: '#e8e8e8' }}
+            style={{ accentColor: 'var(--text-primary)' }}
           />
           <span>{preset.label}</span>
         </label>
@@ -735,7 +736,7 @@ function SetsCompleted({ names }) {
     <div className="flex flex-wrap items-center gap-2 mt-3 text-xs">
       <span className="opacity-60">{names.length ? 'sets completed:' : 'no sets completed yet'}</span>
       {names.map(n => (
-        <span key={n} className="px-1 py-0.5" style={{ color: SET_COLORS[n], border: `1px solid ${SET_COLORS[n]}`, opacity: 0.85 }}>
+        <span key={n} className="px-1 py-0.5 est-badge" data-badge-kind="set" style={{ '--std-color': SET_COLORS[n], opacity: 0.85 }}>
           {n}
         </span>
       ))}
@@ -825,7 +826,7 @@ function WishlistPanel({ result, connected, on, onConnect, onAdd, onSwitch, pric
     <section>
       <h2 className="text-lg mb-1 opacity-80">[wishlist]</h2>
       <p className="text-sm opacity-80">{body}</p>
-      {note && <p className="text-sm mt-2" style={{ color: '#e8b86c' }}>{note}</p>}
+      {note && <p className="text-sm mt-2 est-note-text inline-block">{note}</p>}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-sm">
         <label className="flex items-center gap-2">
           <span className="opacity-80">mark listings priced</span>
@@ -903,8 +904,8 @@ function GoalGroup({ group, scoped }) {
         <span className="text-sm">{group.met}/{group.total}{done ? ' · complete ✓' : ''}</span>
         {group.attainability && <span className="text-xs opacity-45">{group.attainability.toLowerCase()}{group.bottleneck ? ` · bottleneck ${group.bottleneck}` : ''}</span>}
       </div>
-      <div className="h-1 mb-3" style={{ background: 'rgba(232,232,232,0.1)' }}>
-        <div className="h-1" style={{ width: `${pct}%`, background: done ? '#4ade80' : 'rgba(232,232,232,0.6)' }} />
+      <div className="h-1 mb-3 overflow-hidden" style={{ background: 'var(--est-progress-track)', borderRadius: '2px' }}>
+        <div className="h-1" style={{ width: `${pct}%`, background: done ? 'var(--status-good)' : 'var(--est-progress-fill)', borderRadius: '2px' }} />
       </div>
 
       {listed.length > 0 && (

@@ -2,6 +2,13 @@ import './globals.css';
 import { Analytics } from '@vercel/analytics/react';
 import { SITE_URL } from '@/lib/metadata';
 import ClientProviders from '@/components/ClientProviders';
+import {
+  DEFAULT_ZONE_THEME,
+  ZONE_THEME_INIT_SCRIPT,
+  buildZoneThemeCss,
+} from '@/lib/zoneThemes';
+
+const ZONE_THEME_CSS = buildZoneThemeCss();
 
 export const metadata = {
   metadataBase: new URL(SITE_URL),
@@ -32,7 +39,11 @@ export const metadata = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en" data-zone={DEFAULT_ZONE_THEME} suppressHydrationWarning>
+      <head>
+        <style id="zone-theme-vars" dangerouslySetInnerHTML={{ __html: ZONE_THEME_CSS }} />
+        <script dangerouslySetInnerHTML={{ __html: ZONE_THEME_INIT_SCRIPT }} />
+      </head>
       <body>
         <ClientProviders>
           {children}

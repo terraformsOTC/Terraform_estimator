@@ -11,7 +11,7 @@ const ART_RATIO = 388 / 560;
 // Regular name, which is what the unminted animations already use.
 const BLADE_FONT = "'MathcastlesRemix-Regular', monospace";
 
-const ROW_STYLE = { borderColor: 'rgba(232,232,232,0.08)' };
+const ROW_STYLE = { borderColor: 'var(--border-subtle)' };
 
 function GlyphRow({ label, value, title, fontFamily }) {
   return (

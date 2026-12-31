@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import ZoneThemeSwitcher from './ZoneThemeSwitcher';
 
 export default function Header({ walletAddress, onConnect, onDisconnect }) {
   const short = walletAddress
@@ -82,7 +83,7 @@ export default function Header({ walletAddress, onConnect, onDisconnect }) {
   };
 
   const desktopClasses = (item) =>
-    `text-sm opacity-60 hover:opacity-100 transition-opacity no-underline hidden md:inline${item.external ? ' whitespace-nowrap' : ''}`;
+    `text-sm opacity-60 hover:opacity-100 transition-opacity no-underline hidden lg:inline${item.external ? ' whitespace-nowrap' : ''}`;
 
   const mobileClasses = 'text-sm opacity-80 hover:opacity-100 transition-opacity no-underline py-2';
 
@@ -90,14 +91,14 @@ export default function Header({ walletAddress, onConnect, onDisconnect }) {
 
   return (
     <header ref={containerRef} className="z-10 px-6 py-4 md:py-6 md:mb-6 mb-3 sticky top-0 md:relative bg-primary">
-      <nav className="flex flex-row justify-between items-center gap-3" style={{ minHeight: '36px' }}>
+      <nav className="flex flex-row justify-between items-center gap-2 sm:gap-3" style={{ minHeight: '36px' }}>
         <div className="flex items-center whitespace-nowrap">
-          <a className="md:my-0 no-underline max-[359px]:text-sm" href="/">[terraform estimator]</a>
+          <a className="md:my-0 no-underline max-[390px]:text-sm" href="/">[terraform estimator]</a>
         </div>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2.5 sm:gap-4">
           {primaryNav.map((item) => renderNavItem(item, desktopClasses(item), false))}
           {/* desktop: secondary links grouped under a [more ▾] dropdown */}
-          <div className="relative hidden md:flex md:items-center">
+          <div className="relative hidden lg:flex lg:items-center">
             <button
               onClick={() => setMenuOpen((o) => !o)}
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
@@ -107,7 +108,7 @@ export default function Header({ walletAddress, onConnect, onDisconnect }) {
             >
               {`[more ${menuOpen ? '▴' : '▾'}]`}
             </button>
-            {/* top-full is load-bearing: the wrapper is md:items-center, and an
+            {/* top-full is load-bearing: the wrapper is lg:items-center, and an
                 absolute child with no vertical anchor falls back to its static
                 position, which a centering flex parent puts at the *middle* of the
                 trigger — that hung the panel's top half above the header and off
@@ -115,48 +116,49 @@ export default function Header({ walletAddress, onConnect, onDisconnect }) {
             {menuOpen && (
               <div
                 className="absolute right-0 top-full mt-3 z-20 flex flex-col px-4 py-1 bg-primary border"
-                style={{ borderColor: 'rgba(232, 232, 232, 0.12)' }}
+                style={{ borderColor: 'var(--border-color)' }}
               >
                 {menuNav.map((item) => renderNavItem(item, dropdownClasses, true))}
               </div>
             )}
           </div>
-          {/* mobile: single hamburger menu */}
+          {/* mobile / tablet: single menu toggle */}
           <button
             onClick={() => setMenuOpen((o) => !o)}
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
-            className="text-sm opacity-60 hover:opacity-100 transition-opacity bg-transparent border-none cursor-pointer p-0 font-inherit md:hidden whitespace-nowrap"
+            className="text-sm opacity-60 hover:opacity-100 transition-opacity bg-transparent border-none cursor-pointer p-0 font-inherit lg:hidden whitespace-nowrap"
           >
             {`[${menuOpen ? 'close' : 'menu'}]`}
           </button>
-          {/* Desktop only. On a phone the title, [menu] and a wallet button don't
-              fit on one line (the button was cut off at the right edge), so the
-              wallet lives at the bottom of the mobile menu instead. */}
+          {/* Desktop only. On smaller screens the title, [menu], switcher and a
+              wallet button don't fit on one line, so the wallet lives at the
+              bottom of the mobile menu instead. */}
           {walletAddress ? (
             <button
-              className="btn-primary btn-sm whitespace-nowrap hidden md:inline-block"
+              className="btn-primary btn-sm whitespace-nowrap hidden lg:inline-block"
               onClick={onDisconnect}
               title="Click to disconnect"
             >
               {short}
             </button>
           ) : (
-            <button className="btn-primary btn-sm whitespace-nowrap hidden md:inline-block" onClick={onConnect}>
+            <button className="btn-primary btn-sm whitespace-nowrap hidden lg:inline-block" onClick={onConnect}>
               connect wallet
             </button>
           )}
+          <ZoneThemeSwitcher onOpenChange={(open) => { if (open) setMenuOpen(false); }} />
         </div>
       </nav>
       {menuOpen && (
         <div
-          className="md:hidden flex flex-col mt-4 pt-4 border-t"
-          style={{ borderColor: 'rgba(232, 232, 232, 0.12)' }}
+          className="lg:hidden flex flex-col mt-4 pt-4 border-t"
+          style={{ borderColor: 'var(--border-color)' }}
         >
           {[...primaryNav, ...menuNav].map((item) => renderNavItem(item, mobileClasses, true))}
           <div
             className="flex flex-wrap items-center gap-3 mt-2 pt-4 border-t text-sm"
-            style={{ borderColor: 'rgba(232, 232, 232, 0.12)' }}
+            style={{ borderColor: 'var(--border-color)' }}
           >
             {walletAddress ? (
               <>

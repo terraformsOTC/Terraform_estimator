@@ -21,21 +21,15 @@ import {
   countActiveFilters,
 } from './ParcelFilters';
 
-const ATTAINABILITY_COLORS = {
-  'Easy': '#34d399',
-  'Medium': '#60a5fa',
-  'Very difficult': '#c084fc',
-};
-
 // Ordered most common → rarest (collection-wide parcel counts).
 const ALL_HIGHLIGHTS = [
-  { key: 'tier_Floor',    label: 'floor',        color: 'rgba(232,232,232,0.5)' },
-  { key: 'tier_Uncommon', label: 'uncommon',     color: '#7ffcc4' },
-  { key: 'tier_Premium',  label: 'premium',      color: '#b0d6fa' },
-  { key: 'tier_Rare',     label: 'rare',         color: '#84488b' },
-  { key: 'tier_Mythical', label: 'mythical',     color: '#ffe401' },
-  { key: 'mystery_high',  label: 'high ???',     color: '#ffd700' },
-  { key: 'mystery_low',   label: 'low ???',      color: '#f87171' },
+  { key: 'tier_Floor',    label: 'floor',        color: 'rgba(232,232,232,0.5)', kind: 'muted' },
+  { key: 'tier_Uncommon', label: 'uncommon',     color: 'var(--tier-uncommon)',  kind: 'tier' },
+  { key: 'tier_Premium',  label: 'premium',      color: 'var(--tier-premium)',   kind: 'tier' },
+  { key: 'tier_Rare',     label: 'rare',         color: 'var(--tier-rare)',      kind: 'tier' },
+  { key: 'tier_Mythical', label: 'mythical',     color: 'var(--tier-mythical)',  kind: 'tier' },
+  { key: 'mystery_high',  label: 'high ???',     color: '#ffd700',               kind: 'warn' },
+  { key: 'mystery_low',   label: 'low ???',      color: '#f87171',               kind: 'bad' },
   { key: 'S0',            label: 's0',           color: '#9ebbc1' },
   { key: '1of1',          label: '1 of 1',       color: '#cb8175' },
   { key: 'Synchro',       label: 'synchro',      color: '#c4a675' },
@@ -309,7 +303,7 @@ export default function WalletView({ data, loading, address, wishlist = null }) 
       <div className="mb-8">
         <h2 className="text-lg mb-3 opacity-80">[terraforms collected]</h2>
         <div className="flex flex-wrap gap-2">
-          {ALL_HIGHLIGHTS.map(({ key, label, color }) => {
+          {ALL_HIGHLIGHTS.map(({ key, label, color, kind }) => {
             const owned = ownedHighlights.has(key);
             const active = highlightFilter.has(key);
             return (
@@ -323,15 +317,12 @@ export default function WalletView({ data, loading, address, wishlist = null }) 
                     return next;
                   });
                 }}
-                className="text-xs px-1"
+                data-badge-kind={owned ? kind : undefined}
+                className={`text-xs px-1 ${owned ? 'est-badge' : 'est-chip-unowned'}${active ? ' est-chip-active' : ''}`}
                 style={{
-                  color: owned ? color : 'rgba(200,200,200,0.25)',
-                  border: `1px solid ${owned ? color : 'rgba(200,200,200,0.15)'}`,
+                  ...(owned ? { '--std-color': color, '--chip-ring': color } : {}),
                   opacity: active ? 1 : owned ? 0.85 : 1,
-                  outline: active ? `1px solid ${color}` : 'none',
-                  outlineOffset: '2px',
                   cursor: owned ? 'pointer' : 'default',
-                  background: active ? `${color}18` : 'transparent',
                 }}
               >
                 {label}
@@ -457,12 +448,11 @@ function SetChip({ set, active = false, onClick }) {
       ? `${status} · ${active ? 'click to clear' : `click to show ${held} ${held === 1 ? 'parcel' : 'parcels'}`}`
       : status;
 
-  const chipStyle = completed
-    ? { color, border: `1px solid ${color}`, opacity: 0.85 }
+  const chipClass = completed
+    ? 'est-badge'
     : missingCount === 1
-      ? { color: 'rgba(200,200,200,0.4)', border: '1px solid rgba(200,200,200,0.2)' }
-      : { color: 'rgba(200,200,200,0.2)', border: '1px solid rgba(200,200,200,0.1)' };
-  const ring = completed ? color : 'rgba(232,232,232,0.6)';
+      ? 'est-set-near'
+      : 'est-set-far';
 
   return (
     <span style={{ position: 'relative', display: 'inline-block' }}>
@@ -470,10 +460,10 @@ function SetChip({ set, active = false, onClick }) {
         role={clickable ? 'button' : undefined}
         tabIndex={clickable ? 0 : undefined}
         aria-pressed={clickable ? active : undefined}
-        className="text-xs px-1 py-0.5"
+        data-badge-kind={completed ? 'set' : undefined}
+        className={`text-xs px-1 py-0.5 ${chipClass}${active ? ' est-chip-active' : ''}`}
         style={{
-          ...chipStyle,
-          ...(active ? { opacity: 1, outline: `1px solid ${ring}`, outlineOffset: '2px', background: completed ? `${color}18` : 'rgba(232,232,232,0.08)', ...(completed ? {} : { color: 'rgba(232,232,232,0.85)' }) } : {}),
+          ...(completed ? { '--std-color': color, '--chip-ring': color, opacity: 0.85 } : {}),
           cursor: clickable ? 'pointer' : 'default',
           userSelect: 'none',
         }}
@@ -485,22 +475,22 @@ function SetChip({ set, active = false, onClick }) {
         {name}
       </span>
       {hovered && (
-        <span style={{
-          // Left-aligned to the chip: centred, the first chip's tooltip ran off
-          // the left edge of the page.
-          position: 'absolute',
-          bottom: '100%',
-          left: 0,
-          marginBottom: '4px',
-          background: 'rgba(18,18,18,0.97)',
-          border: '1px solid rgba(255,255,255,0.15)',
-          color: 'rgba(255,255,255,0.75)',
-          fontSize: '11px',
-          padding: '2px 6px',
-          whiteSpace: 'nowrap',
-          pointerEvents: 'none',
-          zIndex: 10,
-        }}>
+        <span
+          className="est-tooltip"
+          style={{
+            // Left-aligned to the chip: centred, the first chip's tooltip ran off
+            // the left edge of the page.
+            position: 'absolute',
+            bottom: '100%',
+            left: 0,
+            marginBottom: '4px',
+            fontSize: '11px',
+            padding: '2px 6px',
+            whiteSpace: 'nowrap',
+            pointerEvents: 'none',
+            zIndex: 10,
+          }}
+        >
           {tooltipText}
         </span>
       )}
@@ -539,8 +529,7 @@ function ParcelZoom({ tokenId, onClose }) {
       role="dialog"
       aria-modal="true"
       aria-label={`Parcel ${tokenId} animation`}
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 px-4"
-      style={{ background: 'rgba(10, 10, 10, 0.92)' }}
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 px-4 est-modal-backdrop"
     >
       {/* 277:400 is the parcel's native ratio. Height leads so a short, wide
           window cannot push the frame past the bottom of the viewport; the width
@@ -626,11 +615,11 @@ function ParcelCard({ parcel, onZoom, fills }) {
         <div className="hidden lg:flex items-center gap-1 flex-wrap mt-1">
           {showCategoryBadge && (
             <span
-              className="text-xs px-1"
+              className="text-xs px-1 est-badge"
+              data-badge-kind={topCategory === 'Floor' ? 'muted' : 'tier'}
               style={{
-                color: CATEGORY_COLORS[topCategory],
-                border: `1px solid ${CATEGORY_COLORS[topCategory]}`,
-                opacity: 0.8
+                '--std-color': CATEGORY_COLORS[topCategory],
+                opacity: 0.8,
               }}
             >
               {topCategory}

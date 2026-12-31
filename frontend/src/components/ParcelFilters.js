@@ -240,23 +240,17 @@ export function toggleFilterValue(filters, key, value) {
 // Label left, owned count right — keeps the count visually distinct from
 // numeric labels like B46 / L14, which would otherwise run together.
 export function FilterChip({ label, count, active, owned, title, onClick }) {
+  const chipClass = !owned
+    ? 'est-filter-chip est-filter-chip--unowned'
+    : active
+      ? 'est-filter-chip est-filter-chip--active'
+      : 'est-filter-chip';
   return (
     <button
       onClick={owned ? onClick : undefined}
       disabled={!owned}
       title={title}
-      className="text-xs px-1 py-0.5 flex items-center justify-between gap-1 w-full"
-      style={{
-        border: `1px solid ${
-          !owned ? 'rgba(200,200,200,0.15)'
-            : active ? 'rgba(232,232,232,0.75)'
-            : 'rgba(232,232,232,0.18)'
-        }`,
-        background: active ? 'rgba(232,232,232,0.12)' : 'transparent',
-        color: owned ? 'inherit' : 'rgba(200,200,200,0.25)',
-        opacity: !owned ? 1 : active ? 1 : 0.65,
-        cursor: owned ? 'pointer' : 'default',
-      }}
+      className={`text-xs px-1 py-0.5 flex items-center justify-between gap-1 w-full ${chipClass}`}
     >
       <span className="truncate">{label}</span>
       {count > 0 && <span className="flex-shrink-0" style={{ opacity: 0.5 }}>{count}</span>}
@@ -329,7 +323,7 @@ export function ParcelFilterPanel({ options, filters, onToggle, onReset, onClose
     });
 
   return (
-    <div className="mb-6 p-3" style={{ border: '1px solid rgba(232,232,232,0.15)' }}>
+    <div className="mb-6 p-3" style={{ border: '1px solid var(--border-dim)', borderRadius: '4px' }}>
       <div className="flex items-center justify-between mb-3">
         <span className="text-sm opacity-80">{vocab.title}</span>
         <div className="flex items-center gap-2 text-xs">
@@ -372,7 +366,7 @@ export function ActiveFilterChips({ filters, onToggle, onReset, extra = [] }) {
           onClick={() => onToggle(attr.key, value)}
           title="remove filter"
           className="px-1 py-0.5"
-          style={{ border: '1px solid rgba(232,232,232,0.3)', opacity: 0.8 }}
+          style={{ border: '1px solid var(--border-strong)', borderRadius: '3px', opacity: 0.8 }}
         >
           {attr.label}: {attr.format(value)} ×
         </button>
@@ -383,7 +377,7 @@ export function ActiveFilterChips({ filters, onToggle, onReset, extra = [] }) {
           onClick={chip.onRemove}
           title="remove filter"
           className="px-1 py-0.5"
-          style={{ border: '1px solid rgba(232,232,232,0.3)', opacity: 0.8 }}
+          style={{ border: '1px solid var(--border-strong)', borderRadius: '3px', opacity: 0.8 }}
         >
           {chip.label} ×
         </button>

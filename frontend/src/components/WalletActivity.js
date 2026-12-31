@@ -19,12 +19,12 @@ const FILTERS = [
 ];
 
 const TYPE_STYLE = {
-  buy:      { label: 'buy',      color: '#86efac' },
-  sell:     { label: 'sell',     color: '#fca5a5' },
-  listing:  { label: 'listing',  color: '#93c5fd' },
-  offer:    { label: 'offer',    color: '#f5c451' },
-  mint:     { label: 'mint',     color: '#5eead4' },
-  transfer: { label: 'transfer', color: 'rgba(232,232,232,0.65)' },
+  buy:      { label: 'buy',      color: '#86efac', kind: 'good' },
+  sell:     { label: 'sell',     color: '#fca5a5', kind: 'bad' },
+  listing:  { label: 'listing',  color: '#93c5fd', kind: 'accent' },
+  offer:    { label: 'offer',    color: '#f5c451', kind: 'warn' },
+  mint:     { label: 'mint',     color: '#5eead4', kind: 'good' },
+  transfer: { label: 'transfer', color: 'rgba(232,232,232,0.65)', kind: 'muted' },
 };
 
 function formatWhen(ts) {
@@ -44,7 +44,7 @@ function typeTag(e) {
   if (e.type === 'transfer') {
     label = e.direction === 'in' ? 'transfer in' : e.direction === 'out' ? 'transfer out' : 'transfer';
   }
-  return { label, color: base.color };
+  return { label, color: base.color, kind: base.kind };
 }
 
 export default function WalletActivity({ address }) {
@@ -174,7 +174,7 @@ export default function WalletActivity({ address }) {
 }
 
 function ActivityRow({ event: e }) {
-  const { label, color } = typeTag(e);
+  const { label, color, kind } = typeTag(e);
   const t = e.traits;
   const counterparty = e.type === 'buy' || (e.type === 'transfer' && e.direction === 'in')
     ? { prefix: 'from', address: e.from, ens: e.fromEns, openSea: e.fromOpenSea }
@@ -183,11 +183,12 @@ function ActivityRow({ event: e }) {
       : null;
 
   return (
-    <tr className="border-b" style={{ borderColor: 'rgba(232,232,232,0.08)' }}>
+    <tr className="border-b" style={{ borderColor: 'var(--border-subtle)' }}>
       <td className="py-3 pr-4 align-middle whitespace-nowrap">
         <span
-          className="text-xs px-1"
-          style={{ color, border: `1px solid ${color}`, opacity: 0.9 }}
+          className="text-xs px-1 est-badge"
+          data-badge-kind={kind}
+          style={{ '--std-color': color, opacity: 0.9 }}
         >
           {label}
         </span>

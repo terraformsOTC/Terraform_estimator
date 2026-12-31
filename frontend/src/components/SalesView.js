@@ -17,17 +17,17 @@ const OPENSEA_BASE = 'https://opensea.io/assets/ethereum/0x4E1f41613c9084FdB9E34
 //   negative  →  cleared BELOW the reference  →  green
 //   positive  →  cleared ABOVE the reference  →  red
 function errorColor(signedError) {
-  if (signedError == null) return 'rgba(232,232,232,0.4)';
+  if (signedError == null) return 'var(--est-delta-none)';
   const mag = Math.abs(signedError);
-  if (mag < 0.05) return 'rgba(232,232,232,0.5)';           // within noise — neutral
+  if (mag < 0.05) return 'var(--est-delta-neutral)';           // within noise — neutral
   if (signedError < 0) {
-    if (mag >= 0.4) return '#4ade80';                        // 40%+ under → bright green
-    if (mag >= 0.2) return '#86efac';
-    return '#d1fae5';
+    if (mag >= 0.4) return 'var(--est-delta-good-strong)';     // 40%+ under → bright green
+    if (mag >= 0.2) return 'var(--est-delta-good-mid)';
+    return 'var(--est-delta-good-soft)';
   }
-  if (mag >= 0.4) return '#f87171';                          // 40%+ over  → bright red
-  if (mag >= 0.2) return '#fca5a5';
-  return '#fecaca';
+  if (mag >= 0.4) return 'var(--est-delta-bad-strong)';        // 40%+ over  → bright red
+  if (mag >= 0.2) return 'var(--est-delta-bad-mid)';
+  return 'var(--est-delta-bad-soft)';
 }
 
 // Relative for the last month, a date beyond it — "1012d ago" says nothing.
@@ -187,7 +187,7 @@ const CELL = 'py-4 pr-4 align-baseline';
 const THUMB_TOP = 21;   // px from the row's top edge to the picture: py-4, then to the capitals
 const THUMB_W = 67;
 const THUMB_H = 97;
-const BUNDLE_LINE = '2px solid rgba(232,232,232,0.55)';
+const BUNDLE_LINE = '2px solid var(--est-bundle-line)';
 const BUNDLE_PAD = 8;   // px from a thumbnail to the outside of the outline, every side
 
 // Drawn round the thumbnail itself rather than as the cell's borders, so it sits
@@ -231,7 +231,7 @@ function SaleRow({ sale, bundleEdge }) {
   return (
     <tr
       className="border-b"
-      style={{ borderColor: 'rgba(232,232,232,0.08)' }}
+      style={{ borderColor: 'var(--border-subtle)' }}
     >
       <td className={CELL}>
         <a href={`/?token=${tokenId}`} className="no-underline opacity-90">
@@ -277,7 +277,7 @@ function SaleRow({ sale, bundleEdge }) {
       <td className={CELL}>
         <span
           className="text-xs px-1 font-medium whitespace-nowrap"
-          style={{ color: errColor, border: `1px solid ${errColor}`, opacity: 0.9 }}
+          style={{ color: errColor, border: `1px solid ${errColor}`, borderRadius: '3px', opacity: 0.9 }}
           title={paidWith && paidValue > 0 ? `cash plus ${formatEth(paidValue)} ETH, our estimate of the parcels given` : undefined}
         >
           {errLabel}

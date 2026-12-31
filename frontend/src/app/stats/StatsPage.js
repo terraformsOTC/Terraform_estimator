@@ -312,7 +312,7 @@ function StatTable({ head, rows }) {
       )}
       <tbody>
         {rows.map((row, r) => (
-          <tr key={r} className="border-b" style={{ borderColor: 'rgba(232,232,232,0.08)' }}>
+          <tr key={r} className="border-b" style={{ borderColor: 'var(--border-subtle)' }}>
             {row.map((cell, i) => (
               <td key={i} className={`py-2 ${i === 0 ? 'opacity-65 pr-3' : 'text-right tabular-nums pl-4 whitespace-nowrap'}`}>{cell}</td>
             ))}

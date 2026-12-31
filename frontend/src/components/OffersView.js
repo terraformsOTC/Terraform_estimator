@@ -33,7 +33,7 @@ function VsModel({ value }) {
   if (value == null) return <span className="text-xs opacity-30">—</span>;
   const color = vsModelColor(value);
   return (
-    <span className="text-xs px-1 font-medium whitespace-nowrap" style={{ color, border: `1px solid ${color}`, opacity: 0.9 }}>
+    <span className="text-xs px-1 font-medium whitespace-nowrap" style={{ color, border: `1px solid ${color}`, borderRadius: '3px', opacity: 0.9 }}>
       {value >= 0 ? '+' : '-'}{(Math.abs(value) * 100).toFixed(1)}%
     </span>
   );
@@ -128,7 +128,7 @@ export default function OffersView({ data, loading, error, viewMode = 'list', fi
 function OfferRow({ parcel }) {
   const { tokenId, traits, pricing, pricingV2, offer, model, vsModel, owner, ownerEns, ownerOpenSea } = parcel;
   return (
-    <tr className="border-b" style={{ borderColor: 'rgba(232,232,232,0.08)' }}>
+    <tr className="border-b" style={{ borderColor: 'var(--border-subtle)' }}>
       <td className="py-3 pr-4">
         <a href={`/?token=${tokenId}`} className="no-underline opacity-90">#{tokenId}</a>
       </td>
@@ -207,7 +207,11 @@ function OfferCard({ parcel }) {
         {offerScope(offer) && <p className="hidden lg:block text-xs opacity-55 mt-0.5 truncate" title={offerScope(offer)}>{offerScope(offer)}</p>}
         <div className="hidden lg:flex items-center gap-1 flex-wrap mt-1">
           {showCategoryBadge && (
-            <span className="text-xs px-1" style={{ color: CATEGORY_COLORS[topCategory], border: `1px solid ${CATEGORY_COLORS[topCategory]}`, opacity: 0.8 }}>
+            <span
+              className="text-xs px-1 est-badge"
+              data-badge-kind={topCategory === 'Floor' ? 'muted' : 'tier'}
+              style={{ '--std-color': CATEGORY_COLORS[topCategory], opacity: 0.8 }}
+            >
               {topCategory}
             </span>
           )}

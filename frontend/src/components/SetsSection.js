@@ -95,8 +95,9 @@ function SetBlock({ set, data }) {
     <section className="mb-14">
       <div className="flex items-baseline gap-3 flex-wrap mb-2">
         <span
-          className="text-xs px-1"
-          style={{ color: style?.color, border: `1px solid ${style?.color}`, opacity: 0.85 }}
+          className="text-xs px-1 est-badge"
+          data-badge-kind="set"
+          style={{ '--std-color': style?.color, opacity: 0.85 }}
         >
           {set.name}
         </span>

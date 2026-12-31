@@ -25,7 +25,7 @@ export default function ParcelArt({ tokenId, width, height, alt, className = '',
     <div
       ref={boxRef}
       className={`relative ${className}`}
-      style={{ width, height, overflow: 'hidden', border: '1px solid var(--border-color)', ...style }}
+      style={{ width, height, overflow: 'hidden', border: '1px solid var(--border-color)', borderRadius: '4px', ...style }}
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
     >

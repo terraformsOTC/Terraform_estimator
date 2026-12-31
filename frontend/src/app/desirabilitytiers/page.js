@@ -5,7 +5,7 @@ import Header from '@/components/Header';
 import { API_URL, CATEGORY_COLORS, connectAndRedirect, getZoneLoreUrl, Footer } from '@/components/shared';
 
 const TIERS = ['Mythical', 'Rare', 'Premium', 'Uncommon', 'Floor'];
-const TIER_COLORS = { ...CATEGORY_COLORS, Floor: 'rgba(232,232,232,0.4)' };
+const TIER_COLORS = { ...CATEGORY_COLORS, Floor: 'var(--tier-floor)' };
 
 const KINDS = [
   { key: 'zone',  label: 'Zones',  name: n => n },
@@ -55,7 +55,7 @@ export default function DesirabilityTiersPage() {
 function KindSection({ kind, rows, rules }) {
   const entries = Object.entries(rows || {}).map(([name, row]) => ({ name, ...row }));
   return (
-    <details className="group mb-2" style={{ borderBottom: '1px solid rgba(232,232,232,0.1)' }}>
+    <details className="group mb-2" style={{ borderBottom: '1px solid var(--border-subtle)' }}>
       <summary className="flex items-baseline gap-3 py-3 cursor-pointer select-none list-none [&::-webkit-details-marker]:hidden">
         <span className="text-lg opacity-80">{kind.label}</span>
         <span className="text-xs opacity-45">{entries.length}</span>
@@ -92,7 +92,7 @@ function TraitLine({ kind, row, thin }) {
   const label = kind.name(row.name);
   const lore = kind.key === 'zone' ? getZoneLoreUrl(row.name) : null;
   return (
-    <div className="flex text-sm py-1" style={{ borderTop: '1px solid rgba(232,232,232,0.06)' }}>
+    <div className="flex text-sm py-1" style={{ borderTop: '1px solid var(--border-subtle)' }}>
       <span className="flex-1 min-w-0 truncate">
         {lore
           ? <a href={lore} target="_blank" rel="noopener noreferrer" className="no-underline hover:underline">{label}</a>
@@ -107,7 +107,11 @@ function TraitLine({ kind, row, thin }) {
 function TierBadge({ tier }) {
   const color = TIER_COLORS[tier];
   return (
-    <span className="text-xs px-1" style={{ color, border: `1px solid ${color}`, opacity: 0.85 }}>
+    <span
+      className="text-xs px-1 est-badge"
+      data-badge-kind={tier === 'Floor' ? 'muted' : 'tier'}
+      style={{ '--std-color': color, opacity: 0.85 }}
+    >
       {tier}
     </span>
   );

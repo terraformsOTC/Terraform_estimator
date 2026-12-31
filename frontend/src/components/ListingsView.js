@@ -196,7 +196,7 @@ function ListingRow({ parcel, fills }) {
   const vsModelPct = (Math.abs(discount) * 100).toFixed(1);
 
   return (
-    <tr className="border-b" style={{ borderColor: 'rgba(232,232,232,0.08)', background: fills && !weakFill(fills) ? WISHLIST_TINT : undefined }}>
+    <tr className="border-b" style={{ borderColor: 'var(--border-subtle)', background: fills && !weakFill(fills) ? WISHLIST_TINT : undefined }}>
       <td className="py-3 pr-4">
         <a href={`/?token=${tokenId}`} className="no-underline opacity-90">
           #{tokenId}
@@ -238,7 +238,7 @@ function ListingRow({ parcel, fills }) {
       <td className="py-3 pr-4">
         <span
           className="text-xs px-1 font-medium whitespace-nowrap"
-          style={{ color, border: `1px solid ${color}`, opacity: 0.9 }}
+          style={{ color, border: `1px solid ${color}`, borderRadius: '3px', opacity: 0.9 }}
         >
           {sign}{vsModelPct}%
         </span>
@@ -311,11 +311,11 @@ function ListingCard({ parcel, fills }) {
         <div className="hidden lg:flex items-center gap-1 flex-wrap mt-1">
           {showCategoryBadge && (
             <span
-              className="text-xs px-1"
+              className="text-xs px-1 est-badge"
+              data-badge-kind={topCategory === 'Floor' ? 'muted' : 'tier'}
               style={{
-                color: CATEGORY_COLORS[topCategory],
-                border: `1px solid ${CATEGORY_COLORS[topCategory]}`,
-                opacity: 0.8
+                '--std-color': CATEGORY_COLORS[topCategory],
+                opacity: 0.8,
               }}
             >
               {topCategory}
@@ -326,7 +326,7 @@ function ListingCard({ parcel, fills }) {
           <MysteryBadge outlier={mysteryOutlier} opacity={0.8} />
           <span
             className="text-xs px-1 font-medium ml-auto"
-            style={{ color, border: `1px solid ${color}`, opacity: 0.9 }}
+            style={{ color, border: `1px solid ${color}`, borderRadius: '3px', opacity: 0.9 }}
             title="vs model estimate"
           >
             {sign}{vsModelPct}%

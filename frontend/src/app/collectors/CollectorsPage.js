@@ -53,7 +53,7 @@ export default function CollectorsPage({ initialData = null }) {
 
         <div className="px-6">
           {loading && <p className="text-sm opacity-75">[loading collectors...]</p>}
-          {error && <p className="text-sm" style={{ color: '#e06c6c' }}>[error: {error}]</p>}
+          {error && <p className="text-sm est-error-text inline-block">[error: {error}]</p>}
           {data && <CollectorTable data={data} />}
         </div>
       </main>
@@ -154,7 +154,7 @@ function CollectorTable({ data }) {
           </thead>
           <tbody>
             {collectors.map(c => (
-              <tr key={c.address} className="border-b" style={{ borderColor: 'rgba(232,232,232,0.08)' }}>
+              <tr key={c.address} className="border-b" style={{ borderColor: 'var(--border-subtle)' }}>
                 <td className="py-3 pr-2 sm:pr-4 opacity-40">{rankOf(c)}</td>
                 <td className="py-3 pr-2 sm:pr-4">
                   <div className="flex items-center whitespace-nowrap">
