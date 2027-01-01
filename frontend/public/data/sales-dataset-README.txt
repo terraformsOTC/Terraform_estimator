@@ -11,7 +11,7 @@ Columns:
   sale_time_utc    when the sale settled, ISO 8601 UTC
   unix             the same, as a Unix timestamp (seconds)
   token_id         the parcel, 1-9911
-  price            sale price in the currency column. For kind=bundle this is the ORDER TOTAL, repeated on every parcel in the bundle (OpenSea reports it that way) — divide by legs for a per-parcel figure
+  price            cash price in the currency column. Where paid_parcels is not empty the buyer gave those parcels as well, so it is only part of what was paid. For kind=bundle it is not what this parcel sold for: some orders repeat the order total on every parcel and others split it evenly — use order_total
   currency         ETH (a listing was bought), WETH (an offer was accepted) or BETH (Blur pool ETH, an accepted Blur bid)
   kind             single (one parcel in the transaction), sweep (several parcels, each its own order at its own price) or bundle (one order for several parcels)
   legs             parcels in the same transaction
@@ -19,6 +19,8 @@ Columns:
   seller           selling wallet
   tx_hash          the Ethereum transaction
   floor_index_eth  the estimator's daily floor index for that day (12th percentile of clean single-parcel sales over a trailing 14+ day window) — derived, not raw; empty where the index has no value
+  order_total      kind=bundle only: what the buyer paid for the whole order, read from the transaction (build_order_totals.js; from the release through 2026-12); empty otherwise
+  paid_parcels     parcels the buyer gave on top of the cash, as token ids separated by spaces (read from the chain; from the release through 2026-12); empty for an ordinary sale
 
 The floor and the bid over time (terraforms-floor-bid-through-<date>.csv.gz, from the December 2026 release):
 every sample the estimator took of the listing floor, hourly since late September 2026 (before that,
@@ -36,7 +38,8 @@ Check a download before you use it — each file must match its SHA-256:
 The same checksum is in sales-dataset.json, committed to the public repository, so you can check it
 against a source other than the website: https://github.com/terraformsOTC/Terraform_estimator/commits/main/frontend/public/data/sales-dataset.json
 
-Source: on-chain sales collected from the OpenSea API (sales database/ in the repository).
+Source: on-chain sales collected from the OpenSea API, and since August 2026 from the chain itself
+(sales database/ in the repository).
 
 License: Creative Commons Zero v1.0 Universal (public domain dedication), https://creativecommons.org/publicdomain/zero/1.0/ (full text in LICENSE-CC0-1.0.txt).
 To the extent possible under law, the publisher waives all copyright and related rights in this data:

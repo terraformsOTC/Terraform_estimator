@@ -4,7 +4,7 @@
   "salesPerGroup": 3,
   "salesSince": "2023-01-01",
   "minFloorMultiple": 2,
-  "builtThrough": "2026-12-30T23:47:23.000Z",
+  "builtThrough": "2026-12-31T17:00:59.000Z",
   "groups": {
     "Seed": {
       "group": "Seed",
@@ -113,7 +113,7 @@
           "tokenId": 1955,
           "date": "2026-06-12",
           "ts": 1781304467,
-          "price": 12.126,
+          "price": 12.127,
           "side": "ASK",
           "floorIndex": 0.27548,
           "zone": "Alto",
@@ -122,7 +122,7 @@
           "paid": 11,
           "extra": {
             "tokenId": 2451,
-            "value": 1.126,
+            "value": 1.127,
             "note": "the buyer also gave #2451 (biome 0 Blossom)"
           },
           "level": 17
