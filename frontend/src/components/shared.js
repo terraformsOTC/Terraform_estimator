@@ -268,7 +268,7 @@ export const CATEGORY_COLORS = {
   Rare: 'var(--tier-rare)',
   Premium: 'var(--tier-premium)',
   'Uncommon': 'var(--tier-uncommon)',
-  Floor: 'inherit',
+  Floor: 'currentColor',
 };
 
 // Badge config for all special token types — shared between ParcelResult and WalletView

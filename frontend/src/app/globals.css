@@ -308,6 +308,10 @@ a:hover {
   outline-offset: 2px;
   background-color: var(--surface-subtle);
 }
+.est-set-near.est-chip-active,
+.est-set-far.est-chip-active {
+  color: var(--text-body);
+}
 [data-zone]:not([data-zone="standard"]) .est-chip-active {
   background-color: var(--btn-active-bg) !important;
   color: var(--btn-active-fg) !important;
@@ -443,7 +447,22 @@ a:hover {
   opacity: 1;
   color: var(--text-disabled);
   border-color: var(--border-subtle);
+  border-style: dashed;
   background: transparent;
+}
+[data-zone]:not([data-zone="standard"]) .btn-primary.opacity-40,
+[data-zone]:not([data-zone="standard"]) .btn-primary.opacity-60 {
+  opacity: 1;
+  color: var(--btn-inactive-text);
+  border-color: var(--btn-inactive-border);
+  border-style: dashed;
+}
+[data-zone]:not([data-zone="standard"]) .btn-primary.opacity-40:hover,
+[data-zone]:not([data-zone="standard"]) .btn-primary.opacity-60:hover {
+  border-style: solid;
+  border-color: var(--btn-active-bg);
+  background-color: var(--btn-active-bg);
+  color: var(--btn-active-fg);
 }
 
 .btn-sm {
@@ -463,6 +482,7 @@ a:hover {
 }
 
 /* Inputs */
+input:not([type]),
 input[type="text"],
 input[type="number"],
 input[type="search"] {
@@ -478,6 +498,7 @@ input[type="search"] {
   line-height: normal;
 }
 
+input:not([type]):focus,
 input[type="text"]:focus,
 input[type="number"]:focus,
 input[type="search"]:focus {

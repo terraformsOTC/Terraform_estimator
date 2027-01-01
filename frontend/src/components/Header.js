@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import ZoneThemeSwitcher from './ZoneThemeSwitcher';
 
 export default function Header({ walletAddress, onConnect, onDisconnect }) {
@@ -32,6 +32,9 @@ export default function Header({ walletAddress, onConnect, onDisconnect }) {
   }, [menuOpen]);
 
   const closeMenu = () => setMenuOpen(false);
+  const handleZoneOpenChange = useCallback((isOpen) => {
+    if (isOpen) setMenuOpen(false);
+  }, []);
 
   // Primary links stay visible in the banner; everything else is grouped under
   // the [more ▾] dropdown (desktop) / hamburger menu (mobile).
@@ -147,7 +150,7 @@ export default function Header({ walletAddress, onConnect, onDisconnect }) {
               connect wallet
             </button>
           )}
-          <ZoneThemeSwitcher onOpenChange={(open) => { if (open) setMenuOpen(false); }} />
+          <ZoneThemeSwitcher onOpenChange={handleZoneOpenChange} />
         </div>
       </nav>
       {menuOpen && (

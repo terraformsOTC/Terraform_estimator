@@ -12,6 +12,7 @@ import {
 } from '@/lib/zoneThemes';
 
 const CROSS_HOST_SET = new Set(CROSS_SITE_HOSTS);
+const MENU_MIN_WIDTH = 208;
 
 function isSiblingSiteUrl(url) {
   if (CROSS_HOST_SET.has(url.hostname)) return true;
@@ -51,12 +52,20 @@ function renderZoneMark(theme, menu = false) {
 export default function ZoneThemeSwitcher({ onOpenChange }) {
   const [zoneId, setZoneId] = useState(DEFAULT_ZONE_THEME);
   const [open, setOpen] = useState(false);
+  const [alignLeft, setAlignLeft] = useState(false);
   const wrapRef = useRef(null);
+  const onOpenChangeRef = useRef(onOpenChange);
+  const hasExplicitPickRef = useRef(false);
+
+  useEffect(() => {
+    onOpenChangeRef.current = onOpenChange;
+  }, [onOpenChange]);
 
   useEffect(() => {
     const attr = document.documentElement.dataset.zone;
     if (isValidZoneTheme(attr)) {
       setZoneId(attr);
+      if (attr !== DEFAULT_ZONE_THEME) hasExplicitPickRef.current = true;
     } else {
       document.documentElement.dataset.zone = DEFAULT_ZONE_THEME;
       setZoneId(DEFAULT_ZONE_THEME);
@@ -65,6 +74,7 @@ export default function ZoneThemeSwitcher({ onOpenChange }) {
         if (isValidZoneTheme(saved)) {
           document.documentElement.dataset.zone = saved;
           setZoneId(saved);
+          hasExplicitPickRef.current = true;
         } else if (saved) {
           localStorage.removeItem(ZONE_THEME_STORAGE_KEY);
         }
@@ -77,23 +87,31 @@ export default function ZoneThemeSwitcher({ onOpenChange }) {
       if (e.key === ZONE_THEME_STORAGE_KEY && isValidZoneTheme(e.newValue)) {
         document.documentElement.dataset.zone = e.newValue;
         setZoneId(e.newValue);
+        hasExplicitPickRef.current = true;
       }
     };
 
-    // Carry the user's saved zone choice across Lore <-> Estimator <-> Mandalas
+    // Carry the user's chosen palette across Lore <-> Estimator <-> Mandalas
     // links via ?theme=<id> (the destination site's pre-paint script saves it to
     // its own localStorage and strips ?theme= from the URL bar).
     const onCrossSiteLink = (e) => {
       if (e.defaultPrevented) return;
       const anchor = e.target?.closest?.('a[href]');
       if (!anchor) return;
-      let saved = null;
+      let chosen = null;
       try {
-        saved = localStorage.getItem(ZONE_THEME_STORAGE_KEY);
+        chosen = localStorage.getItem(ZONE_THEME_STORAGE_KEY);
       } catch {
-        return;
+        // Private / blocked-storage fallback: carry an explicit in-session pick.
+        const currentAttr = document.documentElement.dataset.zone;
+        if (
+          isValidZoneTheme(currentAttr) &&
+          (hasExplicitPickRef.current || currentAttr !== DEFAULT_ZONE_THEME)
+        ) {
+          chosen = currentAttr;
+        }
       }
-      if (!isValidZoneTheme(saved)) return;
+      if (!isValidZoneTheme(chosen)) return;
       let url;
       try {
         url = new URL(anchor.href, window.location.href);
@@ -103,12 +121,17 @@ export default function ZoneThemeSwitcher({ onOpenChange }) {
       if ((url.protocol !== 'https:' && url.protocol !== 'http:') || !isSiblingSiteUrl(url)) {
         return;
       }
-      if (url.searchParams.get(ZONE_THEME_QUERY_PARAM) === saved) return;
-      const originalAttr = anchor.getAttribute('href');
-      url.searchParams.set(ZONE_THEME_QUERY_PARAM, saved);
+      if (url.searchParams.get(ZONE_THEME_QUERY_PARAM) === chosen) return;
+      if (anchor.dataset.tfOrigHref === undefined) {
+        anchor.dataset.tfOrigHref = anchor.getAttribute('href') || '';
+      }
+      url.searchParams.set(ZONE_THEME_QUERY_PARAM, chosen);
       anchor.setAttribute('href', url.toString());
       setTimeout(() => {
-        if (originalAttr !== null) anchor.setAttribute('href', originalAttr);
+        if (anchor.dataset.tfOrigHref !== undefined) {
+          anchor.setAttribute('href', anchor.dataset.tfOrigHref);
+          delete anchor.dataset.tfOrigHref;
+        }
       }, 0);
     };
 
@@ -123,8 +146,18 @@ export default function ZoneThemeSwitcher({ onOpenChange }) {
   }, []);
 
   useEffect(() => {
-    onOpenChange?.(open);
+    onOpenChangeRef.current?.(open);
     if (!open) return undefined;
+
+    const updateAlign = () => {
+      const rect = wrapRef.current?.getBoundingClientRect();
+      if (rect) {
+        // Flip to left-aligned when the trigger wraps near the left edge on narrow screens.
+        setAlignLeft(rect.right < MENU_MIN_WIDTH && window.innerWidth - rect.left >= MENU_MIN_WIDTH);
+      }
+    };
+    updateAlign();
+
     const onOutside = (e) => {
       if (wrapRef.current && !wrapRef.current.contains(e.target)) {
         setOpen(false);
@@ -133,20 +166,23 @@ export default function ZoneThemeSwitcher({ onOpenChange }) {
     const onEscape = (e) => {
       if (e.key === 'Escape') setOpen(false);
     };
+    window.addEventListener('resize', updateAlign);
     document.addEventListener('mousedown', onOutside);
     document.addEventListener('touchstart', onOutside);
     document.addEventListener('keydown', onEscape);
     return () => {
+      window.removeEventListener('resize', updateAlign);
       document.removeEventListener('mousedown', onOutside);
       document.removeEventListener('touchstart', onOutside);
       document.removeEventListener('keydown', onEscape);
     };
-  }, [open, onOpenChange]);
+  }, [open]);
 
   const selectZone = (nextId) => {
     if (!isValidZoneTheme(nextId)) return;
     document.documentElement.dataset.zone = nextId;
     setZoneId(nextId);
+    hasExplicitPickRef.current = true;
     try {
       localStorage.setItem(ZONE_THEME_STORAGE_KEY, nextId);
     } catch {
@@ -155,13 +191,24 @@ export default function ZoneThemeSwitcher({ onOpenChange }) {
     setOpen(false);
   };
 
+  const toggleOpen = () => {
+    const next = !open;
+    if (next) {
+      const rect = wrapRef.current?.getBoundingClientRect();
+      if (rect) {
+        setAlignLeft(rect.right < MENU_MIN_WIDTH && window.innerWidth - rect.left >= MENU_MIN_WIDTH);
+      }
+    }
+    setOpen(next);
+  };
+
   const current = ZONE_THEMES[zoneId] || ZONE_THEMES[DEFAULT_ZONE_THEME];
 
   return (
     <div ref={wrapRef} className="relative flex items-center">
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
+        onClick={toggleOpen}
         aria-label={`Colour palette: ${current.name}. Switch palette`}
         aria-expanded={open}
         aria-haspopup="listbox"
@@ -178,7 +225,8 @@ export default function ZoneThemeSwitcher({ onOpenChange }) {
         <div
           role="listbox"
           aria-label="Colour palette"
-          className="zone-menu absolute right-0 top-full mt-2 z-30"
+          className="zone-menu absolute top-full mt-2 z-30"
+          style={alignLeft ? { left: 0, right: 'auto' } : { right: 0, left: 'auto' }}
         >
           {ZONE_THEME_LIST.map((theme) => {
             const active = theme.id === current.id;
