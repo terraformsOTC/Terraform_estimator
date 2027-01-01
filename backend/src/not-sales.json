@@ -1,5 +1,5 @@
 {
-  "note": "Marketplace fills that were not sales: left out of everything, the model (fit_hedonic.py, own-price.js), /sales, sales volume, the weekly report and the open-data release. Today the one kind is the loan buyback: a lender foreclosed on a parcel and the defaulted borrower bought it back, at about the debt. sales database/find_loan_buybacks.js adds new ones each night by the same rule as the sales bot; an entry can also be added by hand.",
+  "note": "Marketplace fills that were not sales: left out of everything, the model (fit_hedonic.py, own-price.js), /sales, sales volume, the weekly report and the open-data release. Kinds: loan-buyback (a lender foreclosed on a parcel and it went back to the defaulted borrower, at about the debt), self-trade (the same owner on both sides, shown by the parcel or the money coming back), theft (a drained wallet) and nominal-price (a transfer at a token price). Two wallets swapping parcels at market prices, or gifts between known traders, are not enough to be listed. sales database/find_loan_buybacks.js adds new loan buybacks each night by the same rule as the sales bot; the rest are added by hand.",
   "sales": [
     {
       "tx": "0x221b70af713dd70b985f7dc26bab9d40c7808929c3974b3071f915000111e380",
@@ -10,6 +10,1096 @@
       "reason": "A defaulted Gondi loan. The lender foreclosed on the parcel on 2026-11-05 and the borrower bought it back at about the debt (3.4 WETH borrowed in April 2026).",
       "by": "maintainer",
       "on": "2026-12-24"
+    },
+    {
+      "tx": "0x92f350d664059559f8d5c085051673c0aa3ff4fa5b714180355bc6cecb8eea17",
+      "tokenId": 5749,
+      "date": "2022-01-06",
+      "priceEth": 1.2,
+      "kind": "self-trade",
+      "reason": "The buyer handed the parcel back to the seller for free 18 minutes later.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x235ece4626fcc6413e7f70418ef6a1c5a985c522bb9a51624f1113aff536787d",
+      "tokenId": 6291,
+      "date": "2022-01-11",
+      "priceEth": 23.8,
+      "kind": "self-trade",
+      "reason": "One owner on both sides, at 79 times the floor. The two wallets passed the parcel back and forth for free before and after, and sent each other the WETH.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x35189e7332e76103b0a3f4dbe67337f43c9287cc4551b1b159a86c2aa041c462",
+      "tokenId": 2118,
+      "date": "2022-01-21",
+      "priceEth": 0.309,
+      "kind": "self-trade",
+      "reason": "The buyer had handed the seller this parcel for free 20 hours earlier.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x1927159e57741c212a1184e25cc232a47b3e7819e1e6968ff9a37bd18ac1cdc8",
+      "tokenId": 325,
+      "date": "2022-04-16",
+      "priceEth": 0.41,
+      "kind": "self-trade",
+      "reason": "The buyer had handed the seller this parcel for free 12 hours earlier.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x27392d71a36cbfa84ce3072a5e231822e010adbb81df60e132f53179b763420f",
+      "tokenId": 2104,
+      "date": "2022-10-29",
+      "priceEth": 0.6338,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x27392d71a36cbfa84ce3072a5e231822e010adbb81df60e132f53179b763420f",
+      "tokenId": 4712,
+      "date": "2022-10-29",
+      "priceEth": 0.6338,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x76fe7aa2083dc837d716be292b96d1d63644273095627ab6c3f161782318823c",
+      "tokenId": 7341,
+      "date": "2022-11-13",
+      "priceEth": 1.2004,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xaa8194a6eb6b9612c54e277a07ce71d5e2f422899c4a2a6565fe0023dd5aaf47",
+      "tokenId": 8735,
+      "date": "2023-01-02",
+      "priceEth": 10.4301,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xaa8194a6eb6b9612c54e277a07ce71d5e2f422899c4a2a6565fe0023dd5aaf47",
+      "tokenId": 9682,
+      "date": "2023-01-02",
+      "priceEth": 10.4301,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xaa8194a6eb6b9612c54e277a07ce71d5e2f422899c4a2a6565fe0023dd5aaf47",
+      "tokenId": 9875,
+      "date": "2023-01-02",
+      "priceEth": 10.4301,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xa72515fcaa8addcf92614ddf350d7f021abd88eebacc117f9c6d1f778984e550",
+      "tokenId": 7801,
+      "date": "2023-01-07",
+      "priceEth": 0.4205,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xa72515fcaa8addcf92614ddf350d7f021abd88eebacc117f9c6d1f778984e550",
+      "tokenId": 7802,
+      "date": "2023-01-07",
+      "priceEth": 0.4205,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xa72515fcaa8addcf92614ddf350d7f021abd88eebacc117f9c6d1f778984e550",
+      "tokenId": 7804,
+      "date": "2023-01-07",
+      "priceEth": 0.4205,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 1076,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 2637,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 3125,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 3283,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 3465,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 3935,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 3976,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 4080,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 4083,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 4486,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 4573,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 4760,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 5254,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 5655,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 5738,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 6134,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 6229,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 6280,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 6459,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 6495,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 6690,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 6837,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 6847,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 7012,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 7160,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 7757,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 7763,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 8089,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 8174,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 8488,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 8603,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 8643,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 8778,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 8891,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 9118,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40bf28e21924d2237493189550d11c7ce04b96e97f9fb2ecea1fb9bd91d8314b",
+      "tokenId": 9865,
+      "date": "2023-01-14",
+      "priceEth": 12.5627,
+      "kind": "theft",
+      "reason": "The WETH recorded as the price left the seller's own wallet with the parcels: a drained wallet, not a payment.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x423961dbff11f1fe96e96ce99a36269f50d51848af2e8bfc025f68bbd8b277d6",
+      "tokenId": 5931,
+      "date": "2023-02-14",
+      "priceEth": 2.61,
+      "kind": "self-trade",
+      "reason": "The buyer had handed the seller this parcel for free minutes to hours earlier, twice in one day.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xbbeeb98a18373bc9c0b28d7791e854f405950c2ce26b223d253ff37640dce68d",
+      "tokenId": 5931,
+      "date": "2023-02-14",
+      "priceEth": 4.0,
+      "kind": "self-trade",
+      "reason": "The buyer had handed the seller this parcel for free minutes to hours earlier, twice in one day.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xc444b58e8b813ba90d261ce8108ee50396b31faa219f26f99b5fcdcaaea86f6b",
+      "tokenId": 5590,
+      "date": "2023-02-27",
+      "priceEth": 3.2,
+      "kind": "self-trade",
+      "reason": "The buyer had handed the seller this parcel for free minutes earlier, twice in 15 minutes.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xc9d53c8e11b7bbe213612e3f31a15d62d4e3c22428afaf2eccc217bd5d21868f",
+      "tokenId": 5590,
+      "date": "2023-02-27",
+      "priceEth": 2.6,
+      "kind": "self-trade",
+      "reason": "The buyer had handed the seller this parcel for free minutes earlier, twice in 15 minutes.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x3f3fc0b0d3bbf2e361eb4654a2aec82155afeab61770437b3aea7f60878da41f",
+      "tokenId": 7800,
+      "date": "2023-03-14",
+      "priceEth": 2.5,
+      "kind": "loan-buyback",
+      "reason": "A defaulted NFTfi loan. The lender foreclosed and sold the parcel the same day, and it went back to the borrower within hours.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x06d288624ee9e6b3417b66808c77b050c29f85bc2ccfb87b41069cfef6f3442b",
+      "tokenId": 1397,
+      "date": "2023-05-01",
+      "priceEth": 0.0,
+      "kind": "theft",
+      "reason": "Signed away for 1 wei, the mark of a phishing drain: most of these orders swept the rest of the wallet too.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x06d288624ee9e6b3417b66808c77b050c29f85bc2ccfb87b41069cfef6f3442b",
+      "tokenId": 1409,
+      "date": "2023-05-01",
+      "priceEth": 0.0,
+      "kind": "theft",
+      "reason": "Signed away for 1 wei, the mark of a phishing drain: most of these orders swept the rest of the wallet too.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x06d288624ee9e6b3417b66808c77b050c29f85bc2ccfb87b41069cfef6f3442b",
+      "tokenId": 2705,
+      "date": "2023-05-01",
+      "priceEth": 0.0,
+      "kind": "theft",
+      "reason": "Signed away for 1 wei, the mark of a phishing drain: most of these orders swept the rest of the wallet too.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x06d288624ee9e6b3417b66808c77b050c29f85bc2ccfb87b41069cfef6f3442b",
+      "tokenId": 3075,
+      "date": "2023-05-01",
+      "priceEth": 0.0,
+      "kind": "theft",
+      "reason": "Signed away for 1 wei, the mark of a phishing drain: most of these orders swept the rest of the wallet too.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x06d288624ee9e6b3417b66808c77b050c29f85bc2ccfb87b41069cfef6f3442b",
+      "tokenId": 7291,
+      "date": "2023-05-01",
+      "priceEth": 0.0,
+      "kind": "theft",
+      "reason": "Signed away for 1 wei, the mark of a phishing drain: most of these orders swept the rest of the wallet too.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x03feee5608d704b7e248938ced0a8e4980f9c831281f397edbf51c850d85883e",
+      "tokenId": 1954,
+      "date": "2023-07-20",
+      "priceEth": 4.0,
+      "kind": "loan-buyback",
+      "reason": "A defaulted NFTfi loan. The lender foreclosed and sold the parcel the same day, and it went back to the borrower within hours.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x0e0c007d45484811260df1a8008e784831b73327ce9617fad202ed7079ef42f3",
+      "tokenId": 3586,
+      "date": "2023-07-20",
+      "priceEth": 2.0,
+      "kind": "loan-buyback",
+      "reason": "A defaulted NFTfi loan. The lender foreclosed and sold the parcel the same day, and it went back to the borrower within hours.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xfb6259d57cce658ac2e501178a7d38e9a075c1ab3715dae4b54527b13987932d",
+      "tokenId": 2315,
+      "date": "2023-07-20",
+      "priceEth": 6.0,
+      "kind": "loan-buyback",
+      "reason": "A defaulted NFTfi loan. The lender foreclosed and sold the parcel the same day, and it went back to the borrower within hours.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x0f51f38b8fee07bc462daacfe0728393b7ab3d0f7bbe359daab9480810132df1",
+      "tokenId": 642,
+      "date": "2023-08-01",
+      "priceEth": 0.0,
+      "kind": "theft",
+      "reason": "Signed away for 1 wei, the mark of a phishing drain: most of these orders swept the rest of the wallet too.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x5aa3482bc71e35c270f01f4dea5aae4a83c04707c161c12941a045dea2c29ea2",
+      "tokenId": 9859,
+      "date": "2023-08-05",
+      "priceEth": 0.0,
+      "kind": "theft",
+      "reason": "Signed away for 1 wei, the mark of a phishing drain: most of these orders swept the rest of the wallet too.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x8f9dcfb17e1e891fe5174df4eece2c40c667240b91ea6d6a3c97f9411d71467c",
+      "tokenId": 218,
+      "date": "2023-12-24",
+      "priceEth": 0.0,
+      "kind": "theft",
+      "reason": "Signed away for 1 wei, the mark of a phishing drain: most of these orders swept the rest of the wallet too.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x8f9dcfb17e1e891fe5174df4eece2c40c667240b91ea6d6a3c97f9411d71467c",
+      "tokenId": 638,
+      "date": "2023-12-24",
+      "priceEth": 0.0,
+      "kind": "theft",
+      "reason": "Signed away for 1 wei, the mark of a phishing drain: most of these orders swept the rest of the wallet too.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x8f9dcfb17e1e891fe5174df4eece2c40c667240b91ea6d6a3c97f9411d71467c",
+      "tokenId": 1081,
+      "date": "2023-12-24",
+      "priceEth": 0.0,
+      "kind": "theft",
+      "reason": "Signed away for 1 wei, the mark of a phishing drain: most of these orders swept the rest of the wallet too.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x8f9dcfb17e1e891fe5174df4eece2c40c667240b91ea6d6a3c97f9411d71467c",
+      "tokenId": 3477,
+      "date": "2023-12-24",
+      "priceEth": 0.0,
+      "kind": "theft",
+      "reason": "Signed away for 1 wei, the mark of a phishing drain: most of these orders swept the rest of the wallet too.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x8f9dcfb17e1e891fe5174df4eece2c40c667240b91ea6d6a3c97f9411d71467c",
+      "tokenId": 3965,
+      "date": "2023-12-24",
+      "priceEth": 0.0,
+      "kind": "theft",
+      "reason": "Signed away for 1 wei, the mark of a phishing drain: most of these orders swept the rest of the wallet too.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x8f9dcfb17e1e891fe5174df4eece2c40c667240b91ea6d6a3c97f9411d71467c",
+      "tokenId": 6330,
+      "date": "2023-12-24",
+      "priceEth": 0.0,
+      "kind": "theft",
+      "reason": "Signed away for 1 wei, the mark of a phishing drain: most of these orders swept the rest of the wallet too.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x8f9dcfb17e1e891fe5174df4eece2c40c667240b91ea6d6a3c97f9411d71467c",
+      "tokenId": 6939,
+      "date": "2023-12-24",
+      "priceEth": 0.0,
+      "kind": "theft",
+      "reason": "Signed away for 1 wei, the mark of a phishing drain: most of these orders swept the rest of the wallet too.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x8f9dcfb17e1e891fe5174df4eece2c40c667240b91ea6d6a3c97f9411d71467c",
+      "tokenId": 7251,
+      "date": "2023-12-24",
+      "priceEth": 0.0,
+      "kind": "theft",
+      "reason": "Signed away for 1 wei, the mark of a phishing drain: most of these orders swept the rest of the wallet too.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xede34a928f641d96aceb02348dab1b3ab2ed6d6c3ac975228dcfb00201a2c669",
+      "tokenId": 6888,
+      "date": "2023-12-24",
+      "priceEth": 0.0,
+      "kind": "theft",
+      "reason": "Signed away for 1 wei, the mark of a phishing drain: most of these orders swept the rest of the wallet too.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xede34a928f641d96aceb02348dab1b3ab2ed6d6c3ac975228dcfb00201a2c669",
+      "tokenId": 6889,
+      "date": "2023-12-24",
+      "priceEth": 0.0,
+      "kind": "theft",
+      "reason": "Signed away for 1 wei, the mark of a phishing drain: most of these orders swept the rest of the wallet too.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xede34a928f641d96aceb02348dab1b3ab2ed6d6c3ac975228dcfb00201a2c669",
+      "tokenId": 6898,
+      "date": "2023-12-24",
+      "priceEth": 0.0,
+      "kind": "theft",
+      "reason": "Signed away for 1 wei, the mark of a phishing drain: most of these orders swept the rest of the wallet too.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xede34a928f641d96aceb02348dab1b3ab2ed6d6c3ac975228dcfb00201a2c669",
+      "tokenId": 6940,
+      "date": "2023-12-24",
+      "priceEth": 0.0,
+      "kind": "theft",
+      "reason": "Signed away for 1 wei, the mark of a phishing drain: most of these orders swept the rest of the wallet too.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x071c79f0f4814fe951654c674d9c7ba77ebc730d05b160d3fcbd5cb0733004f6",
+      "tokenId": 6691,
+      "date": "2023-12-31",
+      "priceEth": 1.3,
+      "kind": "self-trade",
+      "reason": "Eight parcels came out of one vault, were sold for 1.3 ETH each on 2023-12-31, were sold back for the same 1.3 ETH on 2024-01-22 and returned to that vault.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x32db8610274d0dad8a59e1c96fe7dbff9f4cc55307d1c4a6d4752979fb4f8d95",
+      "tokenId": 6649,
+      "date": "2023-12-31",
+      "priceEth": 1.3,
+      "kind": "self-trade",
+      "reason": "Eight parcels came out of one vault, were sold for 1.3 ETH each on 2023-12-31, were sold back for the same 1.3 ETH on 2024-01-22 and returned to that vault.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x40ad24e9ea9413d05a81b949f1a660b8ff35dbc64a78b1ca52ea7e170bda844a",
+      "tokenId": 7596,
+      "date": "2023-12-31",
+      "priceEth": 1.3,
+      "kind": "self-trade",
+      "reason": "Eight parcels came out of one vault, were sold for 1.3 ETH each on 2023-12-31, were sold back for the same 1.3 ETH on 2024-01-22 and returned to that vault.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x5229ed665f6aa0727f71f1e3ab7ea819cdb3e0714738626456cc89fb690659b0",
+      "tokenId": 1460,
+      "date": "2023-12-31",
+      "priceEth": 1.3,
+      "kind": "self-trade",
+      "reason": "Eight parcels came out of one vault, were sold for 1.3 ETH each on 2023-12-31, were sold back for the same 1.3 ETH on 2024-01-22 and returned to that vault.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xb365f25c1bde46be3dcbfe5b23304ab2ce7d02b5bb440681310669a6245077ca",
+      "tokenId": 4758,
+      "date": "2023-12-31",
+      "priceEth": 1.3,
+      "kind": "self-trade",
+      "reason": "Eight parcels came out of one vault, were sold for 1.3 ETH each on 2023-12-31, were sold back for the same 1.3 ETH on 2024-01-22 and returned to that vault.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xc208f2c4c7dab82ce9a1cef75f880b96f4fdfe7e17aa093f681c443d1b32d4b3",
+      "tokenId": 9453,
+      "date": "2023-12-31",
+      "priceEth": 1.3,
+      "kind": "self-trade",
+      "reason": "Eight parcels came out of one vault, were sold for 1.3 ETH each on 2023-12-31, were sold back for the same 1.3 ETH on 2024-01-22 and returned to that vault.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xf06c152d5c905833f348f60d6927d2b2f0edff23b9b5bdf1b6ec463f51b5c0cc",
+      "tokenId": 8995,
+      "date": "2023-12-31",
+      "priceEth": 1.3,
+      "kind": "self-trade",
+      "reason": "Eight parcels came out of one vault, were sold for 1.3 ETH each on 2023-12-31, were sold back for the same 1.3 ETH on 2024-01-22 and returned to that vault.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xf1d8575b1857910c17fd9e5fd0ff9298561c530102be1af1dda1ba36ee04a67a",
+      "tokenId": 5157,
+      "date": "2023-12-31",
+      "priceEth": 1.3,
+      "kind": "self-trade",
+      "reason": "Eight parcels came out of one vault, were sold for 1.3 ETH each on 2023-12-31, were sold back for the same 1.3 ETH on 2024-01-22 and returned to that vault.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x08bd7409ded9aa308b6492b4d792408bab549a46e728e77823de69facb40352f",
+      "tokenId": 6691,
+      "date": "2024-01-22",
+      "priceEth": 1.3,
+      "kind": "self-trade",
+      "reason": "Eight parcels came out of one vault, were sold for 1.3 ETH each on 2023-12-31, were sold back for the same 1.3 ETH on 2024-01-22 and returned to that vault.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x27bfe8480a2aaad387e7fe28feae413ae15d190d72ad6e171131f918d5144f66",
+      "tokenId": 6649,
+      "date": "2024-01-22",
+      "priceEth": 1.3,
+      "kind": "self-trade",
+      "reason": "Eight parcels came out of one vault, were sold for 1.3 ETH each on 2023-12-31, were sold back for the same 1.3 ETH on 2024-01-22 and returned to that vault.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x66ef9e4d9e50565708c92d664abfe680cd47202bfa21a7ad6c0aa3bdab339d89",
+      "tokenId": 4758,
+      "date": "2024-01-22",
+      "priceEth": 1.3,
+      "kind": "self-trade",
+      "reason": "Eight parcels came out of one vault, were sold for 1.3 ETH each on 2023-12-31, were sold back for the same 1.3 ETH on 2024-01-22 and returned to that vault.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x87c697356a6b90ce774042b662ebeb67a0cb4161d6d9c44c474acc5df3be7a1d",
+      "tokenId": 7596,
+      "date": "2024-01-22",
+      "priceEth": 1.3,
+      "kind": "self-trade",
+      "reason": "Eight parcels came out of one vault, were sold for 1.3 ETH each on 2023-12-31, were sold back for the same 1.3 ETH on 2024-01-22 and returned to that vault.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xa40bb2ad17c79911f3c886adbb77519e87e3af6547c87ce486ef352b7ee139a4",
+      "tokenId": 1460,
+      "date": "2024-01-22",
+      "priceEth": 1.3,
+      "kind": "self-trade",
+      "reason": "Eight parcels came out of one vault, were sold for 1.3 ETH each on 2023-12-31, were sold back for the same 1.3 ETH on 2024-01-22 and returned to that vault.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xb6cdf4f0cdd4668798bbc900f62f8d0a14f8f94de0b234f8d927981233153d6a",
+      "tokenId": 5157,
+      "date": "2024-01-22",
+      "priceEth": 1.3,
+      "kind": "self-trade",
+      "reason": "Eight parcels came out of one vault, were sold for 1.3 ETH each on 2023-12-31, were sold back for the same 1.3 ETH on 2024-01-22 and returned to that vault.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xcc2175355d80b362e1fc5b186f52b23752e0b37d4fdc171b115c54fb9ab7d812",
+      "tokenId": 9453,
+      "date": "2024-01-22",
+      "priceEth": 1.3,
+      "kind": "self-trade",
+      "reason": "Eight parcels came out of one vault, were sold for 1.3 ETH each on 2023-12-31, were sold back for the same 1.3 ETH on 2024-01-22 and returned to that vault.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xd0083dbd6810f4fffad52dc65abde333d2ddedefeb387fd1f69036c497659c83",
+      "tokenId": 8995,
+      "date": "2024-01-22",
+      "priceEth": 1.3,
+      "kind": "self-trade",
+      "reason": "Eight parcels came out of one vault, were sold for 1.3 ETH each on 2023-12-31, were sold back for the same 1.3 ETH on 2024-01-22 and returned to that vault.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x8372189840b143a5d9b3a4ea1c90870392a9b3b90f271911a2b84620de962d44",
+      "tokenId": 7791,
+      "date": "2024-02-03",
+      "priceEth": 1.8599,
+      "kind": "self-trade",
+      "reason": "One owner on both sides. The buyer bought only from this seller, four times at a 5 to 11% markup, resold each parcel for less within two days, and the two wallets passed the same WETH back and forth.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x5b0688c409440afb3205ac9f232289ec6a2d36a1a464432abdbd578ac0591569",
+      "tokenId": 8054,
+      "date": "2024-02-08",
+      "priceEth": 1.689,
+      "kind": "self-trade",
+      "reason": "One owner on both sides. The buyer bought only from this seller, four times at a 5 to 11% markup, resold each parcel for less within two days, and the two wallets passed the same WETH back and forth.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xe627c2228d3abc4318f4e98975d7ca1b725e6a817128e414acc6feac848a0c91",
+      "tokenId": 3825,
+      "date": "2024-02-09",
+      "priceEth": 0.0,
+      "kind": "theft",
+      "reason": "Signed away for 1 wei, the mark of a phishing drain: most of these orders swept the rest of the wallet too.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x5c67a56d270159788bd776cc631af2aa2a68ea2930d6d07df3c4616f32d3498f",
+      "tokenId": 5081,
+      "date": "2024-02-13",
+      "priceEth": 1.6,
+      "kind": "self-trade",
+      "reason": "One owner on both sides. The buyer bought only from this seller, four times at a 5 to 11% markup, resold each parcel for less within two days, and the two wallets passed the same WETH back and forth.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xf1a3eefa3d618fe5b62a7850fb5569f0ed28649069ca89621f70b958932cc54d",
+      "tokenId": 5931,
+      "date": "2024-02-22",
+      "priceEth": 1.6589,
+      "kind": "self-trade",
+      "reason": "One owner on both sides. The buyer bought only from this seller, four times at a 5 to 11% markup, resold each parcel for less within two days, and the two wallets passed the same WETH back and forth.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x6b0e9f875323168e8fe11b94e78512d60a215fd15a91398daa5baa97f8046cfe",
+      "tokenId": 3294,
+      "date": "2024-03-04",
+      "priceEth": 0.0,
+      "kind": "theft",
+      "reason": "Signed away for 1 wei, the mark of a phishing drain: most of these orders swept the rest of the wallet too.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x9eee80472337ad7a1b85aeda110691bc0cdba3d09fbf841e0638b602cc4783f1",
+      "tokenId": 4648,
+      "date": "2024-03-04",
+      "priceEth": 0.0,
+      "kind": "theft",
+      "reason": "Signed away for 1 wei, the mark of a phishing drain: most of these orders swept the rest of the wallet too.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x6691be5ca721fa3824f7b3e44f11c4aab32e06bf2b8fc7fa28ca0edcac8f9d14",
+      "tokenId": 5291,
+      "date": "2024-03-06",
+      "priceEth": 0.0,
+      "kind": "theft",
+      "reason": "Signed away for 1 wei, the mark of a phishing drain: most of these orders swept the rest of the wallet too.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x60d39938a7994866f573bb34b506559be4551a77759a78e73eaaf44ec5191375",
+      "tokenId": 2520,
+      "date": "2024-04-25",
+      "priceEth": 1.02,
+      "kind": "self-trade",
+      "reason": "The buyer had handed the seller this parcel for free six days earlier.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x680e2e8bc23bfe295f6220eb77663d498a90fed5431adc50266c6c47f4313c93",
+      "tokenId": 916,
+      "date": "2025-12-30",
+      "priceEth": 0.22,
+      "kind": "self-trade",
+      "reason": "Out of a vault, sold, sold back 42 minutes later and returned to the same vault. The two trading wallets have no other trades.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x1e1638387e066b4a484200d80bd0fce20312b176c06b9fa394e6cfe88818f1cb",
+      "tokenId": 916,
+      "date": "2025-12-31",
+      "priceEth": 0.23,
+      "kind": "self-trade",
+      "reason": "Out of a vault, sold, sold back 42 minutes later and returned to the same vault. The two trading wallets have no other trades.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xf2581f8779cb451f662ea3bbc5f6051121c68e3ed653270505cee26315a4e478",
+      "tokenId": 1546,
+      "date": "2026-03-29",
+      "priceEth": 0.0,
+      "kind": "nominal-price",
+      "reason": "Two parcels for 0.0000001 ETH together: a transfer, not a price.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xf2581f8779cb451f662ea3bbc5f6051121c68e3ed653270505cee26315a4e478",
+      "tokenId": 8314,
+      "date": "2026-03-29",
+      "priceEth": 0.0,
+      "kind": "nominal-price",
+      "reason": "Two parcels for 0.0000001 ETH together: a transfer, not a price.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x45e6457a45b96a0253e11c4e98e6fbab5ab80868da4036d30d638c7347500923",
+      "tokenId": 4580,
+      "date": "2026-12-23",
+      "priceEth": 0.005,
+      "kind": "self-trade",
+      "reason": "The parcel went to another wallet for 0.005 WETH and came back 37 minutes later for 0.0069, about 3% of the floor each way. One of the two wallets has no other trades.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xe99bce5c788e8746b527eb2e542aab280d99dca67068c172cf8405b7734477be",
+      "tokenId": 4580,
+      "date": "2026-12-23",
+      "priceEth": 0.0069,
+      "kind": "self-trade",
+      "reason": "The parcel went to another wallet for 0.005 WETH and came back 37 minutes later for 0.0069, about 3% of the floor each way. One of the two wallets has no other trades.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0x76a4257edde1071018fe23277ddbf328285e5f7efbc6bcb32f314d57e206b26d",
+      "tokenId": 295,
+      "date": "2026-12-31",
+      "priceEth": 0.0117,
+      "kind": "self-trade",
+      "reason": "One owner on both sides. A wallet in the seller's group sent the buyer 0.03 WETH 13 minutes before the first of two fills (#295 and #69, 0.0297 WETH together), and the buyer's offers were for these two parcels only.",
+      "by": "maintainer",
+      "on": "2027-01-01"
+    },
+    {
+      "tx": "0xe9aeabe115c3075344d2297373678f1c839af287b1b1e35e61441042c1cbcd63",
+      "tokenId": 69,
+      "date": "2026-12-31",
+      "priceEth": 0.018,
+      "kind": "self-trade",
+      "reason": "One owner on both sides. A wallet in the seller's group sent the buyer 0.03 WETH 13 minutes before the first of two fills (#295 and #69, 0.0297 WETH together), and the buyer's offers were for these two parcels only.",
+      "by": "maintainer",
+      "on": "2027-01-01"
     }
   ]
 }
